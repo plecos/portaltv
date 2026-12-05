@@ -59,6 +59,12 @@ class ProfilePickerFragment : Fragment() {
     companion object {
         private const val ARG_LAUNCH = "launch"
         private const val ARG_ONBOARDING = "onboarding"
+        private const val ARG_PARENT_VERIFIED = "parent_verified"
+
+        /** The picker opened by a parent who has just entered the PIN (on a kid's lock screen), so it doesn't ask again. */
+        fun forVerifiedParent() = ProfilePickerFragment().apply {
+            arguments = Bundle().apply { putBoolean(ARG_PARENT_VERIFIED, true) }
+        }
 
         /** The picker shown at startup: choosing a profile replaces it with the home screen. */
         fun forLaunch() = ProfilePickerFragment().apply {
@@ -584,7 +590,9 @@ class ProfilePickerFragment : Fragment() {
 
     /** Runs [action] now, or after the parent PIN if a kid profile is active. */
     private fun requireParent(action: () -> Unit) {
-        if (!ProfileManager.isActiveKids(requireContext()) || !ParentPin.isSet(requireContext())) {
+        if (arguments?.getBoolean(ARG_PARENT_VERIFIED) == true ||
+            !ProfileManager.isActiveKids(requireContext()) || !ParentPin.isSet(requireContext())
+        ) {
             action()
         } else {
             PinDialogs.verify(requireContext(), onVerified = action)

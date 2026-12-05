@@ -86,28 +86,50 @@ object KidsScheduleDialogs {
             .show()
     }
 
+    /** 15 minutes to 4 hours in steps of 15, as a parent chooses extra time. */
+    private val EXTRA_TIME_STEPS = (1..16).map { it * 15 }
+
+    private fun durationLabel(minutes: Int): String = when {
+        minutes < 60 -> "$minutes minutes"
+        minutes % 60 == 0 -> if (minutes == 60) "1 hour" else "${minutes / 60} hours"
+        else -> "${minutes / 60} hr ${minutes % 60} min"
+    }
+
     /**
-     * A parent unlocks a locked kid profile with the PIN: skip tonight's bedtime, or add time to
-     * today's limit.
+     * A parent unlocks a locked kid profile with the PIN: give more time (15 minutes to 4 hours), dismiss the lock
+     * (skip tonight's bedtime, which ends with the profile), or leave the kid's profile with the lock still in place.
      */
-    fun parentUnlock(context: Context, profile: Profile, status: ScheduleLogic.Status, onChanged: () -> Unit) {
+    fun parentUnlock(
+        context: Context, profile: Profile, status: ScheduleLogic.Status,
+        onSwitchProfile: () -> Unit, onChanged: () -> Unit
+    ) {
         PinDialogs.verify(context, "Parent PIN to unlock") {
+            val bedtime = status is ScheduleLogic.Status.Bedtime
             val options = mutableListOf<Pair<String, () -> Unit>>()
-            when (status) {
-                is ScheduleLogic.Status.Bedtime ->
-                    options += "Skip bedtime tonight" to { KidsSchedule.skipBedtime(context, profile.id) }
-                else -> listOf(15, 30, 60).forEach { minutes ->
-                    options += "Add $minutes minutes today" to { KidsSchedule.addMinutes(context, profile.id, minutes) }
-                }
+            options += "Add more time" to { pickExtraTime(context, profile, bedtime, onChanged) }
+            if (bedtime) options += "Dismiss lock until morning" to {
+                KidsSchedule.skipBedtime(context, profile.id)
+                onChanged()
             }
+            options += "Switch profile (keeps the lock)" to onSwitchProfile
             PortalDialog.Builder(context)
                 .setTitle("Unlock ${profile.name}")
-                .setItems(options.map { it.first }.toTypedArray()) { _, which ->
-                    options[which].second()
-                    onChanged()
-                }
+                .setItems(options.map { it.first }.toTypedArray()) { _, which -> options[which].second() }
                 .setNegativeButton("Cancel", null)
                 .show()
         }
+    }
+
+    private fun pickExtraTime(context: Context, profile: Profile, bedtime: Boolean, onChanged: () -> Unit) {
+        PortalDialog.Builder(context)
+            .setTitle("Add how much time?")
+            .setItems(EXTRA_TIME_STEPS.map { durationLabel(it) }.toTypedArray()) { _, which ->
+                val minutes = EXTRA_TIME_STEPS[which]
+                if (bedtime) KidsSchedule.extendBedtime(context, profile.id, minutes)
+                else KidsSchedule.addMinutes(context, profile.id, minutes)
+                onChanged()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 }

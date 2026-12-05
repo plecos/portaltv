@@ -885,7 +885,17 @@ class HomeFragment : Fragment() {
         root.findViewById<android.widget.TextView>(R.id.kid_lock_time).text =
             SimpleDateFormat("h:mm a", Locale.getDefault()).format(Date())
         root.findViewById<View>(R.id.kid_lock_parent).setOnClickListener {
-            KidsScheduleDialogs.parentUnlock(context, kid, status) { checkSchedule() }
+            KidsScheduleDialogs.parentUnlock(
+                context, kid, status,
+                // The kid's schedule is untouched, so opening this profile again finds the lock still up.
+                onSwitchProfile = {
+                    parentFragmentManager.beginTransaction()
+                        .replace(R.id.container, ProfilePickerFragment.forVerifiedParent())
+                        .addToBackStack("profiles")
+                        .commit()
+                },
+                onChanged = { checkSchedule() }
+            )
         }
         // Nothing behind the lock can be reached or seen: hide the content, stop the video.
         root.findViewById<View>(R.id.home_content).visibility = View.INVISIBLE
