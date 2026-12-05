@@ -41,7 +41,17 @@ data class WeatherDay(
     val windMaxKmh: Double? = null,
     val snowCm: Double? = null,
     /** The hour of the day (0 to 23, local) when the chance of rain or snow is highest, if known. */
-    val rainPeakHour: Int? = null
+    val rainPeakHour: Int? = null,
+    /**
+     * The hours of the day (local) when rain or snow is likely, one bit each: bit 0 is midnight to 1 AM, bit 23 is 11 PM to
+     * midnight. Lets a page say when it rains and for how long, instead of only the day's single highest chance. Null if the
+     * source can't say; 0 is a day with none.
+     */
+    val wetHours: Int? = null,
+    /** Of those hours, the ones when it is snow, not rain, in the same bit layout as [wetHours]; null if the source can't say. */
+    val snowHours: Int? = null,
+    /** The weather code that best describes the day's sky between the showers (the most common daytime code that isn't wet), if known. */
+    val skyCode: Int? = null
 )
 
 data class WeatherReport(

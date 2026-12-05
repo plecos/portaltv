@@ -53,6 +53,7 @@ object WeatherValidator {
             if (d.windMaxKmh?.let { !between(it, 0.0, 500.0) } == true) return null
             if (d.snowCm?.let { !between(it, 0.0, 1000.0) } == true) return null
             if (d.rainPeakHour?.let { it !in 0..23 } == true) return null
+            if (d.wetHours?.let { it !in 0..0xFFFFFF } == true || d.snowHours?.let { it !in 0..0xFFFFFF } == true || d.skyCode?.let { it !in 0..99 } == true) return null
             d.copy(sunrise = d.sunrise?.takeIf { LOCAL_TIME.matches(it) }, sunset = d.sunset?.takeIf { LOCAL_TIME.matches(it) })
         }
         return r.copy(city = place.city, latitude = place.lat, longitude = place.lon, days = days)

@@ -4,6 +4,7 @@ import com.portal.tv.weather.WeatherDay
 import com.portal.tv.weather.WeatherHour
 import com.portal.tv.weather.WeatherPlace
 import com.portal.tv.weather.WeatherReport
+import net.getportaltv.weather.page.DayNote
 import org.json.JSONObject
 import java.time.LocalDate
 
@@ -15,7 +16,7 @@ internal class OpenMeteoSource(private val base: String = DEFAULT_BASE) {
             val url = "$base/v1/forecast?latitude=${place.lat}&longitude=${place.lon}" +
                 "&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code," +
                 "wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,cloud_cover,is_day" +
-                "&hourly=temperature_2m,weather_code,is_day,precipitation_probability,uv_index,visibility" +
+                "&hourly=temperature_2m,weather_code,is_day,precipitation_probability,precipitation,uv_index,visibility" +
                 "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max," +
                 "sunrise,sunset,uv_index_max,precipitation_sum,wind_speed_10m_max,snowfall_sum" +
                 "&timezone=auto&forecast_days=7"
@@ -64,6 +65,69 @@ internal class OpenMeteoSource(private val base: String = DEFAULT_BASE) {
             return hour
         }
 
+        /**
+         * The hours of [date] when rain or snow is likely, as a bit mask (bit 0 is midnight to 1 AM). An hour counts when its
+         * chance is at least [DayNote.WET_CHANCE] percent and, where the source gives amounts, it adds up to at least
+         * [DayNote.TRACE_MM]: the chances come in blocks of several hours, so on their own they would make a day of light
+         * showers look wet from end to end. With no chances an hour counts when its weather code is a wet one. Null if there is
+         * nothing to go on, or no hours for [date].
+         */
+        internal fun wetHours(
+            times: org.json.JSONArray, chances: org.json.JSONArray?, codes: org.json.JSONArray?, date: String,
+            amounts: org.json.JSONArray? = null
+        ): Int? {
+            if (chances == null && codes == null) return null
+            var mask = 0
+            var any = false
+            for (i in 0 until times.length()) {
+                val t = times.getString(i)
+                if (!t.startsWith(date)) continue
+                any = true
+                val c = chances.number(i)
+                val mm = amounts.number(i)
+                val wet = if (c != null) c >= DayNote.WET_CHANCE && (mm == null || mm >= DayNote.TRACE_MM)
+                else codes.number(i)?.let { DayNote.wet(it.toInt()) } == true
+                if (wet) mask = mask or (1 shl t.substring(11, 13).toInt())
+            }
+            return if (any) mask else null
+        }
+
+        /** The hours of [date] whose weather code is a snow one, in the same bit layout as [wetHours]; null without codes or hours for [date]. */
+        internal fun snowHours(times: org.json.JSONArray, codes: org.json.JSONArray?, date: String): Int? {
+            if (codes == null) return null
+            var mask = 0
+            var any = false
+            for (i in 0 until minOf(times.length(), codes.length())) {
+                val t = times.getString(i)
+                if (!t.startsWith(date)) continue
+                any = true
+                if (DayNote.snowy(codes.optInt(i, -1))) mask = mask or (1 shl t.substring(11, 13).toInt())
+            }
+            return if (any) mask else null
+        }
+
+        /**
+         * The weather code that best describes [date]'s sky: the most common code among its daytime hours (sunrise to sunset,
+         * or 7 AM to 9 PM without them) that isn't a wet one, the higher code if two are equally common. This is what the day
+         * looks like between showers, so one stray fog hour or shower doesn't name the whole day. Null if every daytime hour is wet.
+         */
+        internal fun skyCode(times: org.json.JSONArray, codes: org.json.JSONArray?, date: String, sunrise: String?, sunset: String?): Int? {
+            if (codes == null) return null
+            val from = sunrise?.takeIf { it.length >= 13 }?.substring(11, 13)?.toIntOrNull() ?: 7
+            val to = sunset?.takeIf { it.length >= 13 }?.substring(11, 13)?.toIntOrNull() ?: 21
+            val counts = HashMap<Int, Int>()
+            for (i in 0 until minOf(times.length(), codes.length())) {
+                val t = times.getString(i)
+                if (!t.startsWith(date)) continue
+                val hour = t.substring(11, 13).toInt()
+                if (hour < from || hour >= to) continue
+                val code = codes.optInt(i, -1)
+                if (code < 0 || DayNote.wet(code)) continue
+                counts[code] = (counts[code] ?: 0) + 1
+            }
+            return counts.entries.maxWithOrNull(compareBy({ it.value }, { it.key }))?.key
+        }
+
         internal fun parse(root: JSONObject, city: String?): WeatherReport {
             val cur = root.getJSONObject("current")
             val hourly = root.getJSONObject("hourly")
@@ -104,7 +168,12 @@ internal class OpenMeteoSource(private val base: String = DEFAULT_BASE) {
                     precipMm = daily.optJSONArray("precipitation_sum").number(i),
                     windMaxKmh = daily.optJSONArray("wind_speed_10m_max").number(i),
                     snowCm = daily.optJSONArray("snowfall_sum").number(i),
-                    rainPeakHour = rainPeakHour(times, chances, dates.getString(i))
+                    rainPeakHour = rainPeakHour(times, chances, dates.getString(i)),
+                    wetHours = wetHours(times, chances, hourly.optJSONArray("weather_code"), dates.getString(i),
+                        hourly.optJSONArray("precipitation")),
+                    snowHours = snowHours(times, hourly.optJSONArray("weather_code"), dates.getString(i)),
+                    skyCode = skyCode(times, hourly.optJSONArray("weather_code"), dates.getString(i),
+                        daily.optJSONArray("sunrise")?.optString(i), daily.optJSONArray("sunset")?.optString(i))
                 )
             }
 
