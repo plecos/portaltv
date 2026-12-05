@@ -125,6 +125,25 @@ class ScheduleLogicTest {
         assertEquals(20 * 60_000L, ScheduleLogic.sessionTime(20 * 60_000L))
         assertEquals(ScheduleLogic.SESSION_CAP_MS, ScheduleLogic.sessionTime(12 * 60 * 60_000L))
     }
+
+    // ---------- Bedtime extension ----------
+
+    @Test
+    fun bedtimeGrace_unlocksUntilItRunsOut() {
+        val night = min(21)
+        assertEquals(Status.Bedtime(min(7)), ScheduleLogic.check(night, min(20), min(7), false, 0, 0, 0L))
+        assertEquals(Status.Allowed(null), ScheduleLogic.check(night, min(20), min(7), false, 0, 0, 0L, bedtimeGraceMs = 15 * 60_000L))
+        assertEquals(Status.Bedtime(min(7)), ScheduleLogic.check(night, min(20), min(7), false, 0, 0, 0L, bedtimeGraceMs = 0L))
+    }
+
+    @Test
+    fun bedtimeGrace_countsDownToTheLockReturning() {
+        assertEquals(
+            900_000L,
+            ScheduleLogic.timeUntilLock(21 * 3600, 20 * 60, 7 * 60, false, null, bedtimeGraceMs = 900_000L)
+        )
+    }
+
 }
 
 class ScheduleWarningTest {
@@ -147,7 +166,7 @@ class ScheduleWarningTest {
     @Test
     fun timeUntilLock_ignoresBedtimeWhileItIsRunningOrSkipped() {
         // 9 PM is inside bedtime already, so only the limit counts.
-        assertEquals(10 * 60_000L, ScheduleLogic.timeUntilLock(sec(21), 20 * 60, 7 * 60, false, 10 * 60_000L))
+        assertEquals(10 * 60_000L, ScheduleLogic.timeUntilLock(21 * 3600, 20 * 60, 7 * 60, false, 10 * 60_000L))
         // A skipped bedtime is ignored.
         assertEquals(null, ScheduleLogic.timeUntilLock(sec(19, 30), 20 * 60, 7 * 60, true, null))
     }

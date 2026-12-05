@@ -32,7 +32,7 @@ object ScheduleLogic {
     /**
      * What a kid may do right now. Bedtime wins over the daily limit. [bedtimeSkipped] is a
      * parent's one-night override; [limitMinutes] 0 means no limit, and [extraMinutes] is time a
-     * parent added for today.
+     * parent added for today. [bedtimeGraceMs] is extra time a parent gave after bedtime began, still left.
      */
     fun check(
         nowMinute: Int,
@@ -41,13 +41,17 @@ object ScheduleLogic {
         bedtimeSkipped: Boolean,
         limitMinutes: Int,
         extraMinutes: Int,
-        usedMs: Long
+        usedMs: Long,
+        bedtimeGraceMs: Long = 0L
     ): Status {
-        if (!bedtimeSkipped && isBedtime(nowMinute, bedStart, bedEnd)) return Status.Bedtime(bedEnd)
+        if (!bedtimeSkipped && bedtimeGraceMs <= 0L && isBedtime(nowMinute, bedStart, bedEnd)) return Status.Bedtime(bedEnd)
         if (limitMinutes <= 0) return Status.Allowed(null)
         val remaining = (limitMinutes + extraMinutes) * 60_000L - usedMs
         return if (remaining <= 0) Status.LimitReached else Status.Allowed(remaining)
     }
+
+    /** The most extra time a parent can give once bedtime has begun. */
+    const val MAX_BEDTIME_EXTENSION_MS = 4 * 60 * 60_000L
 
     /** One stretch in an app, never negative and never more than [SESSION_CAP_MS]. */
     fun sessionTime(elapsedMs: Long): Long = elapsedMs.coerceIn(0L, SESSION_CAP_MS)
@@ -112,10 +116,15 @@ object ScheduleLogic {
         bedStart: Int,
         bedEnd: Int,
         bedtimeSkipped: Boolean,
-        limitRemainingMs: Long?
+        limitRemainingMs: Long?,
+        bedtimeGraceMs: Long = 0L
     ): Long? {
-        val bed = if (bedtimeSkipped) null
-        else secondsUntilBedtime(nowSecond, bedStart, bedEnd)?.times(1000L)
+        val bed = when {
+            bedtimeSkipped -> null
+            // Bedtime has begun but a parent gave more time: the lock comes back when that runs out.
+            bedtimeGraceMs > 0L && isBedtime(nowSecond / 60, bedStart, bedEnd) -> bedtimeGraceMs
+            else -> secondsUntilBedtime(nowSecond, bedStart, bedEnd)?.times(1000L)
+        }
         return listOfNotNull(limitRemainingMs, bed).minOrNull()
     }
 

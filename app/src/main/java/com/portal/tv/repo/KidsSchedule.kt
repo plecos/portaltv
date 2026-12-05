@@ -123,6 +123,20 @@ object KidsSchedule {
         prefs(context).edit().putLong("skip_until_$profileId", cal.timeInMillis).apply()
     }
 
+    /**
+     * Gives [minutes] more time after bedtime has begun. Repeated grants stack, but never run more than four hours
+     * from [now]. Unlike a skip, it survives a profile switch: it is time the parent chose to give.
+     */
+    fun extendBedtime(context: Context, profileId: Int, minutes: Int, now: Long = System.currentTimeMillis()) {
+        val p = prefs(context)
+        val base = maxOf(now, p.getLong("extend_until_$profileId", 0L))
+        val until = minOf(base + minutes * 60_000L, now + ScheduleLogic.MAX_BEDTIME_EXTENSION_MS)
+        p.edit().putLong("extend_until_$profileId", until).apply()
+    }
+
+    private fun bedtimeGraceMs(context: Context, profileId: Int, now: Long): Long =
+        (prefs(context).getLong("extend_until_$profileId", 0L) - now).coerceAtLeast(0L)
+
     // ---------- Checks ----------
 
     fun check(context: Context, profileId: Int, now: Long = System.currentTimeMillis()): ScheduleLogic.Status {
@@ -136,7 +150,8 @@ object KidsSchedule {
             bedtimeSkipped = now < prefs(context).getLong("skip_until_$profileId", 0L),
             limitMinutes = c.limitMinutes,
             extraMinutes = extraMinutes(context, profileId, now),
-            usedMs = usedMs(context, profileId, now)
+            usedMs = usedMs(context, profileId, now),
+            bedtimeGraceMs = bedtimeGraceMs(context, profileId, now)
         )
     }
 
@@ -153,7 +168,8 @@ object KidsSchedule {
             bedStart = c.bedStart,
             bedEnd = c.bedEnd,
             bedtimeSkipped = now < prefs(context).getLong("skip_until_$profileId", 0L),
-            limitRemainingMs = limitLeft
+            limitRemainingMs = limitLeft,
+            bedtimeGraceMs = bedtimeGraceMs(context, profileId, now)
         )
     }
 
