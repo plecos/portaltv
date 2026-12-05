@@ -890,7 +890,7 @@ class HomeFragment : Fragment() {
                 // The kid's schedule is untouched, so opening this profile again finds the lock still up.
                 onSwitchProfile = {
                     parentFragmentManager.beginTransaction()
-                        .replace(R.id.container, ProfilePickerFragment())
+                        .replace(R.id.container, ProfilePickerFragment.forVerifiedParent())
                         .addToBackStack("profiles")
                         .commit()
                 },
