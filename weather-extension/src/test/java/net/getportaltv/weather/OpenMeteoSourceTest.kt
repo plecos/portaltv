@@ -150,4 +150,64 @@ class OpenMeteoSourceTest {
         assertEquals(null, r.days[0].sunrise)
         assertEquals(null, r.aqi)
     }
+
+    private fun dayTimes(date: String) = JSONArray(List(24) { "%sT%02d:00".format(date, it) })
+
+    @Test
+    fun wetHours_marksTheHoursWithAtLeastThirtyPercent() {
+        val chances = JSONArray(List(24) { if (it == 15) 40 else if (it == 16) 17 else 0 })
+        assertEquals(1 shl 15, OpenMeteoSource.wetHours(dayTimes("2026-11-14"), chances, null, "2026-11-14"))
+        assertEquals(0, OpenMeteoSource.wetHours(dayTimes("2026-11-14"), JSONArray(List(24) { 17 }), null, "2026-11-14"))
+    }
+
+    @Test
+    fun wetHours_needsARealAmountWhereTheSourceGivesOne() {
+        // A block of 46% chances over six hours, but only two of the hours actually add up to rain.
+        val chances = JSONArray(List(24) { if (it in 6..11) 46 else 0 })
+        val mm = JSONArray(List(24) { when (it) { 9 -> 0.6; 10 -> 2.2; 7 -> 0.1; else -> 0.0 } })
+        assertEquals((1 shl 9) or (1 shl 10), OpenMeteoSource.wetHours(dayTimes("2026-11-14"), chances, null, "2026-11-14", mm))
+    }
+
+    @Test
+    fun wetHours_usesTheWeatherCodeWhenThereAreNoChances() {
+        val codes = JSONArray(List(24) { if (it in 2..3) 61 else 3 })
+        assertEquals((1 shl 2) or (1 shl 3), OpenMeteoSource.wetHours(dayTimes("2026-11-14"), null, codes, "2026-11-14"))
+    }
+
+    @Test
+    fun wetHours_isNullWithoutDataOrHoursForTheDay() {
+        assertEquals(null, OpenMeteoSource.wetHours(dayTimes("2026-11-14"), null, null, "2026-11-14"))
+        assertEquals(null, OpenMeteoSource.wetHours(dayTimes("2026-11-14"), JSONArray(List(24) { 90 }), null, "2026-11-20"))
+    }
+
+    @Test
+    fun skyCode_isTheMostCommonDryDaytimeCodeNotAStrayFogOrShower() {
+        // Fog before sunrise and at 8 AM, a shower at 3 PM, and overcast the rest of the daylight.
+        val codes = JSONArray(List(24) { when (it) { in 0..5 -> 45; 8 -> 45; 15 -> 80; else -> 3 } })
+        assertEquals(3, OpenMeteoSource.skyCode(dayTimes("2026-11-14"), codes, "2026-11-14", "2026-11-14T07:30", "2026-11-14T16:30"))
+    }
+
+    @Test
+    fun skyCode_isNullWhenEveryDaytimeHourIsWet() {
+        assertEquals(null, OpenMeteoSource.skyCode(dayTimes("2026-11-14"), JSONArray(List(24) { 63 }), "2026-11-14", null, null))
+    }
+
+    @Test
+    fun parse_fillsTheWetHoursAndSkyOfEachDay() {
+        val root = sample()
+        root.getJSONObject("hourly").put("precipitation_probability", JSONArray(List(48) { if (it == 30) 55 else 0 }))
+        val r = OpenMeteoSource.parse(root, null)
+        assertEquals(0, r.days[0].wetHours)
+        assertEquals(1 shl 6, r.days[1].wetHours)
+        assertEquals(null, r.days[2].wetHours)
+    }
+
+    @Test
+    fun snowHours_marksTheHoursWithASnowCode() {
+        val codes = JSONArray(List(24) { if (it == 3 || it == 4) 71 else if (it == 5) 61 else 3 })
+        assertEquals((1 shl 3) or (1 shl 4), OpenMeteoSource.snowHours(dayTimes("2026-11-14"), codes, "2026-11-14"))
+        assertEquals(0, OpenMeteoSource.snowHours(dayTimes("2026-11-14"), JSONArray(List(24) { 61 }), "2026-11-14"))
+        assertEquals(null, OpenMeteoSource.snowHours(dayTimes("2026-11-14"), null, "2026-11-14"))
+        assertEquals(null, OpenMeteoSource.snowHours(dayTimes("2026-11-14"), codes, "2026-11-20"))
+    }
 }

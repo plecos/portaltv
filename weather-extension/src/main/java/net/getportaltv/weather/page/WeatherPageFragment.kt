@@ -152,7 +152,7 @@ class WeatherPageFragment : Fragment() {
         middle.visibility = if (today == null) View.INVISIBLE else View.VISIBLE
         today?.let {
             view.findViewById<TextView>(R.id.weather_today_summary).text =
-                DayNote.precipitation(it, WeatherIcons.describe(it.code).lowercase(), metric)
+                (if (it.wetHours == 0) null else DayNote.precipitation(it, WeatherIcons.describe(it.code).lowercase(), metric))
                     ?: DayNote.of(it, metric)
                     ?: "No rain or snow expected today"
             view.findViewById<TempRangeView>(R.id.weather_range_bar)
@@ -217,9 +217,13 @@ class WeatherPageFragment : Fragment() {
             daily.addView(dayRow(
                 name = if (i == 0) "Today"
                 else d.date.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault()),
-                code = d.code,
-                summary = DayNote.precipitation(d, WeatherIcons.describe(d.code).lowercase(), metric)
-                    ?: WeatherIcons.describe(d.code),
+                code = DayNote.iconCode(d),
+                summary = DayNote.summary(
+                    d,
+                    sky = WeatherIcons.describe(d.skyCode ?: d.code),
+                    kind = if (DayNote.wet(d.code)) WeatherIcons.describe(d.code).lowercase() else "rain",
+                    metric = metric
+                ),
                 note = DayNote.of(d, metric),
                 low = temp(d.lowC),
                 high = temp(d.highC)
