@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<!-- Portal TV Weather's Play feature graphic, 1024x500: the weather page behind a card that says it works inside Portal. -->
+<style>
+  body { width: 1024px; height: 500px; position: relative; background: #141236; }
+  .shot { position: absolute; inset: 0; background: url("../play/weather/screenshots/1-weather.png") left top / cover; filter: blur(9px); transform: scale(1.04); }
+  .shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(20,18,54,.15), rgba(20,18,54,.45)); }
+  .card { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 620px; text-align: left; padding: 34px 38px;
+          background: rgba(20, 18, 54, .6); border: 1px solid rgba(255,255,255,.18); border-radius: 30px;
+          backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+  .name { display: flex; align-items: center; gap: 20px; }
+  .name img { width: 84px; height: 84px; border-radius: 20px; }
+  .k { font-size: 20px; font-weight: 600; letter-spacing: .08em; color: #b9b6ea; }
+  h1 { font-size: 62px; font-weight: 600; letter-spacing: -.02em; line-height: 1; margin-top: 4px; }
+  p { margin-top: 22px; font-size: 29px; line-height: 1.22; font-weight: 500; }
+  small { display: block; margin-top: 12px; font-size: 21px; color: #c9c6ee; }
+</style>
+<body><div class="shot"></div><div class="shade"></div>
+<div class="card"><div class="name"><img src="../play/weather/icon-512.png" alt=""><div><div class="k">PORTAL TV</div><h1>Weather</h1></div></div>
+<p>Forecast, radar and alerts for Portal TV</p><small>Works inside the Portal TV home screen.</small></div></body>

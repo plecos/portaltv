@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <!-- Portal TV Weather's icon (weather-extension/src/main/res/drawable/ic_weather.xml) without its square. -->
+  <g transform="translate(2.2 3.2) scale(0.88)">
+    <g fill="#FFB300">
+      <path id="ray" d="M17,1.6a1,1 0,0 1,2 0v1.2a1,1 0,0 1,-2 0z"/>
+      <use href="#ray" transform="rotate(-45 18 14)"/>
+      <use href="#ray" transform="rotate(-90 18 14)"/>
+      <use href="#ray" transform="rotate(45 18 14)"/>
+      <use href="#ray" transform="rotate(-135 18 14)"/>
+      <circle cx="18" cy="14" r="7.2"/>
+    </g>
+    <path fill="#E8EAF6" d="M14,36a8,8 0,0 1,0 -16a11,11 0,0 1,21 -2a7,7 0,0 1,1 18z"/>
+  </g>
+</svg>
