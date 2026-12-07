@@ -11,7 +11,7 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
 /**
- * Keeps one secret, the AI server's API key, encrypted with a key that lives in the Android
+ * Keeps secrets (the AI services' API keys, the Brave key), encrypted with a key that lives in the Android
  * keystore, so the stored value is useless without this app on this TV.
  */
 object SecretStore {

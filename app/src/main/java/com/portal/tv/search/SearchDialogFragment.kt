@@ -70,35 +70,33 @@ class SearchDialogFragment : DialogFragment() {
     private var highlight: IntRange? = null
     private var replyRaw = ""   // the reply being shown, as the model wrote it (markdown)
 
-    // The animated "Thinking..." shown while nothing has arrived yet.
-    private val dotsHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    // "Thinking" (or what Portal is doing) beside animated dots, shown while nothing has arrived yet.
     private var dotsTarget: TextView? = null
-    private var dotsLabel = ""
-    private var dotsStep = 0
-    private val dotsTick = object : Runnable {
+    private val dotsHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private val dotsFrame = object : Runnable {
         override fun run() {
             val target = dotsTarget ?: return
-            dotsStep = (dotsStep + 1) % 4
-            // Figure spaces keep the width steady, so the bubble doesn't twitch as the dots come and go.
-            target.text = dotsLabel + ".".repeat(dotsStep) + "\u2007".repeat(3 - dotsStep)
-            dotsHandler.postDelayed(this, 420)
+            target.invalidate()
+            dotsHandler.postDelayed(this, 33)
         }
     }
 
     private fun startDots(bubble: TextView, label: String) {
         stopDots()
         dotsTarget = bubble
-        dotsLabel = label
-        dotsStep = 0
-        bubble.text = label + "\u2007".repeat(3)
-        // Wide enough for all three dots from the start, so the bubble doesn't change size as they cycle.
-        bubble.minWidth = (bubble.paint.measureText("$label...") + bubble.paddingLeft + bubble.paddingRight).toInt()
-        dotsHandler.postDelayed(dotsTick, 420)
+        bubble.text = label
+        val dots = ThinkingDrawable(dp(22), resources.getColor(R.color.accent_soft, null))
+        bubble.compoundDrawablePadding = dp(12)
+        bubble.setCompoundDrawablesRelativeWithIntrinsicBounds(dots, null, null, null)
+        dots.start()
+        dotsHandler.post(dotsFrame)
     }
 
     private fun stopDots() {
-        dotsHandler.removeCallbacks(dotsTick)
-        dotsTarget?.minWidth = 0
+        dotsHandler.removeCallbacks(dotsFrame)
+        val target = dotsTarget ?: return
+        (target.compoundDrawablesRelative[0] as? ThinkingDrawable)?.stop()
+        target.setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, null, null)
         dotsTarget = null
     }
 
@@ -181,7 +179,15 @@ class SearchDialogFragment : DialogFragment() {
         status = view.findViewById(R.id.search_status)
         chat = view.findViewById(R.id.search_chat)
         chatScroll = view.findViewById(R.id.search_chat_scroll)
-        val clear = view.findViewById<TextView>(R.id.search_clear)
+        val clear = view.findViewById<View>(R.id.search_clear)
+        val help = view.findViewById<TextView>(R.id.search_help)
+        // While an answer is coming in, keep its last line in view as the chat grows: a new bubble, a note about a tool,
+        // or a reply that has just wrapped onto another line. Following the spoken word takes over when replies are read.
+        chat.addOnLayoutChangeListener { _, _, _, _, bottom, _, _, _, oldBottom ->
+            if (bottom != oldBottom && streamJob?.isActive == true && highlight == null) {
+                chatScroll.post { chatScroll.scrollTo(0, chat.height) }
+            }
+        }
 
         // What the profile may use decides what the panel shows.
         view.findViewById<TextView>(R.id.search_title).text = if (level.usesAi) "Ask AI" else "Search apps"
@@ -199,6 +205,8 @@ class SearchDialogFragment : DialogFragment() {
             renderHistory()
             clear.setOnClickListener { clearChat() }
             updateClearButton()
+            help.visibility = View.VISIBLE
+            help.setOnClickListener { showHelp() }
         }
 
         viewLifecycleOwner.lifecycleScope.launch { loadApps() }
@@ -373,13 +381,11 @@ class SearchDialogFragment : DialogFragment() {
         val context = requireContext()
         var retried = false
         while (true) {
-            val openApp = apps.isNotEmpty() && SearchSettings.toolsSupported(context)
-            val web = !profile.isKids && SearchSettings.toolsSupported(context) && SearchSettings.isWebSearchReady(context)
-            // A kid can't set reminders, so the model isn't told it can.
-            val reminders = !profile.isKids && SearchSettings.toolsSupported(context)
-            val tools = Tools.definitions(openApp, web, reminders)
+            val (openApp, web, reminders) = toolsNow()
+            val listApps = openApp && SearchSettings.shareAppNames(context)
+            val tools = Tools.definitions(openApp, web, reminders, listApps)
             val messages = ChatPrompt.build(
-                history, profile.isKids, summary.ifEmpty { null }, Tools.note(openApp, web, reminders)
+                history, profile.isKids, summary.ifEmpty { null }, Tools.note(openApp, web, reminders, listApps)
             ).toMutableList()
             try {
                 return runChat(bubble, base, model, key, messages, tools, web)
@@ -396,6 +402,38 @@ class SearchDialogFragment : DialogFragment() {
         }
     }
 
+    /** Which tools the model may use now: open apps, web search, reminders. */
+    private fun toolsNow(): Triple<Boolean, Boolean, Boolean> {
+        val context = requireContext()
+        val tools = SearchSettings.toolsSupported(context)
+        return Triple(
+            apps.isNotEmpty() && tools,
+            !profile.isKids && tools && SearchSettings.isWebSearchReady(context),
+            // A kid can't set reminders, so the model isn't told it can.
+            !profile.isKids && tools
+        )
+    }
+
+    /** Shows in the chat what the AI can do right now and what is off. Only on screen: not saved, not sent to the model. */
+    private fun showHelp() {
+        val context = requireContext()
+        val (openApp, web, reminders) = toolsNow()
+        val provider = SearchSettings.provider(context)
+        val text = Tools.help(
+            service = if (provider == AiProvider.CUSTOM) "your own server" else provider.label,
+            model = SearchSettings.model(context),
+            openApp = openApp, webSearch = web, reminders = reminders,
+            toolsSupported = SearchSettings.toolsSupported(context),
+            isKids = profile.isKids, webSetUp = SearchSettings.isWebSearchReady(context),
+            listApps = openApp && SearchSettings.shareAppNames(context),
+            appNamesAllowed = SearchSettings.shareAppNames(context)
+        )
+        // Replace the "Ask anything" placeholder rather than sit under it.
+        if (history.isEmpty() && summary.isEmpty()) chat.removeAllViews()
+        addBubble("assistant", text)
+        scrollToEnd()
+    }
+
     /** One pass through the tool loop: ask, run any tools the model calls, and ask again until it answers in words. */
     private suspend fun runChat(
         bubble: TextView, base: String, model: String, key: String?,
@@ -403,8 +441,12 @@ class SearchDialogFragment : DialogFragment() {
     ): String {
         var offered = tools
         repeat(MAX_TOOL_ROUNDS + 1) { round ->
-            // After the last round, take away the tools so the model has to answer.
-            if (round == MAX_TOOL_ROUNDS) offered = null
+            // After the last round, take away the tools and say so: a model left to notice by itself may stop without a
+            // word. (As the person's turn, which every server accepts mid-chat; it isn't kept in the chat.)
+            if (round == MAX_TOOL_ROUNDS) {
+                offered = null
+                messages += ChatMessage("user", FINAL_ROUND_NOTE)
+            }
             val partial = StringBuffer()
             val shown = intArrayOf(0)   // how much of the visible reply has gone to the voice
             val reply = withContext(Dispatchers.IO) {
@@ -454,9 +496,27 @@ class SearchDialogFragment : DialogFragment() {
     /** Runs one tool call and returns what to tell the model. Failures are reported to the model, not thrown. */
     private suspend fun runTool(call: ToolCall, bubble: TextView, web: Boolean): String = when (call.name) {
         Tools.OPEN_APP -> openAppTool(call, bubble)
+        Tools.LIST_APPS -> listAppsTool(bubble)
         Tools.WEB_SEARCH -> if (web) webSearchTool(call, bubble) else "Web search isn't available."
         Tools.SET_REMINDER, Tools.LIST_REMINDERS, Tools.UPDATE_REMINDER, Tools.DELETE_REMINDER -> reminderTool(call, bubble)
         else -> "Unknown tool ${call.name}."
+    }
+
+    /**
+     * The app names the AI may be told: the profile's apps (a kid's allowed ones only), leaving out any hidden from the
+     * home screen. Search and open_app still find a hidden app by name, as typing its name does.
+     */
+    private fun listedAppNames(): List<String> {
+        val hidden = com.portal.tv.settings.AppSettings.hiddenApps(requireContext())
+        return apps.filter { it.packageName !in hidden }.map { it.label }
+    }
+
+    /** Answers [Tools.LIST_APPS], and notes in the chat that the app names were shared. */
+    private fun listAppsTool(bubble: TextView): String {
+        if (!SearchSettings.shareAppNames(requireContext())) return "Listing apps is turned off."
+        val names = listedAppNames()
+        addNote("Shared the names of your ${names.size} app${if (names.size == 1) "" else "s"} with the AI", bubble)
+        return Tools.appList(names)
     }
 
     private fun openAppTool(call: ToolCall, bubble: TextView): String {
@@ -464,8 +524,12 @@ class SearchDialogFragment : DialogFragment() {
         pendingLaunch?.let { return "Already opening ${it.label}." }
         val app = AppSearch.find(apps, name) { it.label }
         if (app == null) {
-            val installed = apps.take(40).joinToString(", ") { it.label }
-            return "There is no app called \"$name\". Installed apps: $installed."
+            // The names go to the AI only when the person allows it (Settings, Search).
+            return if (SearchSettings.shareAppNames(requireContext())) {
+                "There is no app called \"$name\". " + Tools.appList(listedAppNames())
+            } else {
+                "There is no app called \"$name\" on this TV."
+            }
         }
         stopDots()
         bubble.text = "Opening ${app.label}…"
@@ -772,6 +836,8 @@ class SearchDialogFragment : DialogFragment() {
     /** Draws the reply as it is now: styled, and with the highlight on top when one is being followed. */
     private fun applyHighlight(bubble: TextView? = replyBubble) {
         bubble ?: return
+        // While the bubble still says "Thinking" there is no reply to draw yet (the voice stopping lands here too).
+        if (bubble === dotsTarget) return
         val styled = MarkdownText.toSpanned(replyRaw)
         val at = highlight
         if (at != null && at.last < styled.length) {
@@ -801,13 +867,19 @@ class SearchDialogFragment : DialogFragment() {
         chatScroll.smoothScrollTo(0, target.coerceAtLeast(0))
     }
 
+    /**
+     * Takes the spoken-word highlight off the reply. With none showing there is nothing to redraw, and redrawing would
+     * write over whatever the bubble says now: an error, or "Thinking" (the voice stopping calls this).
+     */
     private fun clearHighlight() {
+        if (highlight == null) return
         highlight = null
         applyHighlight()
     }
 
+    /** Scrolls to the end once the chat has been laid out, so a bubble that has only just been added is counted. */
     private fun scrollToEnd() {
-        chatScroll.post { chatScroll.smoothScrollTo(0, chat.height) }
+        chat.post { chatScroll.post { chatScroll.smoothScrollTo(0, chat.height) } }
     }
 
     // ---------- Voice ----------
@@ -893,6 +965,8 @@ class SearchDialogFragment : DialogFragment() {
     private companion object {
         const val MAX_APP_RESULTS = 12
         const val MAX_TOOL_ROUNDS = 4
+        const val FINAL_ROUND_NOTE = "(From Portal, not the user: no more tools can be used for this question. Answer now " +
+            "with what you have found, and say briefly if something couldn't be found.)"
         const val LAUNCH_DELAY_MS = 1_200L
     }
 }

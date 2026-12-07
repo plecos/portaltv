@@ -20,7 +20,7 @@ object Sse {
     }
 
     /** One piece of a tool call: its position, and any of its id, function name and argument text so far. */
-    data class ToolDelta(val index: Int, val id: String?, val name: String?, val arguments: String?)
+    data class ToolDelta(val index: Int, val id: String?, val name: String?, val arguments: String?, val extra: String? = null)
 
     /** Turns one line of the stream into an event, or null for lines that carry nothing (blank, comments, role-only chunks). */
     fun parse(line: String): Event? {
@@ -43,7 +43,9 @@ object Sse {
                         index = c.optInt("index", i),
                         id = c.text("id").takeIf { it.isNotEmpty() },
                         name = fn?.text("name")?.takeIf { it.isNotEmpty() },
-                        arguments = fn?.text("arguments")?.takeIf { it.isNotEmpty() }
+                        arguments = fn?.text("arguments")?.takeIf { it.isNotEmpty() },
+                        // Gemini's thought signature rides here, and has to go back with the call.
+                        extra = c.optJSONObject("extra_content")?.toString()
                     )
                 })
             }

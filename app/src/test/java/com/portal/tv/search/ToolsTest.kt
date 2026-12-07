@@ -128,6 +128,99 @@ class ToolsTest {
     }
 
     @Test
+    fun geminiThoughtSignaturesAreReadAndSentBack() {
+        val line = """data: {"choices":[{"delta":{"tool_calls":[{"index":0,"id":"c9","type":"function",""" +
+            """"function":{"name":"web_search","arguments":"{\"query\":\"news\"}"},""" +
+            """"extra_content":{"google":{"thought_signature":"SIG=="}}}]}}]}"""
+        val event = Sse.parse(line) as Sse.Event.ToolDeltas
+        val acc = ToolCallAccumulator().apply { add(event.deltas) }
+        val call = acc.calls().single()
+        val body = JSONObject(LlmClient.requestBody(
+            "gemini", listOf(ChatMessage("assistant", "", toolCalls = listOf(call))), null, AiProvider.GEMINI
+        ))
+        val sent = body.getJSONArray("messages").getJSONObject(0).getJSONArray("tool_calls").getJSONObject(0)
+        assertEquals("SIG==", sent.getJSONObject("extra_content").getJSONObject("google").getString("thought_signature"))
+    }
+
+    @Test
+    fun aGeminiCallWithoutASignatureGetsTheDocumentedStandIn() {
+        val calls = listOf(ToolCall("a", "open_app", "{}"), ToolCall("b", "open_app", "{}"))
+        val gemini = JSONObject(LlmClient.requestBody("g", listOf(ChatMessage("assistant", "", toolCalls = calls)), null, AiProvider.GEMINI))
+            .getJSONArray("messages").getJSONObject(0).getJSONArray("tool_calls")
+        assertEquals(
+            LlmClient.GEMINI_SKIP_SIGNATURE,
+            gemini.getJSONObject(0).getJSONObject("extra_content").getJSONObject("google").getString("thought_signature")
+        )
+        // Only the first call of a step needs one.
+        assertFalse(gemini.getJSONObject(1).has("extra_content"))
+        // Other services never see the field.
+        val openai = JSONObject(LlmClient.requestBody("o", listOf(ChatMessage("assistant", "", toolCalls = calls)), null, AiProvider.OPENAI))
+            .getJSONArray("messages").getJSONObject(0).getJSONArray("tool_calls")
+        assertFalse(openai.getJSONObject(0).has("extra_content"))
+    }
+
+    @Test
+    fun aMissingSignatureIsNotMistakenForNoToolSupport() {
+        assertFalse(LlmClient.isToolsError(400, "Function call web_search in the 2. content block is missing a thought_signature."))
+    }
+
+    @Test
+    fun helpListsWhatIsOnAndWhyTheRestIsOff() {
+        val all = Tools.help("OpenRouter", "m1", true, true, true, toolsSupported = true, isKids = false, webSetUp = true)
+        assertTrue(all.contains("Using **OpenRouter** with **m1**"))
+        assertTrue(all.contains("**Open an app.**") && all.contains("**Search the web**") && all.contains("**Reminders:**"))
+        assertFalse(all.contains("Not available now"))
+
+        val kid = Tools.help("Gemini", "", true, false, false, toolsSupported = true, isKids = true, webSetUp = true)
+        assertTrue(kid.contains("Using **Gemini**."))
+        assertTrue(kid.contains("Search the web** for news and current facts. \"What's the weather in Denver this weekend?\": not on a kid's profile"))
+
+        val noWeb = Tools.help("OpenAI", "", true, false, true, toolsSupported = true, isKids = false, webSetUp = false)
+        assertTrue(noWeb.contains("set up a web search service in Settings, Search"))
+
+        val none = Tools.help("your own server", "", false, false, false, toolsSupported = false, isKids = false, webSetUp = true)
+        assertTrue(none.contains("can't use any tools right now"))
+        assertTrue(none.contains("this AI model can't use tools"))
+    }
+
+    @Test
+    fun listAppsIsOfferedOnlyWhenAllowed() {
+        fun names(listApps: Boolean) = Tools.definitions(true, false, false, listApps)!!.let { tools ->
+            (0 until tools.length()).map { tools.getJSONObject(it).getJSONObject("function").getString("name") }
+        }
+        assertTrue(Tools.LIST_APPS in names(true))
+        assertFalse(Tools.LIST_APPS in names(false))
+        assertTrue(Tools.note(true, false, false, true).contains(Tools.LIST_APPS))
+        assertFalse(Tools.note(true, false, false, false).contains(Tools.LIST_APPS))
+        // It takes no arguments.
+        val fn = Tools.definitions(false, false, false, true)!!.getJSONObject(0).getJSONObject("function")
+        assertEquals(0, fn.getJSONObject("parameters").getJSONObject("properties").length())
+    }
+
+    @Test
+    fun theAppListIsTidyAndCapped() {
+        val list = Tools.appList(listOf("YouTube", "netflix", "  Plex \n Media ", "YouTube", "", "A".repeat(90)))
+        assertTrue(list.startsWith("Installed apps (4):\n"))
+        val lines = list.lines().drop(1)
+        assertEquals(listOf("A".repeat(60), "netflix", "Plex Media", "YouTube"), lines)
+
+        val many = Tools.appList((1..130).map { "App %03d".format(it) })
+        assertTrue(many.startsWith("Installed apps (130):"))
+        assertTrue(many.endsWith("…and 30 more."))
+        assertEquals("No apps are installed that the user can open.", Tools.appList(emptyList()))
+    }
+
+    @Test
+    fun helpSaysWhenAppNamesAreOff() {
+        val off = Tools.help("OpenAI", "", true, false, false, toolsSupported = true, isKids = false, webSetUp = true,
+            listApps = false, appNamesAllowed = false)
+        assertTrue(off.contains("See your app names") && off.contains("turned off in Settings, Search"))
+        val on = Tools.help("OpenAI", "", true, false, false, toolsSupported = true, isKids = false, webSetUp = true,
+            listApps = true, appNamesAllowed = true)
+        assertFalse(on.contains("turned off in Settings, Search"))
+    }
+
+    @Test
     fun aPlainRequestHasNoToolFields() {
         val body = JSONObject(LlmClient.requestBody("", listOf(ChatMessage("user", "hi")), null))
         assertFalse(body.has("tools"))

@@ -1249,6 +1249,35 @@
                 </HorizontalScrollView>
 
                 <TextView
+                    android:id="@+id/label_ai_provider"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:text="AI service"
+                    android:textSize="16sp"
+                    android:fontFamily="@font/inter"
+                    android:textColor="@color/text_secondary"
+                    android:layout_marginBottom="8dp" />
+
+                <TextView
+                    android:id="@+id/opt_ai_provider"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:minWidth="420dp"
+                    android:gravity="center_vertical"
+                    android:paddingStart="24dp"
+                    android:paddingEnd="24dp"
+                    android:paddingTop="6dp"
+                    android:paddingBottom="6dp"
+                    android:textSize="18sp"
+                    android:fontFamily="@font/inter"
+                    android:textColor="@color/text_primary"
+                    android:background="@drawable/bg_settings_tile"
+                    android:focusable="true" />
+
+                <TextView
+                    android:id="@+id/label_ai_url"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
@@ -1276,6 +1305,7 @@
                     android:focusable="true" />
 
                 <TextView
+                    android:id="@+id/label_ai_model"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
@@ -1303,6 +1333,7 @@
                     android:focusable="true" />
 
                 <TextView
+                    android:id="@+id/label_ai_key"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
@@ -1450,6 +1481,33 @@
 
                 <TextView
                     android:id="@+id/opt_web_brave"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:minWidth="420dp"
+                    android:gravity="center_vertical"
+                    android:paddingStart="24dp"
+                    android:paddingEnd="24dp"
+                    android:paddingTop="6dp"
+                    android:paddingBottom="6dp"
+                    android:textSize="18sp"
+                    android:fontFamily="@font/inter"
+                    android:textColor="@color/text_primary"
+                    android:background="@drawable/bg_settings_tile"
+                    android:focusable="true" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:text="Let the AI see your app names"
+                    android:textSize="16sp"
+                    android:fontFamily="@font/inter"
+                    android:textColor="@color/text_secondary"
+                    android:layout_marginBottom="8dp" />
+
+                <TextView
+                    android:id="@+id/opt_ai_app_names"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:minHeight="48dp"

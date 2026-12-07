@@ -63,19 +63,6 @@
                 android:layout_height="1dp"
                 android:layout_weight="1" />
 
-            <TextView
-                android:id="@+id/search_clear"
-                android:layout_width="wrap_content"
-                android:layout_height="40dp"
-                android:background="@drawable/bg_app_tile"
-                android:focusable="true"
-                android:gravity="center"
-                android:paddingStart="18dp"
-                android:paddingEnd="18dp"
-                android:text="Clear chat"
-                android:textColor="@color/text_secondary"
-                android:textSize="15sp"
-                android:visibility="gone" />
         </LinearLayout>
 
         <!-- The conversation -->
@@ -93,7 +80,8 @@
                 android:id="@+id/search_chat"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical" />
+                android:orientation="vertical"
+                android:paddingBottom="16dp" />
         </ScrollView>
         <TextView
             android:id="@+id/search_status"
@@ -202,6 +190,35 @@
                 android:focusable="true"
                 android:padding="15dp"
                 android:src="@drawable/ic_mic"
+                android:visibility="gone" />
+
+            <!-- What the AI can do here -->
+            <TextView
+                android:id="@+id/search_help"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:layout_marginStart="12dp"
+                android:background="@drawable/bg_circle_button"
+                android:contentDescription="What the AI can do"
+                android:focusable="true"
+                android:gravity="center"
+                android:text="\?"
+                android:textColor="@color/text_primary"
+                android:textSize="24sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
+            <ImageView
+                android:id="@+id/search_clear"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:layout_marginStart="12dp"
+                android:background="@drawable/bg_circle_button"
+                android:contentDescription="Clear chat"
+                android:focusable="true"
+                android:padding="15dp"
+                android:src="@drawable/ic_clear_chat"
+                android:tooltipText="Clear chat"
                 android:visibility="gone" />
         </LinearLayout>
 

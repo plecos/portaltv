@@ -20,7 +20,6 @@ enum class SearchLevel(val label: String) {
 object SearchSettings {
 
     private const val PREFS = "search_settings"
-    private const val KEY_API = "api_key"
 
     private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
@@ -69,8 +68,30 @@ object SearchSettings {
 
     // ---------- AI server (TV-wide) ----------
 
-    fun baseUrl(context: Context): String = prefs(context).getString("base_url", "") ?: ""
-    fun model(context: Context): String = prefs(context).getString("model", "") ?: ""
+    /** The AI service in use. Each keeps its own key and model, so switching back and forth loses nothing. */
+    fun provider(context: Context): AiProvider =
+        AiProvider.entries.firstOrNull { it.name == prefs(context).getString("provider", null) } ?: AiProvider.CUSTOM
+
+    /** Picks a service and starts it at that service's usual context size. */
+    fun setProvider(context: Context, provider: AiProvider) {
+        prefs(context).edit()
+            .putString("provider", provider.name)
+            .putInt("context_tokens", provider.defaultContextTokens)
+            .apply()
+    }
+
+    /** The chat address: the service's own, or the one typed in for the person's own server. */
+    fun baseUrl(context: Context): String =
+        provider(context).baseUrl ?: customUrl(context)
+
+    /** The address typed in for the person's own server. */
+    fun customUrl(context: Context): String = prefs(context).getString("base_url", "") ?: ""
+
+    fun model(context: Context): String = prefs(context).getString(modelPref(provider(context)), "") ?: ""
+
+    private fun modelPref(provider: AiProvider) = if (provider == AiProvider.CUSTOM) "model" else "model_${provider.name}"
+    private fun keyName(provider: AiProvider) = if (provider == AiProvider.CUSTOM) "api_key" else "api_key_${provider.name}"
+
     /** The model's context size in tokens, as set by the user. Portal compacts the chat before it fills. */
     fun contextTokens(context: Context): Int = prefs(context).getInt("context_tokens", DEFAULT_CONTEXT_TOKENS)
 
@@ -107,6 +128,19 @@ object SearchSettings {
     fun isWebSearchReady(context: Context): Boolean =
         WebSearch.isReady(webProvider(context), searxngUrl(context), braveKey(context))
 
+    // ---------- App names (TV-wide) ----------
+
+    /**
+     * Whether the AI may ask for the names of the installed apps ([Tools.LIST_APPS]). The names go to the AI service, so
+     * this can be turned off. On by default in both builds.
+     */
+    fun shareAppNames(context: Context): Boolean =
+        prefs(context).getBoolean("share_app_names", true)
+
+    fun setShareAppNames(context: Context, value: Boolean) {
+        prefs(context).edit().putBoolean("share_app_names", value).apply()
+    }
+
     // ---------- Tools support ----------
 
     private fun serverKey(context: Context) = "${baseUrl(context)}|${model(context)}"
@@ -124,21 +158,34 @@ object SearchSettings {
     fun toolsSupported(context: Context): Boolean =
         prefs(context).getString("tools_off_for", null) != serverKey(context)
 
-    fun apiKey(context: Context): String? = SecretStore.get(context, KEY_API)
-    fun hasApiKey(context: Context): Boolean = SecretStore.has(context, KEY_API)
+    fun apiKey(context: Context): String? = SecretStore.get(context, keyName(provider(context)))
+    fun hasApiKey(context: Context): Boolean = SecretStore.has(context, keyName(provider(context)))
 
+    /** Sets the address of the person's own server. */
     fun setBaseUrl(context: Context, value: String) {
         prefs(context).edit().putString("base_url", value.trim()).apply()
     }
 
     fun setModel(context: Context, value: String) {
-        prefs(context).edit().putString("model", value.trim()).apply()
+        prefs(context).edit().putString(modelPref(provider(context)), value.trim()).apply()
     }
 
-    /** An empty [value] removes the key; many local servers need none. */
-    fun setApiKey(context: Context, value: String?) = SecretStore.put(context, KEY_API, value?.trim())
+    /** The key for the service in use. An empty [value] removes it; many local servers need none. */
+    fun setApiKey(context: Context, value: String?) = SecretStore.put(context, keyName(provider(context)), value?.trim())
 
-    /** True when a usable server address is saved. The model is optional. */
-    fun isAiConfigured(context: Context): Boolean =
-        Endpoint.problem(baseUrl(context)) == null
+    /** True when the AI can be asked: a hosted service with its key, or a usable address for the person's own server. */
+    fun isAiConfigured(context: Context): Boolean {
+        val provider = provider(context)
+        return if (provider.needsKey) hasApiKey(context) else Endpoint.problem(customUrl(context)) == null
+    }
+
+    /** Why the AI can't be asked yet, or null when it can. */
+    fun setupProblem(context: Context): String? {
+        val provider = provider(context)
+        return when {
+            provider.needsKey && !hasApiKey(context) -> "Add your ${provider.speaker} API key first"
+            provider.needsKey -> null
+            else -> Endpoint.problem(customUrl(context))
+        }
+    }
 }

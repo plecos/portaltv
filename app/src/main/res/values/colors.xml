@@ -4,4 +4,6 @@
     <color name="text_primary">#FFFFFF</color>
     <color name="text_secondary">#B0B0C0</color>
     <color name="accent">#6C63FF</color>
+    <!-- The accent lightened for small marks on dark glass: the AI's wait dots and status line. -->
+    <color name="accent_soft">#A9A3FF</color>
 </resources>
