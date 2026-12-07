@@ -2,7 +2,9 @@
 
     python3 build.py CLIPS_DIR
 
-CLIPS_DIR holds the screen recordings (fgs_kids.mp4, fgs_alert.mp4, fgs_rem.mp4, fgs_rem2.mp4, made with
+Also the app list video for the QUERY_ALL_PACKAGES declaration (app-list.mp4).
+
+CLIPS_DIR holds the screen recordings (fgs_kids.mp4, fgs_alert.mp4, fgs_rem.mp4, fgs_rem2.mp4, fgs_apps.mp4, fgs_ext.mp4, made with
 `adb shell screenrecord --size 1920x1080`); they are not kept here. The captions are PNGs in build/, rendered from
 ../../video/source/caption.html (see render_captions below). Scenes are trimmed, captioned and joined with the
 showcase video's own code (../../video/source/build.py). Needs ffmpeg and Google Chrome.
@@ -29,6 +31,10 @@ CAPTIONS = {
     'rem_set': ('A reminder is set in Portal', '“The game starts”, today at 10:40 AM'),
     'rem_app': ('Then another app is opened', None),
     'rem_card': ('At 10:40 the reminder shows over the app', 'and is dismissed with the remote'),
+    'apps_home': ("Portal is the TV's home screen", 'It lists the apps installed on the TV and opens them'),
+    'apps_search': ('Search finds installed apps by name', None),
+    'apps_manage': ('Apps can be hidden, moved or uninstalled', 'Here Play Store is hidden from the home screen'),
+    'apps_ext': ('Extensions are found among the installed apps', 'The list of apps never leaves the TV'),
 }
 
 # Video -> scenes: (kind, recording, start, end, caption, caption appears at). Times are the recording's seconds.
@@ -48,6 +54,14 @@ VIDEOS = {
         ('clip', 'fgs_rem2.mp4', 1.0, 13.5, None, 0),
         ('clip', 'fgs_rem2.mp4', 15.5, 25.0, 'rem_app.png', 0.5),
         ('clip', 'fgs_rem2.mp4', 160.0, 177.9, 'rem_card.png', 1.0),
+    ],
+    # For the QUERY_ALL_PACKAGES declaration, not a foreground service. fgs_ext_pad.mp4 is fgs_ext.mp4 with its last
+    # frame held for 6 s (ffmpeg tpad=stop_mode=clone:stop_duration=6), since screenrecord stops when the screen does.
+    'app-list.mp4': [
+        ('clip', 'fgs_apps.mp4', 0.5, 15.5, 'apps_home.png', 0.5),
+        ('clip', 'fgs_apps.mp4', 17.0, 30.5, 'apps_search.png', 0.5),
+        ('clip', 'fgs_apps.mp4', 33.0, 45.0, 'apps_manage.png', 0.5),
+        ('clip', 'fgs_ext_pad.mp4', 13.3, 20.6, 'apps_ext.png', 0.8),
     ],
 }
 

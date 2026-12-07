@@ -21,7 +21,7 @@ The screenshots were taken on the Android TV emulator with made-up profiles (Ale
 
 The feature graphics use the screenshots as their backgrounds, so take new screenshots before rendering them again.
 
-`play/foreground-services.md` has the text for Play's foreground service declarations, and `play/fgs-videos/` the video for each: emulator recordings cut and captioned by `play/fgs-videos/build.py` with the showcase video's code (below).
+`play/foreground-services.md` and `play/query-all-packages.md` have the text for Play's foreground service and QUERY_ALL_PACKAGES declarations, and `play/fgs-videos/` the video for each: emulator recordings cut and captioned by `play/fgs-videos/build.py` with the showcase video's code (below).
 
 ## video/
 
