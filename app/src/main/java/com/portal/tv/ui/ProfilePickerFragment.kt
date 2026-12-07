@@ -397,8 +397,10 @@ class ProfilePickerFragment : Fragment() {
         PortalDialog.Builder(context)
             .setTitle("Is this a kid profile?")
             .setMessage("${google.name.ifEmpty { google.email }} will only see apps you allow.")
-            .setPositiveButton("Yes") { _, _ -> finishGoogleProfile(google, isKids = true) }
-            .setNegativeButton("No") { _, _ -> finishGoogleProfile(google, isKids = false) }
+            // "No" is the main button, where focus starts: a grown-up adding their own account mostly answers No,
+            // and a stray OK shouldn't lock them out of their apps.
+            .setPositiveButton("No") { _, _ -> finishGoogleProfile(google, isKids = false) }
+            .setNegativeButton("Yes") { _, _ -> finishGoogleProfile(google, isKids = true) }
             .setOnCancelListener { finishGoogleProfile(google, isKids = false) }
             .show()
     }
