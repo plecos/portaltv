@@ -18,10 +18,10 @@ object Supporters {
      * The form ("Portal supporters", owned by Portal's Google account) and the `entry.<n>` name of each of its questions, read
      * from the public form. Placeholders here (FORM_ID) make Portal say names can't be sent yet.
      */
-    internal const val FORM_URL = "https://docs.google.com/forms/d/e/FORM_ID/formResponse"
-    internal const val FIELD_NAME = "entry.NAME"
-    internal const val FIELD_ORDER = "entry.ORDER"
-    internal const val FIELD_VERSION = "entry.VERSION"
+    internal const val FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLScltmdCPxJdQIKltuPYsNHUyh-QmqLhplNm48MHakZyCdJQdA/formResponse"
+    internal const val FIELD_NAME = "entry.718531416"
+    internal const val FIELD_ORDER = "entry.2076951087"
+    internal const val FIELD_VERSION = "entry.944132085"
 
     /** The published list. */
     const val LIST_URL = "https://getportaltv.net/thanks.json"
