@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Darkens the sky behind the words on the left, and lets it show through on the right. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:angle="0"
+        android:startColor="#F20F0F1C"
+        android:centerColor="#B30F0F1C"
+        android:endColor="#330F0F1C" />
+</shape>

@@ -16,7 +16,7 @@ OUT="$(mktemp)"
 ENVS=(PORTAL_CHECK_PACKAGE="$1" PORTAL_CHECK_XML="$XML_PATH" PORTAL_CHECK_OUT="$OUT")
 [ $# -ge 3 ] && ENVS+=(PORTAL_CHECK_STRINGS="$STRINGS_PATH")
 LOG="$(mktemp)"
-env "${ENVS[@]}" ./gradlew :app:testDebugUnitTest --tests 'com.portal.tv.extensions.ExtensionFileTest.checksTheExtensionNamedByTheEnvironment' --rerun -q >"$LOG" 2>&1
+env "${ENVS[@]}" ./gradlew :app:testGithubDebugUnitTest --tests 'com.portal.tv.extensions.ExtensionFileTest.checksTheExtensionNamedByTheEnvironment' --rerun -q >"$LOG" 2>&1
 STATUS=$?
 if [ -s "$OUT" ]; then
   echo "Portal would refuse this extension:"; sed 's/^/  - /' "$OUT"; rm -f "$OUT"; exit 1

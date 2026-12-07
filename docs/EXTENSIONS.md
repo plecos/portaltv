@@ -233,6 +233,34 @@ you like (limited like other changes). Only your own declared tiles can be decor
 list) and the line in the tiles and list layouts. Kid profiles don't see either, since it is text from another app. They are
 removed when `tiles` is turned off for you or you are uninstalled.
 
+### Making sure it's Portal
+
+Portal's source is public, so anyone can rebuild it with their own key, and a copy can claim `net.getportaltv.host` just as Portal
+does (Android gives a provider name to whichever app is installed first). If your extension sends Portal anything that matters, or
+trusts what comes back, check that the app holding the name, or calling your service, is signed by Portal's key. Portal is signed
+with the same key on GitHub and Google Play. Its certificate's SHA-256 is:
+
+```
+5362c877bbfc9723a1b54d20add69f202cd5245a2c15df2ae9170c29e59d51ca
+```
+
+```kotlin
+val portalCert = "5362c877bbfc9723a1b54d20add69f202cd5245a2c15df2ae9170c29e59d51ca".chunked(2).map { it.toInt(16).toByte() }.toByteArray()
+fun isPortal(context: Context, packageName: String) =
+    context.packageManager.hasSigningCertificate(packageName, portalCert, PackageManager.CERT_INPUT_SHA256)
+
+// Before calling Portal:
+val host = context.packageManager.resolveContentProvider("net.getportaltv.host", PackageManager.ComponentInfoFlags.of(0))
+val ok = host != null && isPortal(context, host.packageName)
+
+// In a service Portal binds to, for each message: Portal is the caller if one of its uid's packages is signed by Portal.
+val fromPortal = context.packageManager.getPackagesForUid(msg.sendingUid)?.any { isPortal(context, it) } == true
+```
+
+Declare `<package android:name="com.portal.tv" />` in your `<queries>` so you can see Portal's package. A debug Portal you built
+yourself is signed with your debug key, so accept that too in your debug builds. Portal TV Weather does exactly this, by checking
+that Portal is signed with the same key as itself (`weather-extension/.../PortalHost.kt`).
+
 ## Supplying the weather
 
 Portal fetches no weather itself. Where it comes from is an extension: the one that ships inside Portal (`net.getportaltv.weather`,

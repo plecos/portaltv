@@ -46,7 +46,7 @@ jobs:
       # not a text search, so how they are written doesn't matter. See docs/CATALOG.md, Signing.
       - name: Catalog key and minimum serial must be set
         # Only :app has this test; a filter that matches nothing in the other modules (weather-core, weather-extension) is an error.
-        run: PORTAL_RELEASE_CHECK=1 ./gradlew :app:testDebugUnitTest --tests '*ReleaseReadinessTest' --rerun
+        run: PORTAL_RELEASE_CHECK=1 ./gradlew :app:testGithubDebugUnitTest --tests '*ReleaseReadinessTest' --rerun
 
       # A new or reset TV accepts any signed, unexpired catalog at or above MIN_SERIAL, so it must not be lower than the live one.
       - name: Minimum serial must not be below the live catalog
@@ -67,23 +67,31 @@ jobs:
       - name: Unit tests and lint
         run: ./gradlew testDebugUnitTest lintDebug
 
-      # No Google credentials here on purpose: an APK can't keep a secret, and releases are public.
+      # Portal's own Google sign-in client is built in, so Google profiles work with no setup on the TV. A TV
+      # client's secret isn't treated as confidential (Google assumes a device can't keep one), and Portal keeps no
+      # Google tokens, so having it in a public APK only lets someone run the same sign-in under Portal's name.
       - name: Build the signed release APK
         env:
           RELEASE_KEYSTORE_B64: ${{ secrets.RELEASE_KEYSTORE_B64 }}
           RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
           RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
           RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+          GOOGLE_TV_CLIENT_ID: ${{ secrets.GOOGLE_TV_CLIENT_ID }}
+          GOOGLE_TV_CLIENT_SECRET: ${{ secrets.GOOGLE_TV_CLIENT_SECRET }}
         run: |
           if [ -z "$RELEASE_KEYSTORE_B64" ]; then
             echo "::error::The RELEASE_KEYSTORE_B64 secret is not set, so the APK can't be signed."
             exit 1
           fi
+          if [ -z "$GOOGLE_TV_CLIENT_ID" ] || [ -z "$GOOGLE_TV_CLIENT_SECRET" ]; then
+            echo "::error::The GOOGLE_TV_CLIENT_ID and GOOGLE_TV_CLIENT_SECRET secrets must both be set, or Google profiles won't work."
+            exit 1
+          fi
           echo "$RELEASE_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/portal-release.jks"
           export RELEASE_STORE_FILE="$RUNNER_TEMP/portal-release.jks"
-          ./gradlew :app:assembleRelease
+          ./gradlew :app:assembleGithubRelease
           rm -f "$RUNNER_TEMP/portal-release.jks"
-          cp app/build/outputs/apk/release/app-release.apk "portal-$VERSION.apk"
+          cp app/build/outputs/apk/github/release/app-github-release.apk "portal-$VERSION.apk"
 
       # Debug builds trust a test catalog key whose private half is public, so a debuggable APK must never be published.
       - name: The APK must not be debuggable

@@ -1,9 +1,11 @@
 package com.portal.tv.repo
 
+import java.time.Instant
+import java.time.ZoneId
+import java.time.temporal.ChronoUnit
 import kotlin.math.asin
 import kotlin.math.atan2
 import kotlin.math.cos
-import kotlin.math.floor
 import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlin.math.tan
@@ -224,6 +226,14 @@ object MoonPhase {
         return Math.toDegrees(asin(sinAlt.coerceIn(-1.0, 1.0)))
     }
 
-    /** Whole days from [from] to [to], rounded down but never below 0, for "in 5 days". */
-    fun daysUntil(from: Long, to: Long): Int = maxOf(0, floor((to - from) / 86_400_000.0).toInt())
+    /**
+     * Calendar days from [from] to [to] in [zone], never below 0, for "today", "tomorrow" and "in 5 days".
+     * Counted by date, not by 24-hour periods, so a phase early on the day after tomorrow is "in 2 days" even
+     * when it is less than 48 hours away.
+     */
+    fun daysUntil(from: Long, to: Long, zone: ZoneId): Int {
+        val start = Instant.ofEpochMilli(from).atZone(zone).toLocalDate()
+        val end = Instant.ofEpochMilli(to).atZone(zone).toLocalDate()
+        return maxOf(0, ChronoUnit.DAYS.between(start, end).toInt())
+    }
 }

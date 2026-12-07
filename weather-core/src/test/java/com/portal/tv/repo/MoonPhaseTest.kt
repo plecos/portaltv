@@ -84,9 +84,22 @@ class MoonPhaseTest {
     }
 
     @Test
-    fun daysUntilRoundsDownAndNeverGoesNegative() {
-        assertEquals(2, MoonPhase.daysUntil(0, 2 * 24 * hour + hour))
-        assertEquals(0, MoonPhase.daysUntil(10, 5))
+    fun daysUntilCountsCalendarDaysNeverBelowZero() {
+        val utc = ZoneOffset.UTC
+        assertEquals(2, MoonPhase.daysUntil(0, 2 * 24 * hour + hour, utc))
+        assertEquals(0, MoonPhase.daysUntil(10, 5, utc))
+        assertEquals(0, MoonPhase.daysUntil(ms("2026-12-07T08:00:00Z"), ms("2026-12-07T23:00:00Z"), utc))
+    }
+
+    @Test
+    fun daysUntilGoesByTheDateNotBy24Hours() {
+        // Monday morning to 1 AM on Wednesday is under 48 hours, but Wednesday is two days away, not "tomorrow".
+        val london = java.time.ZoneId.of("Europe/London")
+        assertEquals(2, MoonPhase.daysUntil(ms("2026-12-07T08:38:00Z"), ms("2026-12-09T01:00:00Z"), london))
+        // Late Monday evening to early Tuesday is "tomorrow", though only a few hours away.
+        assertEquals(1, MoonPhase.daysUntil(ms("2026-12-07T23:00:00Z"), ms("2026-12-08T02:00:00Z"), london))
+        // The same two moments are the same day in Los Angeles (3 PM and 6 PM on Monday).
+        assertEquals(0, MoonPhase.daysUntil(ms("2026-12-07T23:00:00Z"), ms("2026-12-08T02:00:00Z"), java.time.ZoneId.of("America/Los_Angeles")))
     }
 
     @Test

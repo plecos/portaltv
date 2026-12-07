@@ -5,17 +5,23 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
-import android.os.SystemClock
 import android.util.AttributeSet
 import android.view.View
 import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.exp
+import kotlin.math.hypot
+import kotlin.math.ln
+import kotlin.math.min
 import kotlin.math.sin
 import kotlin.random.Random
 
 /**
- * The stars over [ProfileBackdropView]: they twinkle, and slowly rise, the nearer (bigger) ones a little faster than the
- * far ones, and wrap round at the top. It only animates while it is on screen, and each frame is a few hundred circles,
- * so it is cheap. Set [animated] to false for a still scatter of the same stars.
+ * The stars over [ProfileBackdropView]: they stream slowly out of the middle of the logo's ring, whose centre is below
+ * the bottom of the screen ([ProfileBackdropView.RING_CENTER_Y]), as if the screen were drifting through it. Each one
+ * fades in as it leaves the disc, grows a little and speeds up as it comes nearer, and twinkles; when it has gone off
+ * the screen a new one starts from the disc. It only animates while it is on screen, and each frame is a few hundred
+ * circles, so it is cheap. Set [animated] to false for a still scatter of the same stars.
  */
 class ProfileStarsView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
 
@@ -31,28 +37,35 @@ class ProfileStarsView @JvmOverloads constructor(context: Context, attrs: Attrib
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val path = Path()
     private var running = false
+    private var lastFrame = 0L
+    private var time = 0f
 
+    /**
+     * A star's place is its direction from the ring's centre and its distance from it ([r]), as a fraction of the
+     * screen's height.
+     */
     private class Star(
-        val x: Float, val y: Float, val size: Float, val alpha: Int, val sparkle: Boolean,
-        val phase: Float, val twinkle: Float, val rise: Float
+        var angle: Float, var r: Float, val size: Float, val alpha: Int, val sparkle: Boolean,
+        val phase: Float, val twinkle: Float
     )
 
-    private val stars = Random(23).let { random ->
-        List(150) {
-            val size = 0.7f + random.nextFloat() * 1.3f
-            Star(
-                x = random.nextFloat(),
-                y = random.nextFloat() * random.nextFloat().coerceAtLeast(0.35f) * 0.95f,
-                size = size,
-                alpha = 70 + random.nextInt(170),
-                sparkle = it % 25 == 0,
-                phase = random.nextFloat(),
-                twinkle = 0.10f + random.nextFloat() * 0.30f,
-                // Bigger stars are nearer, so they move a little faster: a fraction of the height each second.
-                rise = 0.0025f + size * 0.0030f
-            )
-        }
-    }
+    private val random = Random(23)
+
+    /** A new star. At the start they are spread over the whole sky; later ones begin inside the disc. */
+    private fun spawn(index: Int, spread: Boolean) = Star(
+        // Only the directions that cross the screen, which is above the centre: up, and out to either side.
+        angle = (-PI + EDGE + random.nextDouble() * (PI - 2 * EDGE)).toFloat(),
+        // Spread so that, flowing at a speed that grows with distance, the sky stays evenly filled.
+        r = if (spread) (exp(random.nextDouble() * ln((FARTHEST + NEAR) / NEAR)) * NEAR - NEAR).toFloat()
+            else (random.nextFloat() * BORN).toFloat(),
+        size = 0.7f + random.nextFloat() * 1.3f,
+        alpha = 70 + random.nextInt(170),
+        sparkle = index % 25 == 0,
+        phase = random.nextFloat(),
+        twinkle = 0.10f + random.nextFloat() * 0.30f
+    )
+
+    private val stars = MutableList(380) { spawn(it, spread = true) }
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
@@ -82,24 +95,48 @@ class ProfileStarsView @JvmOverloads constructor(context: Context, attrs: Attrib
 
     private fun updateRunning() {
         val now = animated && isAttachedToWindow && isShown && windowVisibility == VISIBLE && hasWindowFocus()
-        if (now && !running) postInvalidateOnAnimation()
+        if (now && !running) {
+            lastFrame = 0L   // don't count the time spent still as one big step
+            postInvalidateOnAnimation()
+        }
         running = now
+    }
+
+    /** Moves every star outward; the farther out, the faster, which gives the sense of depth. */
+    private fun step(dt: Float) {
+        time += dt
+        for (i in stars.indices) {
+            val star = stars[i]
+            star.r += FLOW * (star.r + NEAR) * dt
+            if (star.r > FARTHEST) stars[i] = spawn(i, spread = false)
+        }
     }
 
     override fun onDraw(canvas: Canvas) {
         val w = width.toFloat()
         val h = height.toFloat()
         if (w == 0f || h == 0f) return
-        val t = if (animated) (SystemClock.uptimeMillis() % 3_600_000L) / 1000f else 0f
+        if (running) {
+            val now = System.nanoTime()
+            if (lastFrame != 0L) step(min((now - lastFrame) / 1e9f, 0.1f))
+            lastFrame = now
+        }
 
+        val ox = w / 2f
+        val oy = h * ProfileBackdropView.RING_CENTER_Y
+        val farthest = hypot(ox, oy) / h
         for (star in stars) {
-            val twinkle = if (animated) 0.6f + 0.4f * sin(2f * PI.toFloat() * (t * star.twinkle + star.phase)) else 1f
-            paint.color = Color.argb((star.alpha * twinkle).toInt().coerceIn(0, 255), 255, 250, 235)
-            val cx = star.x * w
-            // Rises and wraps: fractions of the height, kept to the top 95% where the stars live.
-            val fy = ((star.y - t * star.rise) % 0.95f + 0.95f) % 0.95f
-            val cy = fy * h
-            val size = star.size * density
+            val cx = ox + cos(star.angle) * star.r * h
+            val cy = oy + sin(star.angle) * star.r * h
+            if (cx < -8 || cx > w + 8 || cy < -8 || cy > h + 8) continue
+
+            // Fades in as it comes out of the disc, and is a little bigger and brighter nearer the edges.
+            val emerge = ((star.r - BORN) / (FADE_IN - BORN)).coerceIn(0f, 1f)
+            val travel = (star.r / farthest).coerceIn(0f, 1f)
+            val twinkle = if (animated) 0.6f + 0.4f * sin(2f * PI.toFloat() * (time * star.twinkle + star.phase)) else 1f
+            val alpha = star.alpha * twinkle * emerge * (0.7f + 0.3f * travel)
+            paint.color = Color.argb(alpha.toInt().coerceIn(0, 255), 255, 250, 235)
+            val size = star.size * density * (0.6f + 0.6f * travel)
             if (star.sparkle) {
                 val long = size * 3.4f * (0.75f + 0.25f * twinkle)
                 val short = size * 0.55f
@@ -115,5 +152,20 @@ class ProfileStarsView @JvmOverloads constructor(context: Context, attrs: Attrib
             }
         }
         if (running) postInvalidateOnAnimation()
+    }
+
+    private companion object {
+        /** How fast the stars flow out: a fraction of their distance (plus [NEAR]) each second. */
+        const val FLOW = 0.025f
+        /** Keeps the stars near the centre moving too, as a fraction of the screen's height. */
+        const val NEAR = 0.3f
+        /** New stars start within this distance of the centre, inside the disc and out of sight. */
+        const val BORN = 0.35f
+        /** And are fully bright by this distance, a little inside the ring (its radius is 0.78 of the height). */
+        const val FADE_IN = 0.7f
+        /** Past this the star is off every screen shape a TV has, and starts again. */
+        const val FARTHEST = 1.8f
+        /** Directions this close to straight sideways never cross the screen, so no star is wasted on them. */
+        const val EDGE = 0.2
     }
 }

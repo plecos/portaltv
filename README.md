@@ -190,18 +190,21 @@ Requirements: Android Studio (or the Android SDK) and any JDK 17 or newer to sta
 
 ```bash
 ./gradlew assembleDebug installDebug     # debug build onto a connected device
-./gradlew assembleRelease                # signed release build
-./gradlew testDebugUnitTest              # unit tests
+./gradlew assembleGithubRelease          # signed release build (GitHub)
+./gradlew bundlePlayRelease              # signed app bundle for Google Play
+./gradlew testDebugUnitTest              # unit tests, both builds
 ```
 
-The release APK is written to `app/build/outputs/apk/release/app-release.apk`.
+The release APK is written to `app/build/outputs/apk/github/release/app-github-release.apk`.
+
+There are two builds of Portal. The **GitHub** build (the one on the releases page) updates itself and installs extensions from the catalog, with the weather extension built in. The **Google Play** build does neither, because Google Play doesn't allow it: Play updates Portal, and extensions, the weather one included, come from Google Play. Everything else is the same.
 
 ### Local configuration
 
 Create or edit `local.properties` in the project root. It is git-ignored, so secrets stay out of version control.
 
 ```properties
-# Optional: bake your own Google sign-in client into a private build (see "Google sign-in" below).
+# Google sign-in client (see "Google sign-in" below). Releases get Portal's from the repository secrets.
 GOOGLE_TV_CLIENT_ID=...
 GOOGLE_TV_CLIENT_SECRET=...
 
@@ -221,12 +224,11 @@ keytool -genkeypair -keystore ~/.portal-signing/portal-release.jks -storetype PK
 
 ### Google sign-in
 
-Linked profiles need an OAuth client of type "TVs and Limited Input devices" (Google Cloud Console, APIs and Services, Credentials). Published releases don't include one, since an APK can't keep a secret. Either:
+Linked profiles use an OAuth client of type "TVs and Limited Input devices", owned by Portal's Google account (Google Cloud Console, Google Auth Platform, Clients; published "In production" and asking only for `openid email profile`, so it needs no app review). Releases on GitHub and Google Play have it built in, from the repository secrets `GOOGLE_TV_CLIENT_ID` and `GOOGLE_TV_CLIENT_SECRET`, so Google profiles work with no setup on the TV.
 
-- enter the client ID and secret on the TV: Add profile, Google account, and Portal asks for them once and keeps them encrypted; or
-- put them in `local.properties` as `GOOGLE_TV_CLIENT_ID` and `GOOGLE_TV_CLIENT_SECRET` and build for yourself. That APK contains the secret, so don't share it.
+Google assumes a TV app can't keep its client secret, so having it in a public APK is expected: Portal asks for nothing beyond the profile's name, email and picture and keeps no Google tokens, so a copied secret only lets someone run the same sign-in under Portal's name.
 
-Without a client, Portal profiles still work.
+To build for yourself, put a client in `local.properties` as `GOOGLE_TV_CLIENT_ID` and `GOOGLE_TV_CLIENT_SECRET`. A build without one asks for a client ID and secret on the TV (Add profile, Google account) and keeps them encrypted. Without any client, Portal profiles still work.
 
 ## Versions, CI and releases
 
@@ -236,9 +238,10 @@ GitHub Actions (`.github/workflows`):
 
 - **CI** runs the unit tests and lint on every pull request.
 - **Release** runs only when the repository owner starts it by hand (Actions, Release, Run workflow, with `main` selected); merging to `main` never releases. It runs the tests and lint, builds and signs the release APK, and publishes it as a GitHub release tagged `v<version>`. The version comes from the commit count, so each run is the newest build so far.
+- **Build for Google Play** builds the signed Google Play app bundles of Portal and the weather extension, by hand like Release, and keeps them as the run's artifacts to upload in the Play Console. It publishes nothing.
 - **Website** publishes the `site/` folder to GitHub Pages when it changes on `main`.
 
-The release workflow needs these repository secrets (Settings, Secrets and variables, Actions): `RELEASE_KEYSTORE_B64` (the keystore, base64), `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIAS` and `RELEASE_KEY_PASSWORD`. Releases carry no Google sign-in credentials, because an APK can't keep a secret.
+The release workflow needs these repository secrets (Settings, Secrets and variables, Actions): `RELEASE_KEYSTORE_B64` (the keystore, base64), `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIAS` and `RELEASE_KEY_PASSWORD`, and `GOOGLE_TV_CLIENT_ID` and `GOOGLE_TV_CLIENT_SECRET` (Portal's Google sign-in client, see "Google sign-in"). Both release workflows stop if any is missing.
 
 ## Getting more videos
 

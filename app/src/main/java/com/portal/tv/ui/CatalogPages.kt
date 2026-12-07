@@ -135,28 +135,7 @@ class CatalogPages(
     }
 
     /** Opens the extension's Google Play page, or, on a TV without Play, shows its address as a QR code to open on a phone. */
-    private fun openPlay(entry: CatalogEntry) {
-        val store = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=${entry.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        if (store.resolveActivity(context.packageManager) != null) {
-            runCatching { context.startActivity(store); return }
-        }
-        val box = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(px(24), px(8), px(24), px(8))
-            addView(ImageView(context).apply {
-                setImageBitmap(com.portal.tv.ui.QrCode.bitmap(entry.playUrl, px(220)))
-                layoutParams = LinearLayout.LayoutParams(px(220), px(220))
-            })
-            addView(text(entry.playUrl, 13f, soft).apply { setPadding(0, px(8), 0, 0); gravity = Gravity.CENTER })
-        }
-        PortalDialog.Builder(context)
-            .setTitle("Get ${entry.name} on Google Play")
-            .setMessage("This TV can't open Google Play. Open this address on a phone or computer; once it's installed on this TV it appears under Settings, Extensions.")
-            .setView(box)
-            .setNegativeButton("Close", null)
-            .show()
-    }
+    private fun openPlay(entry: CatalogEntry) = PlayStore.open(context, entry.packageName, entry.name)
 
     // ---------- Installing ----------
 

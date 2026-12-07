@@ -1,0 +1,6 @@
+/* Shared by the Play graphics: Portal's Inter and night-sky colours. */
+@font-face { font-family: "Inter"; src: url("../../site/fonts/inter-latin.woff2") format("woff2"); font-weight: 300 750; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { overflow: hidden; }
+body { font-family: "Inter", system-ui, sans-serif; color: #fff; -webkit-font-smoothing: antialiased; font-feature-settings: "ss01", "cv11"; }
+.sky { background: radial-gradient(circle at 30% 50%, #2a2068 0%, #1d1650 25%, #0b0f2b 70%, #05071a 100%); }

@@ -37,7 +37,9 @@ internal object HostClient {
     )
 
     private fun call(context: Context, method: String, fill: Bundle.() -> Unit = {}): Bundle? = try {
-        context.contentResolver.call(URI, method, null, Bundle().apply(fill))
+        // Only the real Portal is asked: a copy rebuilt with another key could hold the same provider name.
+        if (!net.getportaltv.weather.PortalHost.hostIsPortal(context)) Bundle().apply { putString("error", "not_portal") }
+        else context.contentResolver.call(URI, method, null, Bundle().apply(fill))
     } catch (e: Exception) {
         null
     }
@@ -47,6 +49,7 @@ internal object HostClient {
         "not_allowed" -> "this page isn't allowed"
         "unavailable" -> "there is no weather yet"
         "rate_limited" -> "too many requests"
+        "not_portal" -> net.getportaltv.weather.PortalHost.NOT_PORTAL
         else -> b.getString("error")!!.replace('_', ' ')
     }
 

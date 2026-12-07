@@ -341,6 +341,7 @@ class SearchDialogFragment : DialogFragment() {
                 showReply(bubble, answer)
                 history += ChatMessage("assistant", answer)
                 saveChat()
+                addReportLink(bubble, question, answer)
                 // The model asked to open an app: let the reply be read for a moment, then open it.
                 pendingLaunch?.let { app ->
                     kotlinx.coroutines.delay(LAUNCH_DELAY_MS)
@@ -649,7 +650,12 @@ class SearchDialogFragment : DialogFragment() {
             return
         }
         if (summary.isNotEmpty()) addNote("Earlier messages were summarized to make room")
-        history.forEach { addBubble(it.role, it.content) }
+        var question = ""
+        history.forEach { message ->
+            val bubble = addBubble(message.role, message.content)
+            if (message.role == "user") question = message.content
+            else if (message.role == "assistant") addReportLink(bubble, question, message.content)
+        }
         scrollToEnd()
     }
 
@@ -672,6 +678,64 @@ class SearchDialogFragment : DialogFragment() {
             topMargin = dp(10)
         })
         return bubble
+    }
+
+    /**
+     * A small "Report this answer" under an AI answer, for one someone finds offensive or harmful. It asks first, then sends
+     * the question and the answer to Portal's developer (see [AiReport]) and dims the answer.
+     */
+    private fun addReportLink(bubble: TextView, question: String, answer: String) {
+        if (answer.isBlank()) return
+        val link = TextView(requireContext()).apply {
+            text = "Report this answer"
+            textSize = 14f
+            setTextColor(resources.getColor(R.color.text_secondary, null))
+            setPadding(dp(12), dp(4), dp(12), dp(4))
+            isFocusable = true
+            setOnFocusChangeListener { v, focused ->
+                (v as TextView).setTextColor(resources.getColor(if (focused) R.color.text_primary else R.color.text_secondary, null))
+                v.setBackgroundResource(if (focused) R.drawable.bg_settings_tile else 0)
+            }
+        }
+        link.setOnClickListener { confirmReport(bubble, link, question, answer) }
+        val params = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            .apply { gravity = Gravity.START; topMargin = dp(2) }
+        val index = chat.indexOfChild(bubble)
+        if (index >= 0) chat.addView(link, index + 1, params) else chat.addView(link, params)
+    }
+
+    private fun confirmReport(bubble: TextView, link: TextView, question: String, answer: String) {
+        val context = requireContext()
+        if (!AiReport.isAvailable()) {
+            Toast.makeText(context, "Reporting isn't available in this version of Portal", Toast.LENGTH_LONG).show()
+            return
+        }
+        com.portal.tv.ui.PortalDialog.Builder(context)
+            .setTitle("Report this answer?")
+            .setMessage(
+                "This sends your question and this answer to Portal's developer, with the AI model's name, the server's name " +
+                    "and Portal's version, so offensive or harmful answers can be looked into. Nothing else is sent: not your " +
+                    "key, and nothing about you or this TV."
+            )
+            .setPositiveButton("Report") { _, _ ->
+                val app = context.applicationContext
+                val model = SearchSettings.model(app)
+                val base = SearchSettings.baseUrl(app)
+                viewLifecycleOwner.lifecycleScope.launch {
+                    val sent = withContext(Dispatchers.IO) {
+                        AiReport.send(question, answer, model, base, com.portal.tv.BuildConfig.VERSION_NAME)
+                    }
+                    if (sent) {
+                        bubble.alpha = 0.45f
+                        link.text = "Reported. Thank you"
+                        link.isFocusable = false
+                        link.setOnClickListener(null)
+                    }
+                    Toast.makeText(app, if (sent) "Thank you. The answer was reported" else "Couldn't send the report. Try again later", Toast.LENGTH_LONG).show()
+                }
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 
     /** A small centered line in the chat, placed just before [before] when given, else at the end. */

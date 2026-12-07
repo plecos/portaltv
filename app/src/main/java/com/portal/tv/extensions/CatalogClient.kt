@@ -67,8 +67,11 @@ object CatalogClient {
         val (signature, catalog) = split(bytes) ?: return null
         if (CatalogTrust.verify(catalog, signature, CatalogTrust.keys(BuildConfig.DEBUG)) !is CatalogTrust.Result.Ok) return null
         val ok = CatalogParser.parse(catalog.toString(Charsets.UTF_8), BuildConfig.DEBUG) as? CatalogParser.Result.Ok ?: return null
-        return Copy(ok.catalog, prefs(context).getLong("fetched_at", 0L))
+        return Copy(forBuild(ok.catalog), prefs(context).getLong("fetched_at", 0L))
     }
+
+    /** The catalog as this build of Portal uses it: the Google Play build lists only what comes from Google Play. */
+    private fun forBuild(catalog: Catalog): Catalog = if (BuildConfig.PLAY) CatalogPolicy.forGooglePlay(catalog) else catalog
 
     /** The signature line and the catalog bytes of a kept file, or null if it has no signature line. */
     internal fun split(stored: ByteArray): Pair<String, ByteArray>? {
@@ -192,7 +195,7 @@ object CatalogClient {
                 noteSignedTime(p, r.catalog)
                 p.edit().putLong("fetched_at", now).putLong("serial", r.catalog.serial).putString("etag", etag).putString("last_modified", modified)
                     .putLong("jitter_ms", CatalogHttp.newJitterMs(kotlin.random.Random)).remove("retry_until").apply()
-                Copy(r.catalog, now)
+                Copy(forBuild(r.catalog), now)
             }
         }
     }

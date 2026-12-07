@@ -190,7 +190,8 @@ class HomeFragment : Fragment() {
         // A newer version has been found: the Update button goes straight to the update in Settings.
         // (If only an extension has an update, it opens Settings at Extensions instead.)
         view.findViewById<View>(R.id.btn_update).setOnClickListener {
-            val portalUpdate = com.portal.tv.update.Updates.updateAvailable(requireContext(), com.portal.tv.BuildConfig.VERSION_NAME)
+            val portalUpdate = !com.portal.tv.BuildConfig.PLAY &&
+                com.portal.tv.update.Updates.updateAvailable(requireContext(), com.portal.tv.BuildConfig.VERSION_NAME)
             openSettings(if (portalUpdate) SettingsFragment.forUpdates() else SettingsFragment.forExtensions())
         }
         refreshUpdateButton()
@@ -354,7 +355,9 @@ class HomeFragment : Fragment() {
         val context = context ?: return
         val button = view?.findViewById<View>(R.id.btn_update) ?: return
         val kid = com.portal.tv.repo.ProfileManager.getActive(context)?.isKids == true
-        val portal = !kid && com.portal.tv.update.Updates.updateAvailable(context, com.portal.tv.BuildConfig.VERSION_NAME)
+        // Google Play updates the Play build itself, so only the GitHub build looks for a newer Portal.
+        val portal = !kid && !com.portal.tv.BuildConfig.PLAY &&
+            com.portal.tv.update.Updates.updateAvailable(context, com.portal.tv.BuildConfig.VERSION_NAME)
         button.visibility = if (portal) View.VISIBLE else View.GONE
         // An extension with a newer version in the catalog (from the copy kept on the TV) also earns the button.
         if (!kid && !portal) viewLifecycleOwner.lifecycleScope.launch {
@@ -1225,7 +1228,7 @@ class HomeFragment : Fragment() {
         com.portal.tv.extensions.HostEvents.onTilesChanged = { loadApps() }
         // Once a day, if the person hasn't turned it off, look for a newer version of Portal.
         viewLifecycleOwner.lifecycleScope.launch {
-            if (com.portal.tv.update.UpdateChecks.checkIfDue(requireContext())) refreshUpdateButton()
+            if (!com.portal.tv.BuildConfig.PLAY && com.portal.tv.update.UpdateChecks.checkIfDue(requireContext())) refreshUpdateButton()
             // The catalog's withdrawn list, kept fresh while extensions are installed.
             if (com.portal.tv.extensions.CatalogChecks.checkIfDue(requireContext())) {
                 // A withdrawal may have switched something off, and a newer version may now be on offer.

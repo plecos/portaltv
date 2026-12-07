@@ -17,10 +17,10 @@ import java.net.URLEncoder
  * The TV shows a short code and a URL; the user approves on their phone. Only
  * the profile info (name, email, photo) is requested, and no tokens are kept.
  *
- * Needs an OAuth client of type "TVs and Limited Input devices" from Google
- * Cloud. A private build can bake it in as GOOGLE_TV_CLIENT_ID / GOOGLE_TV_CLIENT_SECRET in
- * local.properties; public builds carry none, and the user enters their own (kept encrypted, see
- * [save]).
+ * Needs an OAuth client of type "TVs and Limited Input devices" from Google Cloud. Releases have
+ * Portal's own built in (GOOGLE_TV_CLIENT_ID / GOOGLE_TV_CLIENT_SECRET, from the repository secrets
+ * in CI or local.properties); a build without one asks the user for theirs (kept encrypted, see
+ * [save]). Google treats a TV client's secret as not confidential, so shipping it is expected.
  */
 object GoogleDeviceAuth {
 

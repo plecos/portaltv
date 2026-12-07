@@ -1,5 +1,6 @@
 // Weather for Portal, as an extension: the forecast from Open-Meteo, US alerts from the National Weather Service and city search.
-// Portal ships this inside its own APK and installs it at first run, and it updates through the catalog like any extension.
+// The GitHub build of Portal ships this inside its own APK and installs it at first run, and it updates through the catalog like any
+// extension. The Google Play build gets it from its own Google Play listing (built by release-play.yml as an app bundle).
 // Portal itself fetches no weather; it asks this (or whichever source an adult chose) over the protocol in :weather-core.
 //
 // It must be signed with Portal's release key: its package name is reserved for Portal's own apps, and Portal only allows it

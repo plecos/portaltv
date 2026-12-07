@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What someone sees on opening Portal TV Weather by itself: it works inside Portal TV, and where to get Portal. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/page_background">
+
+    <!-- The sky, with drifting clouds: the same scene the weather page draws. -->
+    <net.getportaltv.weather.page.WeatherEffectView
+        android:id="@+id/info_sky"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_info_scrim" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="72dp"
+        android:paddingTop="36dp"
+        android:paddingEnd="64dp"
+        android:paddingBottom="36dp">
+
+        <!-- Left: what this is -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1.4"
+            android:layout_marginEnd="56dp"
+            android:orientation="vertical">
+
+            <ImageView
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:background="@drawable/bg_info_icon"
+                android:clipToOutline="true"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_weather" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="22dp"
+                android:fontFamily="@font/inter"
+                android:letterSpacing="0.14"
+                android:text="PORTAL TV WEATHER"
+                android:textColor="#FFB300"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:fontFamily="@font/inter"
+                android:letterSpacing="-0.02"
+                android:lineSpacingMultiplier="1.02"
+                android:text="The weather lives inside Portal TV"
+                android:textColor="@color/text_primary"
+                android:textSize="38sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:fontFamily="@font/inter"
+                android:lineSpacingMultiplier="1.2"
+                android:text="This app is Portal TV's weather. It has no screen of its own: open Portal TV, and the weather is right there."
+                android:textColor="#D8D8E6"
+                android:textSize="17sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="22dp"
+                android:drawablePadding="14dp"
+                android:fontFamily="@font/inter"
+                android:text="Today and the week ahead on Portal's home screen"
+                android:textColor="@color/text_primary"
+                android:textSize="16sp"
+                android:drawableStart="@drawable/ic_info_dot" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:drawablePadding="14dp"
+                android:fontFamily="@font/inter"
+                android:text="A full weather page with radar, a press away"
+                android:textColor="@color/text_primary"
+                android:textSize="16sp"
+                android:drawableStart="@drawable/ic_info_dot" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:drawablePadding="14dp"
+                android:fontFamily="@font/inter"
+                android:text="Severe weather alerts over any app (US)"
+                android:textColor="@color/text_primary"
+                android:textSize="16sp"
+                android:drawableStart="@drawable/ic_info_dot" />
+        </LinearLayout>
+
+        <!-- Right: open Portal, or where to get it -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="@drawable/bg_info_card"
+            android:orientation="vertical"
+            android:padding="32dp">
+
+            <TextView
+                android:id="@+id/info_card_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/inter"
+                android:text="Get Portal TV"
+                android:textColor="@color/text_primary"
+                android:textSize="26sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/info_card_text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:fontFamily="@font/inter"
+                android:lineSpacingMultiplier="1.25"
+                android:text="A free, quieter home screen for Android TV and Google TV. No ads, no tracking."
+                android:textColor="#D8D8E6"
+                android:textSize="16sp" />
+
+            <TextView
+                android:id="@+id/info_action"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="24dp"
+                android:background="@drawable/bg_info_button"
+                android:focusable="true"
+                android:clickable="true"
+                android:fontFamily="@font/inter"
+                android:gravity="center"
+                android:paddingStart="24dp"
+                android:paddingEnd="24dp"
+                android:text="Get it on Google Play"
+                android:textColor="@color/text_primary"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <!-- Shown when Portal isn't installed: for a phone, as the TV may have no Google Play -->
+            <LinearLayout
+                android:id="@+id/info_qrs"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical">
+
+                    <ImageView
+                        android:layout_width="112dp"
+                        android:layout_height="112dp"
+                        android:background="@drawable/bg_info_qr"
+                        android:padding="4dp"
+                        android:contentDescription="QR code for Portal TV on Google Play"
+                        android:src="@drawable/qr_portal_play" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:fontFamily="@font/inter"
+                        android:text="Google Play"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="14sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical">
+
+                    <ImageView
+                        android:layout_width="112dp"
+                        android:layout_height="112dp"
+                        android:background="@drawable/bg_info_qr"
+                        android:padding="4dp"
+                        android:contentDescription="QR code for getportaltv.net"
+                        android:src="@drawable/qr_portal_site" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:fontFamily="@font/inter"
+                        android:text="getportaltv.net"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="14sp" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

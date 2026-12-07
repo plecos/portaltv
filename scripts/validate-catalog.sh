@@ -7,5 +7,5 @@ set -euo pipefail
 catalog="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
 cd "$(dirname "$0")/.."
 CATALOG_FILE="$catalog" \
-  ./gradlew :app:testDebugUnitTest --tests 'com.portal.tv.extensions.CatalogFileTest' --rerun-tasks -q
+  ./gradlew :app:testGithubDebugUnitTest --tests 'com.portal.tv.extensions.CatalogFileTest' --rerun-tasks -q
 echo "catalog ok: $1"

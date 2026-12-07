@@ -13,7 +13,7 @@
 # attached. It wipes Portal's data on that device (pm clear), so use an emulator. Exits non-zero if anything fails.
 set -u
 
-PORTAL_APK="${1:-app/build/outputs/apk/debug/app-debug.apk}"
+PORTAL_APK="${1:-app/build/outputs/apk/github/debug/app-github-debug.apk}"
 ROGUE_APK="${2:-conformance-extension/build/outputs/apk/debug/conformance-extension-debug.apk}"
 SAMPLE_APK="${3:-sample-extension/build/outputs/apk/debug/sample-extension-debug.apk}"
 ADB="${ADB:-adb}"

@@ -68,7 +68,7 @@ class ProfileBackdropView @JvmOverloads constructor(context: Context, attrs: Att
     /** A big arc of the ring from Portal's icon, mostly below the screen, so it rises like a horizon. */
     private fun drawRing(canvas: Canvas, w: Float, h: Float) {
         val cx = w / 2f
-        val cy = h * 1.28f
+        val cy = h * RING_CENTER_Y
         val radius = h * 0.78f
         val stroke = h * 0.045f
         oval.set(cx - radius, cy - radius, cx + radius, cy + radius)
@@ -90,5 +90,10 @@ class ProfileBackdropView @JvmOverloads constructor(context: Context, attrs: Att
         paint.style = Paint.Style.FILL
         paint.shader = null
         paint.alpha = 255
+    }
+
+    companion object {
+        /** The centre of the ring, as a fraction of the height: below the bottom edge, so only its top arc shows. */
+        const val RING_CENTER_Y = 1.28f
     }
 }

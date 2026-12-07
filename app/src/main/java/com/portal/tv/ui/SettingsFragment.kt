@@ -34,6 +34,14 @@ import com.portal.tv.settings.BackgroundSettings
 import android.util.Log
 
 private const val SUPPORT_URL = "https://buymeacoffee.com/portal.tv"
+/** Portal's privacy policy. The Google Play build shows it in About in place of the coffee link, which Play's payment rules make doubtful. */
+private const val PRIVACY_URL = "https://getportaltv.net/privacy.html"
+
+/** About's offer to add a name to the thank-you page, shown while a listed tip is still without one. */
+private fun showAddName(card: View) {
+    card.findViewById<View>(R.id.about_add_name).visibility =
+        if (com.portal.tv.support.Supporters.unnamed(card.context).isNotEmpty()) View.VISIBLE else View.GONE
+}
 
 /**
  * Simple settings screen for weather units and background mode.
@@ -97,7 +105,12 @@ class SettingsFragment : Fragment() {
         setupPin(view)
         setupSystemSettings(view)
         setupAbout(view)
-        setupUpdates(view)
+        // Google Play updates the Play build, so it has no GitHub updates to offer.
+        if (com.portal.tv.BuildConfig.PLAY) {
+            view.findViewById<View>(R.id.update_group).visibility = View.GONE
+            // Without the updates above it, System starts with this button, so it needs no gap of its own.
+            (view.findViewById<View>(R.id.opt_system_settings).layoutParams as ViewGroup.MarginLayoutParams).topMargin = 0
+        } else setupUpdates(view)
         setupProfileHints(view)
         setupAppManagement(view)
         setupKidsSchedule(view)
@@ -753,7 +766,7 @@ class SettingsFragment : Fragment() {
                 birthdays + " · PIN " + if (ParentPin.isSet(context)) "set" else "not set"
             },
             Category(R.id.cat_system, R.id.page_system) {
-                if (com.portal.tv.update.Updates.updateAvailable(context, com.portal.tv.BuildConfig.VERSION_NAME)) "Update available" else ""
+                if (!com.portal.tv.BuildConfig.PLAY && com.portal.tv.update.Updates.updateAvailable(context, com.portal.tv.BuildConfig.VERSION_NAME)) "Update available" else ""
             }
         )
         // A kid gets only what is theirs to choose: the background, how the apps are laid out, and
@@ -1106,7 +1119,8 @@ class SettingsFragment : Fragment() {
                     "Select to give the TV's own screen saver back."
                 ScreensaverSettings.idleMinutes(context) == 0 ->
                     "Start after is Off, so the screen saver won't start. Pick a time above to turn it on."
-                else -> "Without this the screen saver starts only from Portal's home screen. Select to turn it on. " +
+                else -> "Without this the screen saver starts only from Portal's home screen. Select to turn it on: Portal " +
+                    "connects to the TV's own debugging service (inside the TV only) to change the TV's screen saver setting. " +
                     "It needs Wireless debugging on, and the TV may ask you to allow it."
             }
         }
@@ -1272,6 +1286,9 @@ class SettingsFragment : Fragment() {
         val bundled = com.portal.tv.extensions.BundledExtension.WEATHER_PACKAGE
         // Installing the weather extension that ships with Portal: Android shows its own confirmation, so the answer here is only what to do next.
         val installAction: () -> Unit = {
+            // The Google Play build gets it from Google Play; the page updates when it arrives (BundledExtension.onInstalled).
+            if (com.portal.tv.BuildConfig.PLAY) com.portal.tv.ui.PlayStore.open(context, bundled, "Portal TV Weather")
+            else
                     viewLifecycleOwner.lifecycleScope.launch {
                         val result = withContext(Dispatchers.IO) { com.portal.tv.extensions.BundledExtension.installIfNeeded(context, force = true) }
                         val say = when (result) {
@@ -1323,7 +1340,7 @@ class SettingsFragment : Fragment() {
                     else -> "An extension you chose. It is told where this TV roughly is (to within about 1 km) and Portal shows what it answers, including alerts."
                 }
             },
-            extraTile = { available -> if (bundled in available) null else "Install weather" to installAction },
+            extraTile = { available -> if (bundled in available) null else (if (com.portal.tv.BuildConfig.PLAY) "Get weather" else "Install weather") to installAction },
             // The old source's weather was forgotten; ask the new one now rather than at the next refresh.
             after = {
                 viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) {
@@ -1348,7 +1365,7 @@ class SettingsFragment : Fragment() {
                     else -> "An extension you chose opens when you press the time and weather, for every profile, kids included. It can read the forecast, the alerts, the radar and where this TV roughly is, with the city's name."
                 }
             },
-            extraTile = { available -> if (bundled in available) null else "Install weather" to installAction },
+            extraTile = { available -> if (bundled in available) null else (if (com.portal.tv.BuildConfig.PLAY) "Get weather" else "Install weather") to installAction },
             onShown = { _, only -> onlyPage = only; showInfo() }
         ))
         val availability = setupWeatherAvailability(view, installAction)
@@ -1400,6 +1417,14 @@ class SettingsFragment : Fragment() {
                         text.text = "Weather isn't set up on this TV yet. A parent can set it up under Settings, Weather."
                         install.visibility = View.GONE
                         extensions.visibility = View.GONE
+                    }
+                    copy && com.portal.tv.BuildConfig.PLAY -> {
+                        text.text = "Portal needs a weather provider to show the weather, and none is installed. Portal TV Weather is " +
+                            "the default weather provider, free on Google Play. It gets the forecast from Open-Meteo and US alerts from " +
+                            "the National Weather Service. You can also get another one from Extensions, Browse extensions."
+                        (install as? TextView)?.text = "Get it on Google Play"
+                        install.visibility = View.VISIBLE
+                        extensions.visibility = View.VISIBLE
                     }
                     copy -> {
                         text.text = "Portal needs a weather provider to show the weather, and none is installed. Portal TV Weather is " +
@@ -1883,12 +1908,49 @@ class SettingsFragment : Fragment() {
             val build = if (com.portal.tv.BuildConfig.DEBUG) " (debug)" else ""
             card.findViewById<TextView>(R.id.about_version).text =
                 "Version ${com.portal.tv.BuildConfig.VERSION_NAME}$build"
-            card.findViewById<android.widget.ImageView>(R.id.about_qr).setImageBitmap(
-                QrCode.bitmap(SUPPORT_URL, 240)
-            )
+            val qr = card.findViewById<android.widget.ImageView>(R.id.about_qr)
+            qr.setImageBitmap(QrCode.bitmap(if (com.portal.tv.BuildConfig.PLAY) PRIVACY_URL else SUPPORT_URL, 240))
+            // Google Play: tips through Google Play in place of the coffee link (Play's payment rules), for grown-ups only.
+            // A kid's profile gets the privacy policy instead.
+            val kid = com.portal.tv.repo.ProfileManager.getActive(context)?.isKids == true
+            val tips = if (com.portal.tv.BuildConfig.PLAY && !kid) com.portal.tv.support.TipStore(context) else null
+            if (tips != null) {
+                qr.visibility = View.GONE
+                card.findViewById<TextView>(R.id.about_qr_caption).text =
+                    "Leave a tip through Google Play. Portal stays free either way."
+                card.findViewById<TextView>(R.id.about_support).apply {
+                    visibility = View.VISIBLE
+                    setOnClickListener {
+                        SupportDialogs.offer(requireActivity(), viewLifecycleOwner.lifecycleScope, tips) { showAddName(card) }
+                    }
+                }
+                card.findViewById<TextView>(R.id.about_add_name).setOnClickListener {
+                    com.portal.tv.support.Supporters.unnamed(context).firstOrNull()?.let { order ->
+                        SupportDialogs.askName(requireActivity(), order) { showAddName(card) }
+                    }
+                }
+                showAddName(card)
+                // A tip paid slowly (or just before Portal closed) is finished and thanked now.
+                viewLifecycleOwner.lifecycleScope.launch {
+                    tips.finishWaiting().forEach { SupportDialogs.thank(requireActivity(), it) { showAddName(card) } }
+                    showAddName(card)
+                }
+            } else if (com.portal.tv.BuildConfig.PLAY) {
+                card.findViewById<TextView>(R.id.about_qr_title).text = "Your privacy"
+                card.findViewById<TextView>(R.id.about_qr_caption).text = "Scan to read Portal's privacy policy"
+            }
             card.findViewById<TextView>(R.id.about_footer).text =
-                "\u00A9 ${java.time.Year.now()} Portal TV  \u00B7  getportaltv.net"
+                "\u00A9 ${java.time.Year.now()} Portal TV  \u00B7  getportaltv.net/privacy"
+            // The thank-you list, once it has been read and has someone on it.
+            viewLifecycleOwner.lifecycleScope.launch {
+                val names = withContext(Dispatchers.IO) { com.portal.tv.support.Supporters.fetch() }
+                if (names.isNotEmpty()) card.findViewById<TextView>(R.id.about_supporters).apply {
+                    visibility = View.VISIBLE
+                    setOnClickListener { SupportDialogs.showSupporters(requireActivity(), names) }
+                }
+            }
             val dialog = android.app.Dialog(context, R.style.Theme_Portal_About)
+            dialog.setOnDismissListener { tips?.close() }
             dialog.setContentView(card)
             card.findViewById<TextView>(R.id.about_ok).apply {
                 setOnClickListener { dialog.dismiss() }

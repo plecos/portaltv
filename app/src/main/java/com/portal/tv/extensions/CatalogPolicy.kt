@@ -21,6 +21,24 @@ object CatalogPolicy {
         "0c4cdca0506e8a74ea81637c67e5e87a3560b5b671deb33a2b263ff89fa2a74a", // Scenic Travel (Play app signing key)
     )
 
+    /** Portal's own extensions that are also on Google Play. The Google Play build offers these from there. */
+    val ON_GOOGLE_PLAY = setOf("net.getportaltv.weather")
+
+    /**
+     * The catalog as the Google Play build uses it. Play doesn't let an app install other apps, so it lists only what comes
+     * from Google Play: the entries that already do, and Portal's own extensions that are on Play too ([ON_GOOGLE_PLAY]), whose
+     * downloads are dropped. Withdrawals are kept whole.
+     */
+    fun forGooglePlay(catalog: Catalog): Catalog = catalog.copy(
+        extensions = catalog.extensions.mapNotNull { entry ->
+            when {
+                entry.isPlay -> entry
+                entry.packageName in ON_GOOGLE_PLAY -> entry.copy(distribution = Distribution.PLAY, versions = emptyList())
+                else -> null
+            }
+        }
+    )
+
     /** The most a catalog may say it is good for, counted from now. The signing tool's default is half of this. */
     const val MAX_VALIDITY_DAYS = 365L
 
