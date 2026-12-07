@@ -20,3 +20,9 @@ The screenshots were taken on the Android TV emulator with made-up profiles (Ale
 - `weather-art.svg` is Portal TV Weather's icon (`weather-extension/src/main/res/drawable/ic_weather.xml`) as SVG.
 
 The feature graphics use the screenshots as their backgrounds, so take new screenshots before rendering them again.
+
+## video/
+
+`portal-showcase.mp4` is a 60-second silent tour for YouTube and the Play listing's promo video: 1920×1080, 30 fps, captions on screen. Add music in YouTube Studio (its Audio Library is free to use).
+
+It is made from screen recordings of the emulator (`adb shell screenrecord --size 1920x1080`), with the same demo setup as the screenshots. `source/build.py CLIPS_DIR OUT.mp4` trims each recording, lays its caption over it and joins the scenes with cross-fades; the times and captions are in its `SCENES` list. The title, end card and captions are pages in `source/` rendered into `build/` with `../source/render.sh`, for example `source/render.sh "../video/source/caption.html?t=Headline&s=Second+line" $PWD/video/build/cap_home.png 1920 1080`. The recordings themselves are not kept here.
