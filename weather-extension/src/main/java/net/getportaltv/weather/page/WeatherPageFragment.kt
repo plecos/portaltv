@@ -387,7 +387,7 @@ class WeatherPageFragment : Fragment() {
         val nextFull = MoonPhase.nextPhase(now, full = true)
         val nextNew = MoonPhase.nextPhase(now, full = false)
         fun upcoming(name: String, t: Long): String {
-            val days = MoonPhase.daysUntil(now, t)
+            val days = MoonPhase.daysUntil(now, t, zone)
             val when_ = when (days) { 0 -> "today"; 1 -> "tomorrow"; else -> "in $days days" }
             return "Next $name: ${at(t).format(dateFmt)} ($when_)"
         }
