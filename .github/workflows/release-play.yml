@@ -49,15 +49,22 @@ jobs:
       - name: Unit tests and lint
         run: ./gradlew testDebugUnitTest lintDebug :weather-core:test
 
+      # Portal's own Google sign-in client is built in, as in release.yml.
       - name: Build the signed app bundles
         env:
           RELEASE_KEYSTORE_B64: ${{ secrets.RELEASE_KEYSTORE_B64 }}
           RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
           RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
           RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+          GOOGLE_TV_CLIENT_ID: ${{ secrets.GOOGLE_TV_CLIENT_ID }}
+          GOOGLE_TV_CLIENT_SECRET: ${{ secrets.GOOGLE_TV_CLIENT_SECRET }}
         run: |
           if [ -z "$RELEASE_KEYSTORE_B64" ]; then
             echo "::error::The RELEASE_KEYSTORE_B64 secret is not set, so the bundles can't be signed."
+            exit 1
+          fi
+          if [ -z "$GOOGLE_TV_CLIENT_ID" ] || [ -z "$GOOGLE_TV_CLIENT_SECRET" ]; then
+            echo "::error::The GOOGLE_TV_CLIENT_ID and GOOGLE_TV_CLIENT_SECRET secrets must both be set, or Google profiles won't work."
             exit 1
           fi
           echo "$RELEASE_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/portal-release.jks"
