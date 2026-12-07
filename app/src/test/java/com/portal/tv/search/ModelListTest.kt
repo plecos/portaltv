@@ -36,4 +36,29 @@ class ModelListTest {
         assertEquals(emptyList<String>(), ModelList.parse("""{"data":"nope"}"""))
         assertEquals(emptyList<String>(), ModelList.parse("""{"models":[{"id":"x"}]}"""))
     }
+
+    @Test
+    fun anthropicIsAskedForAllItsModelsWithItsOwnKeyHeader() {
+        assertEquals("https://api.anthropic.com/v1/models?limit=1000", ModelList.url("https://api.anthropic.com/v1", AiProvider.ANTHROPIC))
+        assertEquals(
+            mapOf("x-api-key" to "k", "anthropic-version" to "2023-06-01"),
+            ModelList.headers(AiProvider.ANTHROPIC, "k")
+        )
+        assertEquals(mapOf("Authorization" to "Bearer k"), ModelList.headers(AiProvider.OPENAI, "k"))
+        assertEquals(emptyMap<String, String>(), ModelList.headers(AiProvider.CUSTOM, null))
+    }
+
+    @Test
+    fun hostedServicesListOnlyChatModels() {
+        val json = """{"data":[{"id":"gpt-5"},{"id":"text-embedding-3-small"},{"id":"tts-1"},{"id":"whisper-1"},{"id":"dall-e-3"}]}"""
+        assertEquals(listOf("gpt-5"), ModelList.parse(json, AiProvider.OPENAI))
+        // A server of one's own lists only what it runs, so nothing is left out.
+        assertEquals(5, ModelList.parse(json).size)
+    }
+
+    @Test
+    fun geminiNamesLoseTheirPrefix() {
+        val json = """{"data":[{"id":"models/gemini-2.5-flash"},{"id":"models/text-embedding-004"}]}"""
+        assertEquals(listOf("gemini-2.5-flash"), ModelList.parse(json, AiProvider.GEMINI))
+    }
 }

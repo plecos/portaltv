@@ -7,10 +7,16 @@ import java.net.HttpURLConnection
 import java.net.SocketTimeoutException
 import java.net.URL
 
-/** Talks to an OpenAI-compatible chat server and streams the answer as it is written. */
+/**
+ * Talks to an OpenAI-compatible chat server and streams the answer as it is written. The hosted services in
+ * [AiProvider] are reached through their own OpenAI-compatible addresses, so one client covers them all.
+ */
 object LlmClient {
 
     private const val CONNECT_TIMEOUT_MS = 15_000
+
+    /** Google's documented stand-in for a missing thought signature. */
+    internal const val GEMINI_SKIP_SIGNATURE = "skip_thought_signature_validator"
     /**
      * How long to wait in silence for the server. A local model can take a while to start answering:
      * it may be loading, working through a long chat, or thinking before its first word.
@@ -67,7 +73,7 @@ object LlmClient {
         onText: (String) -> Unit
     ): Reply {
         Endpoint.problem(base)?.let { throw LlmException(it) }
-        val body = requestBody(model, messages, tools)
+        val body = requestBody(model, messages, tools, AiProvider.forBase(base))
         // A failure before anything came back (a stale connection, a server that was busy or still
         // waking up) is tried once more on a fresh connection; asking again usually just works.
         var lastFailure: LlmException? = null
@@ -116,12 +122,14 @@ object LlmClient {
             connection.outputStream.use { it.write(body.toByteArray()) }
 
             val code = connection.responseCode
-            if (code !in 200..299) throw describe(code, connection, toolsSent = toolsSent)
+            if (code !in 200..299) throw describe(code, connection, toolsSent = toolsSent, provider = AiProvider.forBase(base))
 
             val answer = StringBuilder()
             val calls = ToolCallAccumulator()
             // A watchdog: if the server goes quiet after the answer has begun, find out whether it is still working, and
-            // if it isn't close the connection, which ends the read.
+            // if it isn't close the connection, which ends the read. Hosted services end their answers properly and have
+            // no status to ask for, so for them silence alone decides.
+            val askStatus = AiProvider.forBase(base).reportsStatus
             val lastData = java.util.concurrent.atomic.AtomicLong(System.nanoTime())
             val begun = java.util.concurrent.atomic.AtomicBoolean(false)
             val silent = java.util.concurrent.atomic.AtomicBoolean(false)
@@ -140,7 +148,7 @@ object LlmClient {
                         var ended = false
                         if (askNow) {
                             seenAt = System.nanoTime()
-                            when (ServerStatus.idle(base, apiKey)) {
+                            when (if (askStatus) ServerStatus.idle(base, apiKey) else null) {
                                 // Idle on two asks in a row, with nothing arriving between: it is over, not between words.
                                 true -> { idleSeen++; if (idleSeen >= 2 && lastData.get() == lastNanos) ended = true }
                                 false -> idleSeen = 0
@@ -196,7 +204,9 @@ object LlmClient {
     }
 
     /** The JSON for a chat request, including the tool calls and tool answers of an in-progress question. */
-    internal fun requestBody(model: String, messages: List<ChatMessage>, tools: org.json.JSONArray?): String {
+    internal fun requestBody(
+        model: String, messages: List<ChatMessage>, tools: org.json.JSONArray?, provider: AiProvider = AiProvider.CUSTOM
+    ): String {
         val json = JSONObject()
             .put("model", Endpoint.modelFor(model))
             .put("stream", true)
@@ -205,11 +215,21 @@ object LlmClient {
                     val o = JSONObject().put("role", m.role).put("content", m.content)
                     if (m.toolCalls.isNotEmpty()) {
                         o.put("tool_calls", JSONArray().also { calls ->
-                            m.toolCalls.forEach { c ->
-                                calls.put(JSONObject()
+                            m.toolCalls.forEachIndexed { i, c ->
+                                val call = JSONObject()
                                     .put("id", c.id)
                                     .put("type", "function")
-                                    .put("function", JSONObject().put("name", c.name).put("arguments", c.arguments)))
+                                    .put("function", JSONObject().put("name", c.name).put("arguments", c.arguments))
+                                val extra = c.extra?.let { try { JSONObject(it) } catch (e: Exception) { null } }
+                                when {
+                                    extra != null -> call.put("extra_content", extra)
+                                    // Gemini 3 and later refuse a step whose first call has no thought signature. One
+                                    // that came back without any (a call Portal read from the text, say) gets the value
+                                    // Google documents for skipping the check.
+                                    provider == AiProvider.GEMINI && i == 0 -> call.put("extra_content", JSONObject()
+                                        .put("google", JSONObject().put("thought_signature", GEMINI_SKIP_SIGNATURE)))
+                                }
+                                calls.put(call)
                             }
                         })
                     }
@@ -224,13 +244,14 @@ object LlmClient {
     /** The models the server offers, or null if it can't be asked. Blocks, so call it off the main thread. */
     fun listModels(base: String, apiKey: String?): List<String>? {
         if (Endpoint.problem(base) != null) return null
-        val connection = URL(ModelList.url(base)).openConnection() as HttpURLConnection
+        val provider = AiProvider.forBase(base)
+        val connection = URL(ModelList.url(base, provider)).openConnection() as HttpURLConnection
         return try {
             connection.connectTimeout = 8_000
             connection.readTimeout = 10_000
-            if (!apiKey.isNullOrEmpty()) connection.setRequestProperty("Authorization", "Bearer $apiKey")
+            ModelList.headers(provider, apiKey).forEach { (name, value) -> connection.setRequestProperty(name, value) }
             if (connection.responseCode !in 200..299) null
-            else ModelList.parse(connection.inputStream.bufferedReader().readText())
+            else ModelList.parse(connection.inputStream.bufferedReader().readText(), provider)
         } catch (e: java.io.IOException) {
             null
         } finally {
@@ -246,26 +267,38 @@ object LlmClient {
         e.message ?: "Couldn't connect"
     }
 
-    private fun describe(code: Int, connection: HttpURLConnection, toolsSent: Boolean): LlmException {
+    private fun describe(code: Int, connection: HttpURLConnection, toolsSent: Boolean, provider: AiProvider): LlmException {
         val detail = try {
             JSONObject(connection.errorStream?.bufferedReader()?.readText() ?: "")
                 .optJSONObject("error")?.text("message").orEmpty()
         } catch (e: Exception) { "" }
         if (Compaction.isContextError(code, detail)) return ContextTooLongException("The chat is too long for the model")
         if (toolsSent && isToolsError(code, detail)) return ToolsNotSupportedException("The server doesn't support tools")
-        return LlmException(when (code) {
-            401, 403 -> "The server rejected the API key"
-            404 -> "The server doesn't know that address or model"
-            429 -> "The server says to slow down. Try again soon"
-            in 500..599 -> "The server had a problem ($code)"
-            else -> detail.take(100).ifEmpty { "The server answered with error $code" }
-        })
+        return LlmException(errorText(code, detail, provider))
+    }
+
+    /** The short reason to show for an error [code], naming the service it came from. */
+    internal fun errorText(code: Int, detail: String, provider: AiProvider): String {
+        val who = provider.speaker
+        return when (code) {
+            // The service's own words say why (a mistyped key, no credit, a model the key may not use), so keep them.
+            401, 403 -> "$who rejected the API key" + detail.trim().take(120).let { if (it.isEmpty()) "" else ": $it" }
+            404 -> if (provider == AiProvider.CUSTOM) "The server doesn't know that address or model"
+                else "$who doesn't know that model. Pick one from the list"
+            // A hosted service also says this when the account is out of credit or over a free tier's limit.
+            429 -> if (provider == AiProvider.CUSTOM) "The server says to slow down. Try again soon"
+                else "$who says to slow down, or the account is out of credit. Try again soon"
+            in 500..599 -> "$who had a problem ($code)"
+            else -> detail.take(100).ifEmpty { "$who answered with error $code" }
+        }
     }
 
     /** True when an error from a request that included tools says the server can't handle them. */
     internal fun isToolsError(status: Int, message: String): Boolean {
         if (status < 400) return false
         val text = message.lowercase()
+        // Gemini's "Function call … is missing a thought_signature" is about one call, not tools as a whole.
+        if (text.contains("thought_signature") || text.contains("thought signature")) return false
         return listOf("tool", "function call", "function_call", "jinja").any { text.contains(it) }
     }
 }

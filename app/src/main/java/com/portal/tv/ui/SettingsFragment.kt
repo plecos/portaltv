@@ -16,6 +16,7 @@ import com.portal.tv.R
 import com.portal.tv.repo.ParentPin
 import com.portal.tv.repo.WeatherRepository
 import com.portal.tv.data.Profile
+import com.portal.tv.search.AiProvider
 import com.portal.tv.search.Endpoint
 import com.portal.tv.search.LlmClient
 import com.portal.tv.search.SearchLevel
@@ -177,11 +178,15 @@ class SettingsFragment : Fragment() {
     }
 
     /**
-     * The AI server: address, model and an optional API key, one setup for the whole TV. Each is
-     * edited in a small dialog with the TV keyboard, and Test connection checks them together.
+     * The AI: a hosted service (OpenAI, Anthropic, Gemini, OpenRouter) or the person's own server, then its model and
+     * key, one setup for the whole TV. A key can be sent from a phone instead of typed with the remote, and Test
+     * connection checks them together.
      */
     private fun setupSearch(view: View) {
         val context = requireContext()
+        val providerTile = view.findViewById<TextView>(R.id.opt_ai_provider)
+        val urlLabel = view.findViewById<TextView>(R.id.label_ai_url)
+        val keyLabel = view.findViewById<TextView>(R.id.label_ai_key)
         val url = view.findViewById<TextView>(R.id.opt_ai_url)
         val model = view.findViewById<TextView>(R.id.opt_ai_model)
         val key = view.findViewById<TextView>(R.id.opt_ai_key)
@@ -189,6 +194,7 @@ class SettingsFragment : Fragment() {
         val webProvider = view.findViewById<TextView>(R.id.opt_web_provider)
         val webSearxng = view.findViewById<TextView>(R.id.opt_web_searxng)
         val webBrave = view.findViewById<TextView>(R.id.opt_web_brave)
+        val appNames = view.findViewById<TextView>(R.id.opt_ai_app_names)
         val test = view.findViewById<TextView>(R.id.opt_ai_test)
         val testStatus = view.findViewById<TextView>(R.id.ai_test_status)
         view.findViewById<TextView>(R.id.hint_search).text = "Shared by every profile"
@@ -291,8 +297,17 @@ class SettingsFragment : Fragment() {
         }
 
         fun refresh() {
-            url.text = SearchSettings.baseUrl(context).ifEmpty { "Not set. Example: https://api.openai.com/v1" }
-            model.text = SearchSettings.model(context).ifEmpty { "Not needed for most local servers" }
+            val ai = SearchSettings.provider(context)
+            providerTile.text = ai.label
+            // Only the person's own server has an address to type in.
+            val custom = ai == AiProvider.CUSTOM
+            urlLabel.visibility = if (custom) View.VISIBLE else View.GONE
+            url.visibility = if (custom) View.VISIBLE else View.GONE
+            url.text = SearchSettings.customUrl(context).ifEmpty { "Not set. Example: http://192.168.1.5:11434/v1" }
+            model.text = SearchSettings.model(context).ifEmpty {
+                if (custom) "Not needed for most local servers" else "Not set. Pick one from the list"
+            }
+            keyLabel.text = if (ai.needsKey) "API key" else "API key (optional)"
             contextTile.text = "%,d tokens".format(SearchSettings.contextTokens(context))
             val provider = SearchSettings.webProvider(context)
             webProvider.text = provider.label + when {
@@ -302,10 +317,17 @@ class SettingsFragment : Fragment() {
             }
             webSearxng.text = SearchSettings.searxngUrl(context).ifEmpty { "Not set. Example: http://192.168.1.20:8080" }
             webBrave.text = if (SearchSettings.hasBraveKey(context)) "●●●●●●●●●●●●  Saved securely" else "Not set"
+            appNames.text = if (SearchSettings.shareAppNames(context))
+                "On · The AI can ask for the names of your apps (not hidden ones)"
+            else "Off · The AI can still open an app you name"
             // Only the service in use needs its own setting.
             webSearxng.alpha = if (provider == WebProvider.SEARXNG) 1f else 0.5f
             webBrave.alpha = if (provider == WebProvider.BRAVE) 1f else 0.5f
-            key.text = if (SearchSettings.hasApiKey(context)) "●●●●●●●●●●●●  Saved securely" else "Not set (optional)"
+            key.text = when {
+                SearchSettings.hasApiKey(context) -> "●●●●●●●●●●●●  Saved securely"
+                ai.needsKey -> "Not set. Needed for ${ai.speaker}"
+                else -> "Not set (optional)"
+            }
             refreshCategories?.invoke()
         }
 
@@ -328,11 +350,158 @@ class SettingsFragment : Fragment() {
             builder.show()
         }
 
+        /**
+         * Shows a QR code for a phone to send a secret to the TV (see [com.portal.tv.search.PhoneEntry]), and, when
+         * there's a page to make one, a second code for that.
+         */
+        fun phoneEntry(title: String, keyPage: String?, onSave: (String) -> Unit) {
+            val dp = resources.displayMetrics.density
+            lateinit var dialog: PortalDialog
+            val entry = com.portal.tv.search.PhoneEntry(title) { value ->
+                view.post {
+                    if (!isAdded) return@post
+                    onSave(value)
+                    refresh()
+                    Toast.makeText(context, "Saved from your phone", Toast.LENGTH_SHORT).show()
+                    dialog.dismiss()
+                }
+            }
+            val address = try { entry.start() } catch (e: Exception) { null }
+            if (address == null) {
+                Toast.makeText(context, "The TV isn't on a home network, so type it here instead", Toast.LENGTH_LONG).show()
+                return
+            }
+            fun code(content: String, caption: String) = android.widget.LinearLayout(context).apply {
+                orientation = android.widget.LinearLayout.VERTICAL
+                gravity = android.view.Gravity.CENTER_HORIZONTAL
+                val pad = (12 * dp).toInt()
+                setPadding(pad, 0, pad, 0)
+                addView(TextView(context).apply {
+                    text = caption
+                    textSize = 17f
+                    gravity = android.view.Gravity.CENTER
+                    setTextColor(resources.getColor(R.color.text_primary, null))
+                    maxWidth = (220 * dp).toInt()
+                    setPadding(0, 0, 0, (8 * dp).toInt())
+                })
+                addView(android.widget.ImageView(context).apply {
+                    setImageBitmap(QrCode.bitmap(content, (160 * dp).toInt()))
+                })
+            }
+            val body = android.widget.LinearLayout(context).apply {
+                orientation = android.widget.LinearLayout.VERTICAL
+                addView(TextView(context).apply {
+                    text = (if (keyPage != null) "No key yet? Scan the first code to make one. " else "") +
+                        "Then scan ${if (keyPage != null) "the second code" else "this code"} with your phone (on the same Wi-Fi as the TV), " +
+                        "paste the key and press Save. It works once and for five minutes, and the key travels over your home network."
+                    textSize = 16f
+                    setTextColor(resources.getColor(R.color.text_primary, null))
+                    setPadding(0, 0, 0, (16 * dp).toInt())
+                })
+                addView(android.widget.LinearLayout(context).apply {
+                    orientation = android.widget.LinearLayout.HORIZONTAL
+                    gravity = android.view.Gravity.CENTER_HORIZONTAL
+                    if (keyPage != null) addView(code(keyPage, "1. Make a key"))
+                    addView(code(address, if (keyPage != null) "2. Send it to the TV" else "Send the key to the TV"))
+                })
+            }
+            dialog = PortalDialog.Builder(context)
+                .setTitle(title)
+                .setView(body)
+                .setNegativeButton("Close", null)
+                .setOnDismissListener { entry.stop() }
+                .setWidthDp(if (keyPage != null) 640 else 480)
+                .show()
+        }
+
+        /** A key's options: send it from a phone, type it with the remote, or remove the saved one. */
+        fun editKey(title: String, keyPage: String?, saved: Boolean, onSave: (String) -> Unit, onRemove: () -> Unit) {
+            val choices = mutableListOf("Enter on your phone", "Type it here")
+            if (saved) choices += "Remove the saved key"
+            PortalDialog.Builder(context)
+                .setTitle(title)
+                .setItems(choices.toTypedArray()) { dialog, which ->
+                    dialog.dismiss()
+                    when (which) {
+                        0 -> phoneEntry(title, keyPage, onSave)
+                        1 -> edit(title, "", "Paste or type the key", true, onSave = { if (it.isNotEmpty()) onSave(it) })
+                        else -> { onRemove(); refresh() }
+                    }
+                }
+                .setNegativeButton("Cancel", null)
+                .show()
+        }
+
+        /**
+         * Right after the AI is first set up, offers to turn it on for the active grown-up profile: every profile starts
+         * on Apps only, and the level is further down the page, where it is easy to miss. Kids are left to a parent.
+         */
+        fun offerAi(wasConfigured: Boolean) {
+            if (wasConfigured || !SearchSettings.isAiConfigured(context)) return
+            val profile = com.portal.tv.repo.ProfileManager.getActive(context) ?: return
+            if (profile.isKids || SearchSettings.level(context, profile).usesAi) return
+            // After any dialog that is closing has gone.
+            view.post {
+                if (!isAdded) return@post
+                PortalDialog.Builder(context)
+                    .setTitle("Turn on the AI for ${profile.name}?")
+                    .setMessage("${profile.name}'s search finds apps only. Turn on Apps + AI to ask the AI from search. " +
+                        "Other profiles can be changed below, under each profile's search.")
+                    .setPositiveButton("Turn on") { _, _ ->
+                        SearchSettings.setLevel(context, profile.id, SearchLevel.APPS_AI)
+                        restyleSearchLevels?.invoke()
+                        Toast.makeText(context, "AI is on for ${profile.name}", Toast.LENGTH_SHORT).show()
+                    }
+                    .setNegativeButton("Not now", null)
+                    .show()
+            }
+        }
+
+        fun editAiKey() {
+            val provider = SearchSettings.provider(context)
+            editKey(
+                if (provider.needsKey) "Your ${provider.speaker} API key" else "API key (optional)",
+                provider.keyPage, SearchSettings.hasApiKey(context),
+                onSave = {
+                    val was = SearchSettings.isAiConfigured(context)
+                    SearchSettings.setApiKey(context, it)
+                    offerAi(was)
+                },
+                onRemove = { SearchSettings.setApiKey(context, null) }
+            )
+        }
+
+        providerTile.setOnClickListener {
+            val choices = AiProvider.entries
+            PortalDialog.Builder(context)
+                .setTitle("AI service")
+                .setSingleChoiceItems(
+                    choices.map { it.label }.toTypedArray(), choices.indexOf(SearchSettings.provider(context))
+                ) { dialog, which ->
+                    dialog.dismiss()
+                    val chosen = choices[which]
+                    if (chosen == SearchSettings.provider(context)) return@setSingleChoiceItems
+                    val was = SearchSettings.isAiConfigured(context)
+                    SearchSettings.setProvider(context, chosen)
+                    offerAi(was)
+                    testStatus.text = ""
+                    refresh()
+                    // A hosted service can't do anything without its key, so ask for it straight away.
+                    if (chosen.needsKey && !SearchSettings.hasApiKey(context)) editAiKey()
+                }
+                .setNegativeButton("Cancel", null)
+                .show()
+        }
+
         url.setOnClickListener {
-            edit("AI server address", SearchSettings.baseUrl(context), "https://api.openai.com/v1", false, { value ->
+            edit("AI server address", SearchSettings.customUrl(context), "http://192.168.1.5:11434/v1", false, { value ->
                 val problem = if (value.isEmpty()) null else Endpoint.problem(value)
                 if (problem != null) Toast.makeText(context, problem, Toast.LENGTH_LONG).show()
-                else SearchSettings.setBaseUrl(context, value)
+                else {
+                    val was = SearchSettings.isAiConfigured(context)
+                    SearchSettings.setBaseUrl(context, value)
+                    offerAi(was)
+                }
             })
         }
         // Ask the server which models it has and offer them as a list; typing a name stays available.
@@ -340,13 +509,14 @@ class SettingsFragment : Fragment() {
             edit("Model (optional)", SearchSettings.model(context), "gpt-4o-mini", false, { SearchSettings.setModel(context, it) })
         }
         model.setOnClickListener {
-            if (!SearchSettings.isAiConfigured(context)) {
-                Toast.makeText(context, "Add the server address first", Toast.LENGTH_SHORT).show()
+            SearchSettings.setupProblem(context)?.let {
+                Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
             val base = SearchSettings.baseUrl(context)
             val apiKey = SearchSettings.apiKey(context)
-            Toast.makeText(context, "Asking the server…", Toast.LENGTH_SHORT).show()
+            val asking = SearchSettings.provider(context).let { if (it == AiProvider.CUSTOM) "the server" else it.speaker }
+            Toast.makeText(context, "Asking $asking…", Toast.LENGTH_SHORT).show()
             viewLifecycleOwner.lifecycleScope.launch {
                 val found = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { LlmClient.listModels(base, apiKey) }
                 if (found == null || found.isEmpty()) {
@@ -355,26 +525,42 @@ class SettingsFragment : Fragment() {
                     return@launch
                 }
                 val current = SearchSettings.model(context)
-                val labels = listOf("Server default (no name)") + found + "Type a name…"
-                val checked = if (current.isEmpty()) 0 else found.indexOf(current).let { if (it >= 0) it + 1 else -1 }
+                // Hosted services have no default model, so only a person's own server offers "no name".
+                val custom = SearchSettings.provider(context) == AiProvider.CUSTOM
+                val labels = (if (custom) listOf("Server default (no name)") else emptyList()) + found + "Type a name…"
+                val offset = if (custom) 1 else 0
+                val checked = if (current.isEmpty()) (if (custom) 0 else -1) else found.indexOf(current).let { if (it >= 0) it + offset else -1 }
                 PortalDialog.Builder(context)
                     .setTitle("Model")
                     .setSingleChoiceItems(labels.toTypedArray(), checked) { dialog, which ->
                         dialog.dismiss()
-                        when (which) {
-                            0 -> { SearchSettings.setModel(context, ""); refresh() }
-                            labels.lastIndex -> typeModel()
-                            else -> { SearchSettings.setModel(context, found[which - 1]); refresh() }
+                        when {
+                            which == labels.lastIndex -> typeModel()
+                            custom && which == 0 -> { SearchSettings.setModel(context, ""); refresh() }
+                            else -> { SearchSettings.setModel(context, found[which - offset]); refresh() }
                         }
                     }
                     .setNegativeButton("Cancel", null)
                     .show()
             }
         }
-        key.setOnClickListener {
-            edit("API key (optional)", "", "Paste or type the key", true,
-                onSave = { if (it.isNotEmpty()) SearchSettings.setApiKey(context, it) },
-                onRemove = { SearchSettings.setApiKey(context, null) }.takeIf { SearchSettings.hasApiKey(context) })
+        key.setOnClickListener { editAiKey() }
+        // The names go to the AI service, so the person decides. Turning it on says where they go.
+        appNames.setOnClickListener {
+            if (SearchSettings.shareAppNames(context)) {
+                SearchSettings.setShareAppNames(context, false)
+                refresh()
+                return@setOnClickListener
+            }
+            val service = SearchSettings.provider(context).let { if (it == AiProvider.CUSTOM) "your AI server" else it.label }
+            PortalDialog.Builder(context)
+                .setTitle("Let the AI see your app names?")
+                .setMessage("When a question needs it, the names of the apps on this TV are sent to $service, so the AI can " +
+                    "suggest or find one. Only names: apps hidden from a profile's home screen, and anything a kid's profile " +
+                    "isn't allowed, are left out.")
+                .setPositiveButton("Turn on") { _, _ -> SearchSettings.setShareAppNames(context, true); refresh() }
+                .setNegativeButton("Cancel", null)
+                .show()
         }
         webProvider.setOnClickListener {
             val choices = WebProvider.entries
@@ -398,9 +584,9 @@ class SettingsFragment : Fragment() {
             })
         }
         webBrave.setOnClickListener {
-            edit("Brave Search key", "", "Paste or type the key", true,
-                onSave = { if (it.isNotEmpty()) SearchSettings.setBraveKey(context, it) },
-                onRemove = { SearchSettings.setBraveKey(context, null) }.takeIf { SearchSettings.hasBraveKey(context) })
+            editKey("Brave Search key", null, SearchSettings.hasBraveKey(context),
+                onSave = { SearchSettings.setBraveKey(context, it) },
+                onRemove = { SearchSettings.setBraveKey(context, null) })
         }
         contextTile.setOnClickListener {
             val choices = SearchSettings.CONTEXT_CHOICES
@@ -420,9 +606,9 @@ class SettingsFragment : Fragment() {
         test.setOnClickListener {
             // Testing is also how to try tools again after fixing the server.
             SearchSettings.resetToolsSupport(context)
-            if (!SearchSettings.isAiConfigured(context)) {
+            SearchSettings.setupProblem(context)?.let {
                 testStatus.setTextColor(resources.getColor(R.color.text_secondary, null))
-                testStatus.text = Endpoint.problem(SearchSettings.baseUrl(context)) ?: "Add the server address first"
+                testStatus.text = it
                 return@setOnClickListener
             }
             testStatus.setTextColor(resources.getColor(R.color.text_secondary, null))
@@ -461,6 +647,7 @@ class SettingsFragment : Fragment() {
             }
             refreshCategories?.invoke()
         }
+        restyleSearchLevels = ::restyle
 
         com.portal.tv.repo.ProfileManager.getAll(context).forEach { profile ->
             val row = android.widget.LinearLayout(context).apply {
@@ -495,7 +682,7 @@ class SettingsFragment : Fragment() {
                         val apply = {
                             SearchSettings.setLevel(context, profile.id, level)
                             if (level.usesAi && !SearchSettings.isAiConfigured(context)) {
-                                Toast.makeText(context, "Set up the AI server on the Search page to use it", Toast.LENGTH_LONG).show()
+                                Toast.makeText(context, "Set up the AI service on the Search page to use it", Toast.LENGTH_LONG).show()
                             }
                             restyle()
                         }
@@ -519,6 +706,8 @@ class SettingsFragment : Fragment() {
     }
 
     private var refreshCategories: (() -> Unit)? = null
+    /** Restyles the search level tiles after a level is changed from elsewhere on the page. */
+    private var restyleSearchLevels: (() -> Unit)? = null
 
     private var refreshOverlayPermission: (() -> Unit)? = null
     private var refreshReminderOverlay: (() -> Unit)? = null
