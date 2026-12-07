@@ -101,6 +101,16 @@ object LlmClient {
         return Reply(found.text, structured.ifEmpty { found.calls })
     }
 
+    /**
+     * [reply], unless it carries nothing: no words and no tool call. A model can end its turn properly having written
+     * nothing (all of it spent thinking, say), and showing that as an answer leaves an empty bubble, so it counts as a
+     * failure before anything was said, and is asked once more.
+     */
+    private fun nonEmpty(reply: Reply): Reply {
+        if (reply.text.isBlank() && reply.toolCalls.isEmpty()) throw RetryableFailure(LlmException("The AI sent no answer"))
+        return reply
+    }
+
     /** A failure that happened before the model had answered, so asking again is safe. */
     private class RetryableFailure(val failure: LlmException) : Exception()
 
@@ -173,23 +183,21 @@ object LlmClient {
                             is Sse.Event.Text -> { begun.set(true); answer.append(event.text); onText(event.text) }
                             is Sse.Event.ToolDeltas -> { begun.set(true); sentAnything[0] = true; calls.add(event.deltas) }
                             is Sse.Event.Error -> throw LlmException(event.message.take(120))
-                            Sse.Event.Done -> return finish(answer.toString(), calls.calls())
+                            Sse.Event.Done -> return nonEmpty(finish(answer.toString(), calls.calls()))
                             null -> {}
                         }
                         // The finish reason is the end of the answer, whether or not [DONE] and a closed connection follow.
-                        if (Sse.isFinal(line)) return finish(answer.toString(), calls.calls())
+                        if (Sse.isFinal(line)) return nonEmpty(finish(answer.toString(), calls.calls()))
                     }
                 }
             } catch (e: java.io.IOException) {
                 // The watchdog closed the connection on a server that had finished without saying so.
-                if (silent.get()) return finish(answer.toString(), calls.calls())
+                if (silent.get()) return nonEmpty(finish(answer.toString(), calls.calls()))
                 throw e
             } finally {
                 watchdog.interrupt()
             }
-            val reply = finish(answer.toString(), calls.calls())
-            if (reply.text.isEmpty() && reply.toolCalls.isEmpty()) throw RetryableFailure(LlmException("The server sent no answer"))
-            return reply
+            return nonEmpty(finish(answer.toString(), calls.calls()))
         } catch (e: LlmException) {
             throw e
         } catch (e: RetryableFailure) {

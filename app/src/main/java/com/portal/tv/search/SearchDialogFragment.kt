@@ -441,8 +441,12 @@ class SearchDialogFragment : DialogFragment() {
     ): String {
         var offered = tools
         repeat(MAX_TOOL_ROUNDS + 1) { round ->
-            // After the last round, take away the tools so the model has to answer.
-            if (round == MAX_TOOL_ROUNDS) offered = null
+            // After the last round, take away the tools and say so: a model left to notice by itself may stop without a
+            // word. (As the person's turn, which every server accepts mid-chat; it isn't kept in the chat.)
+            if (round == MAX_TOOL_ROUNDS) {
+                offered = null
+                messages += ChatMessage("user", FINAL_ROUND_NOTE)
+            }
             val partial = StringBuffer()
             val shown = intArrayOf(0)   // how much of the visible reply has gone to the voice
             val reply = withContext(Dispatchers.IO) {
@@ -961,6 +965,8 @@ class SearchDialogFragment : DialogFragment() {
     private companion object {
         const val MAX_APP_RESULTS = 12
         const val MAX_TOOL_ROUNDS = 4
+        const val FINAL_ROUND_NOTE = "(From Portal, not the user: no more tools can be used for this question. Answer now " +
+            "with what you have found, and say briefly if something couldn't be found.)"
         const val LAUNCH_DELAY_MS = 1_200L
     }
 }

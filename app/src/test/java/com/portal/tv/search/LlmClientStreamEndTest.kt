@@ -121,6 +121,19 @@ class LlmClientStreamEndTest {
     }
 
     @Test
+    fun anAnswerThatEndsWithNoWordsIsAFailureNotAnEmptyReply() {
+        // A model can finish its turn properly having written nothing; that must not reach the screen as a blank answer.
+        body = """data: {"choices":[{"delta":{"role":"assistant"},"finish_reason":null}]}""" + "\n\n" + finish("stop") + "data: [DONE]\n\n"
+        hold = false
+        try {
+            ask()
+            org.junit.Assert.fail("An empty answer was accepted")
+        } catch (e: LlmClient.LlmException) {
+            assertEquals("The AI sent no answer", e.message)
+        }
+    }
+
+    @Test
     fun doneEndsTheAnswerAtOnce() {
         body = chunk("Hello") + chunk(" there") + finish("stop") + "data: [DONE]\n\n"; hold = true
         val (text, ms) = ask()
