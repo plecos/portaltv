@@ -31,6 +31,8 @@ class AppRepository(private val context: Context) {
             .distinctBy { it.activityInfo.packageName }
             .filter { it.activityInfo.packageName != context.packageName }
             .filter { it.activityInfo.packageName !in SYSTEM_SETTINGS_PACKAGES }
+            // Portal's weather extension has a launcher entry only to say it lives in Portal; Portal shows the weather itself.
+            .filter { it.activityInfo.packageName != com.portal.tv.extensions.BundledExtension.WEATHER_PACKAGE }
 
         val installed = resolveInfos.mapNotNull { info ->
             val label = info.loadLabel(pm)?.toString() ?: return@mapNotNull null

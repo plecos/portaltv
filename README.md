@@ -190,11 +190,14 @@ Requirements: Android Studio (or the Android SDK) and any JDK 17 or newer to sta
 
 ```bash
 ./gradlew assembleDebug installDebug     # debug build onto a connected device
-./gradlew assembleRelease                # signed release build
-./gradlew testDebugUnitTest              # unit tests
+./gradlew assembleGithubRelease          # signed release build (GitHub)
+./gradlew bundlePlayRelease              # signed app bundle for Google Play
+./gradlew testDebugUnitTest              # unit tests, both builds
 ```
 
-The release APK is written to `app/build/outputs/apk/release/app-release.apk`.
+The release APK is written to `app/build/outputs/apk/github/release/app-github-release.apk`.
+
+There are two builds of Portal. The **GitHub** build (the one on the releases page) updates itself and installs extensions from the catalog, with the weather extension built in. The **Google Play** build does neither, because Google Play doesn't allow it: Play updates Portal, and extensions, the weather one included, come from Google Play. Everything else is the same.
 
 ### Local configuration
 
@@ -236,6 +239,7 @@ GitHub Actions (`.github/workflows`):
 
 - **CI** runs the unit tests and lint on every pull request.
 - **Release** runs only when the repository owner starts it by hand (Actions, Release, Run workflow, with `main` selected); merging to `main` never releases. It runs the tests and lint, builds and signs the release APK, and publishes it as a GitHub release tagged `v<version>`. The version comes from the commit count, so each run is the newest build so far.
+- **Build for Google Play** builds the signed Google Play app bundles of Portal and the weather extension, by hand like Release, and keeps them as the run's artifacts to upload in the Play Console. It publishes nothing.
 - **Website** publishes the `site/` folder to GitHub Pages when it changes on `main`.
 
 The release workflow needs these repository secrets (Settings, Secrets and variables, Actions): `RELEASE_KEYSTORE_B64` (the keystore, base64), `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIAS` and `RELEASE_KEY_PASSWORD`. Releases carry no Google sign-in credentials, because an APK can't keep a secret.

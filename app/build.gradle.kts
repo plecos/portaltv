@@ -51,6 +51,23 @@ android {
         buildConfig = true
     }
 
+    // Where Portal is distributed. github: the build on GitHub releases, which updates itself and installs extensions from
+    // the catalog. play: the Google Play build, which may do neither (Play updates it, and extensions come from Play), so it
+    // has no install permission and the weather extension isn't bundled. Code checks BuildConfig.PLAY, a constant, so R8
+    // drops what the Play build can't reach.
+    flavorDimensions += "store"
+    productFlavors {
+        create("github") {
+            dimension = "store"
+            isDefault = true
+            buildConfigField("boolean", "PLAY", "false")
+        }
+        create("play") {
+            dimension = "store"
+            buildConfigField("boolean", "PLAY", "true")
+        }
+    }
+
     // The release key lives outside the project; local.properties says where. Without it the release
     // build still works, but comes out unsigned and can't be installed.
     val releaseStore = secret("RELEASE_STORE_FILE")?.let { rootProject.file(it).takeIf { f -> f.exists() } }
@@ -106,11 +123,15 @@ abstract class EmbedWeatherApk : DefaultTask() {
 
 androidComponents {
     onVariants { variant ->
+        // The Play build installs nothing itself: people get the weather extension from Google Play.
+        if (variant.flavorName == "play") return@onVariants
         val cap = variant.name.replaceFirstChar { it.uppercase() }
+        // The weather extension has no flavors, so it is built for the build type alone.
+        val type = variant.buildType ?: "debug"
         val ext = project(":weather-extension")
         val embed = tasks.register<EmbedWeatherApk>("embedWeatherExtension$cap") {
-            dependsOn(ext.tasks.named("assemble$cap"))
-            apkDir.set(ext.layout.buildDirectory.dir("outputs/apk/${variant.name}"))
+            dependsOn(ext.tasks.named("assemble${type.replaceFirstChar { it.uppercase() }}"))
+            apkDir.set(ext.layout.buildDirectory.dir("outputs/apk/$type"))
         }
         variant.sources.assets?.addGeneratedSourceDirectory(embed, EmbedWeatherApk::assetsDir)
     }
@@ -140,4 +161,22 @@ dependencies {
     testImplementation("org.json:json:20260814")  // the real org.json, since android.jar's is a stub in unit tests
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
+}
+// With two flavors there is no testDebugUnitTest, lintDebug or installDebug in :app, and `./gradlew testDebugUnitTest` at the
+// top would quietly skip Portal. These keep the usual commands covering both builds (install takes the GitHub one). To run
+// one test class, name a flavor: `./gradlew :app:testGithubDebugUnitTest --tests '*CatalogTest*'`.
+tasks.register("testDebugUnitTest") {
+    group = "verification"
+    description = "Runs the unit tests of both the GitHub and the Google Play debug builds."
+    dependsOn("testGithubDebugUnitTest", "testPlayDebugUnitTest")
+}
+tasks.register("lintDebug") {
+    group = "verification"
+    description = "Lints both the GitHub and the Google Play debug builds."
+    dependsOn("lintGithubDebug", "lintPlayDebug")
+}
+tasks.register("installDebug") {
+    group = "install"
+    description = "Installs the GitHub debug build."
+    dependsOn("installGithubDebug")
 }

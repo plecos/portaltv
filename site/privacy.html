@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portal privacy policy</title>
+<meta name="description" content="What Portal, the home screen for Android TV and Google TV, and its weather extension send, to whom, and what stays on your TV. No ads, no analytics, nothing sold.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#120d0a">
+<link rel="canonical" href="https://getportaltv.net/privacy.html">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<style>
+  /* Same type and colours as the home page: Inter, self-hosted, and the warm dark of a room with the TV on. */
+  @font-face { font-family: "Inter"; src: url("fonts/inter-latin.woff2") format("woff2"); font-weight: 300 750; font-display: swap; }
+  :root {
+    --room: #120d0a; --room-raised: #1c140f; --paper: #fbf4ea; --ash: #cfc1b3; --ember: #f4a15d;
+    --glass: rgba(20, 13, 9, .6); --gutter: clamp(20px, 5vw, 72px);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--room); color: var(--paper); font: 400 18px/1.65 "Inter", system-ui, sans-serif; font-feature-settings: "ss01", "cv11"; -webkit-font-smoothing: antialiased; }
+  a { color: var(--ember); text-underline-offset: .2em; }
+  a:hover { color: var(--paper); }
+  :focus-visible { outline: 3px solid var(--paper); outline-offset: 4px; border-radius: 6px; }
+
+  header { display: flex; align-items: center; justify-content: space-between; padding: 14px var(--gutter); }
+  .brand { display: flex; align-items: center; gap: 12px; color: var(--paper); text-decoration: none; font-weight: 700; font-size: 21px; letter-spacing: -.01em; }
+  .brand img { width: 34px; height: 34px; border-radius: 10px; }
+  header nav { display: flex; gap: 6px; padding: 6px; background: var(--glass); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-radius: 999px; }
+  header nav a { color: var(--paper); text-decoration: none; font-size: 16px; font-weight: 550; padding: 8px 16px; border-radius: 999px; }
+  header nav a:hover { background: rgba(255, 255, 255, .16); }
+
+  main { padding: clamp(40px, 6vw, 88px) var(--gutter) 0; max-width: 54em; }
+  h1 { margin: 0 0 12px; font-size: clamp(38px, 5vw, 60px); line-height: 1.04; font-weight: 750; letter-spacing: -.03em; }
+  .date { color: var(--ash); margin: 0 0 28px; }
+  h2 { margin: 56px 0 10px; font-size: clamp(24px, 2.6vw, 32px); line-height: 1.15; font-weight: 700; letter-spacing: -.02em; }
+  p, li { color: var(--ash); }
+  strong { color: var(--paper); font-weight: 650; }
+  ul { padding-left: 1.2em; }
+  li { margin: 8px 0; }
+
+  /* The short version is what most people read, so it is a panel, like the notes on the other pages. */
+  .summary { padding: clamp(20px, 2.6vw, 32px); background: var(--glass); border: 1px solid rgba(255, 255, 255, .16); border-radius: 28px; }
+  .summary p { margin: 0; color: var(--paper); }
+  .summary ul { margin: 12px 0 0; }
+
+  table { width: 100%; border-collapse: collapse; margin: 16px 0 0; font-size: 16.5px; }
+  th, td { text-align: left; vertical-align: top; padding: 12px 14px 12px 0; border-bottom: 1px solid rgba(255, 255, 255, .1); }
+  th { color: var(--paper); font-weight: 650; }
+  td { color: var(--ash); }
+  td:first-child { color: var(--paper); font-weight: 550; width: 28%; }
+
+  footer { margin-top: clamp(80px, 11vw, 150px); padding: 32px var(--gutter) 48px; color: var(--ash); font-size: 15.5px; border-top: 1px solid rgba(255, 255, 255, .1); }
+  footer a { color: var(--ash); }
+  footer a:hover { color: var(--paper); }
+  @media (max-width: 760px) {
+    header nav { display: none; }
+    table, tbody, tr, td, th { display: block; }
+    thead { display: none; }
+    td { padding: 4px 0; border: 0; }
+    tr { padding: 12px 0; border-bottom: 1px solid rgba(255, 255, 255, .1); }
+    td:first-child { width: auto; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="./"><img src="img/icon.png" width="34" height="34" alt="">Portal</a>
+  <nav aria-label="Main">
+    <a href="./">Home</a>
+    <a href="extensions/">Extensions</a>
+    <a href="https://github.com/plecos/portaltv">GitHub</a>
+  </nav>
+</header>
+<main>
+<h1>Privacy</h1>
+<p class="date">Portal and Portal TV Weather. Effective 6 December 2026.</p>
+
+<div class="summary">
+  <p><strong>The short version.</strong> Portal has no ads, no analytics and no tracking, and has no account of its own. What you set up stays on your TV. Portal only talks to the services that give it something you asked for (weather, a background video, an answer), and sends them only what that needs. Nothing is sold, and Portal's developer receives nothing from your TV unless you choose to report an AI answer.</p>
+</div>
+
+<h2>What stays on your TV</h2>
+<p>Profiles, kid time limits and bedtimes, the parent PIN, reminders, birthdays, hidden apps, your chats with the AI, your weather location and every setting are kept in Portal's own storage on the TV. Portal doesn't upload them anywhere. If your TV backs up its apps to your Google account, Android may include Portal's settings in that backup, which only you can restore; the key Portal uses for the TV's debugging service and what was allowed for extensions are always left out. Your AI server's key is stored encrypted with a key kept in the TV's secure key store.</p>
+
+<h2>What leaves your TV, and to whom</h2>
+<p>Each of these happens only when you use the feature it is for.</p>
+<table>
+  <thead><tr><th>Feature</th><th>What is sent, and to whom</th></tr></thead>
+  <tbody>
+    <tr><td>Weather and alerts</td><td>Your location, rounded to about 1 km, goes to <a href="https://open-meteo.com">Open-Meteo</a> for the forecast and air quality, and to the US <a href="https://www.weather.gov">National Weather Service</a> for alerts. Radar and map pictures come from RainViewer, NOAA and Esri (ArcGIS) map tiles, which see the area being shown. This is done by the Portal TV Weather extension.</td></tr>
+    <tr><td>Finding your location</td><td>If you choose Automatic, your TV's internet address is looked up with ipapi.co, ipinfo.io or ipwho.is to find your rough location. If you search for a city or ZIP code instead, what you type goes to Open-Meteo's geocoding or Zippopotam.us.</td></tr>
+    <tr><td>Voice search</td><td>Portal uses the microphone only while you are speaking a search, through Android's own speech recognizer (on most TVs, Google's). Portal keeps no recordings.</td></tr>
+    <tr><td>Search with AI</td><td>Your question and the chat so far go to the AI server <em>you</em> set up, with <em>your</em> key (for example OpenAI, or a server on your own network). That provider's own privacy policy applies. Portal sends nothing to an AI unless you set one up.</td></tr>
+    <tr><td>Web search</td><td>If you turn it on, the AI's search terms go to Brave Search with your key.</td></tr>
+    <tr><td>Backgrounds and the screen saver</td><td>Videos and pictures are fetched from Pexels, Pixabay and NASA. They see that a picture was asked for, as any website does.</td></tr>
+    <tr><td>Sign in with Google (optional)</td><td>If you make a profile by signing in with Google, Google tells Portal the account's name, email address and picture. Portal keeps those on the TV for the profile and keeps no Google sign-in tokens.</td></tr>
+    <tr><td>Extensions</td><td>The list of extensions comes from getportaltv.net. Extensions are separate apps, mostly by other people: Portal gives one nothing until an adult allows it each thing it asks for, and each one's own privacy policy applies to what it does.</td></tr>
+    <tr><td>Updates (GitHub version only)</td><td>The version of Portal from GitHub asks GitHub once a day whether there is a newer version. The Google Play version doesn't; Google Play updates it.</td></tr>
+    <tr><td>Reporting an AI answer</td><td>If you choose Report this answer and confirm, the question, that answer, the AI model's name, the AI server's name (or just "a server on your own network") and Portal's version go to Portal's developer, through a Google Form, so harmful answers can be looked into. Never your key, and nothing about you or your TV.</td></tr>
+  </tbody>
+</table>
+<p>These services see your TV's internet address when it connects to them, as with any website, and each has its own privacy policy.</p>
+
+<h2>Setting up your TV</h2>
+<p>On setup, if you agree, Portal connects to your TV's own debugging service to make itself your home screen and screen saver and to allow its alerts and voice search. That connection stays inside the TV; nothing about it goes over the internet. You can undo it from Settings, System, Restore the TV's own home screen.</p>
+
+<h2>Children</h2>
+<p>Portal's kid profiles, time limits and bedtimes are parental controls, set up by an adult with a PIN. Portal is not directed at children and collects nothing from them: a kid profile can't use web search or set reminders, can change only its own background, layout and weather units, and everything about it stays on the TV.</p>
+
+<h2>Deleting your data</h2>
+<p>Clear Portal's data in your TV's Settings, Apps, or uninstall Portal, and everything it kept is gone. Portal's developer holds nothing about you to delete, apart from any AI answer reports you chose to send; ask and they will be deleted.</p>
+
+<h2>Changes and questions</h2>
+<p>If this policy changes, the new version will be here with a new date, and the history is public in <a href="https://github.com/plecos/portaltv/commits/main/site/privacy.html">Portal's source</a>. Questions, or a request about a report you sent: <a href="https://github.com/plecos/portaltv/issues">open an issue on GitHub</a>.</p>
+</main>
+<footer><a href="./">Back to Portal</a></footer>
+</body>
+</html>

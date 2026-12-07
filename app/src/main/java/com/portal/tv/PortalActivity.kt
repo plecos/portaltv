@@ -61,7 +61,8 @@ class PortalActivity : FragmentActivity() {
         com.portal.tv.reminders.ReminderService.ensureRunning(this)
         // The weather comes from an extension that ships inside Portal: once setup is done, allow it if it has just arrived.
         // Asking to install it is done on the home screen, for an adult.
-        if (com.portal.tv.repo.Onboarding.isDone(this)) {
+        // The Google Play build looks during setup too: its weather extension arrives from Google Play while setup waits for it.
+        if (com.portal.tv.BuildConfig.PLAY || com.portal.tv.repo.Onboarding.isDone(this)) {
             kotlin.concurrent.thread(name = "bundled-extensions") { com.portal.tv.extensions.BundledExtension.onStart(applicationContext) }
         }
         // Keep the TV's start time in step with the screen saver's "Start after", which is the same for every

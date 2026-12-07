@@ -19,6 +19,9 @@ import java.io.IOException
  *   For this one package, and only when it is signed with the very key Portal is signed with, Portal allows its one
  *   capability (being a weather source) the first time it sees it installed, so weather works out of the box. After that it
  *   is an ordinary extension: an adult can turn it off, and Portal never turns it back on.
+ *
+ * The Google Play build carries no copy and installs nothing: people get the weather extension from Google Play, and Portal
+ * allows it once, as above, when it sees it has arrived ([onStart]). Play's app signing keeps Portal's key on both apps.
  */
 object BundledExtension {
 
@@ -98,6 +101,8 @@ object BundledExtension {
     fun needsOffer(context: Context): Boolean {
         // Seen installed: from then on it is the person's to keep or remove, so Portal never explains or asks again.
         if (isInstalled(context)) { markEverInstalled(context); return false }
+        // This explains a change to people who upgraded; the Google Play build is new, and its setup offers the extension.
+        if (BuildConfig.PLAY) return false
         return !everInstalled(context) && !isDeclined(context) && !offeredThisVersion(context) &&
             installIfNeeded(context, force = true, onlyCheck = true) == Result.STARTED
     }
@@ -111,7 +116,10 @@ object BundledExtension {
     }
 
     /** Whether Portal carries a copy it could install (built in and signed with Portal's own key), whatever was asked or answered before. */
-    fun canOffer(context: Context): Boolean = installIfNeeded(context, force = true, onlyCheck = true) == Result.STARTED
+    fun canOffer(context: Context): Boolean =
+        // The Google Play build offers Google Play's copy, as long as nothing else has taken the package name.
+        if (BuildConfig.PLAY) CatalogInstaller.installedFacts(context, WEATHER_PACKAGE) == null
+        else installIfNeeded(context, force = true, onlyCheck = true) == Result.STARTED
 
     /** The question is asked once for each version of Portal, so coming back from Android's installer doesn't ask it again. */
     private fun offeredThisVersion(context: Context): Boolean =
@@ -132,16 +140,18 @@ object BundledExtension {
      * The first time the weather extension is seen installed and signed with Portal's own key, allows it to be a weather source
      * (nothing else it might ask for later). Does nothing after that, so an adult who turned it off stays obeyed.
      */
-    fun allowOnce(context: Context) {
+    fun allowOnce(context: Context): Boolean {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        if (prefs.getBoolean("weather_allowed", false)) return
-        val ext = ExtensionRegistry.find(context, WEATHER_PACKAGE) ?: return
+        if (prefs.getBoolean("weather_allowed", false)) return false
+        val ext = ExtensionRegistry.find(context, WEATHER_PACKAGE) ?: return false
         // Only the one signed with Portal's own key: the exact package name alone proves nothing.
-        if (!ext.madeByPortal) return
+        if (!ext.madeByPortal) return false
         if (ExtensionRegistry.allow(context, WEATHER_PACKAGE, setOf(Capability.WEATHER_SOURCE, Capability.WEATHER_PAGE))) {
             prefs.edit().putBoolean("weather_allowed", true).putBoolean("ever_installed", true).apply()
             Log.d(TAG, "The weather extension that ships with Portal was allowed")
+            return true
         }
+        return false
     }
 
     private val checkedThisRun = java.util.concurrent.atomic.AtomicBoolean(false)
@@ -152,6 +162,12 @@ object BundledExtension {
      * Not on the main thread.
      */
     fun onStart(context: Context) {
+        if (BuildConfig.PLAY) {
+            // Installed from Google Play while Portal was open, so there is no install of Portal's own to hear about: look each
+            // time Portal comes back to the front. Cheap: one package is asked for, and nothing more once it has been allowed.
+            if (CatalogInstaller.installedFacts(context, WEATHER_PACKAGE) != null && allowOnce(context)) onInstalled?.invoke()
+            return
+        }
         if (!checkedThisRun.compareAndSet(false, true)) return
         allowOnce(context)
     }

@@ -3,14 +3,21 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- A TV app: Google Play lists it for TVs only with these. -->
+    <uses-feature android:name="android.software.leanback" android:required="true" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+
     <!-- Android 11 and later hide other apps' providers unless asked for: this is what lets the weather page call Portal. -->
     <queries>
         <provider android:authorities="net.getportaltv.host" />
+        <!-- Portal itself: to check it is signed with this app's key, and to open it from the page shown on its own. -->
+        <package android:name="com.portal.tv" />
     </queries>
 
-    <!-- No launcher entry: this app only shows up in Portal, as the weather source and the weather page. -->
+    <!-- The app works inside Portal, as the weather source and the weather page. Its one launcher entry only says so. -->
     <application
         android:allowBackup="false"
+        android:banner="@drawable/tv_banner"
         android:label="@string/app_name"
         android:icon="@drawable/ic_weather"
         android:supportsRtl="true"
@@ -20,6 +27,17 @@
         <meta-data
             android:name="net.getportaltv.extension"
             android:resource="@xml/portal_extension" />
+
+        <!-- Opened on its own (from the TV's apps or Google Play's Open button): explains it lives in Portal, and where to get it. -->
+        <activity
+            android:name=".InfoActivity"
+            android:exported="true"
+            android:screenOrientation="landscape">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity>
 
         <!-- Portal opens this when the time and weather panel is pressed; it must be exported. -->
         <activity android:name=".page.WeatherPageActivity" android:exported="true" />

@@ -9,9 +9,10 @@ Portal is a home-screen launcher for Android TV / Google TV (package `com.portal
 ## Commands
 
 ```bash
-./gradlew assembleDebug installDebug                       # debug build onto a connected device
-./gradlew testDebugUnitTest lintDebug                      # what a PR must pass (CI also lints :sample-extension and :conformance-extension)
-./gradlew :app:testDebugUnitTest --tests '*CatalogTest*'  # one test class (filters matching nothing in a module are errors, so name the module)
+./gradlew assembleDebug installDebug                       # debug build onto a connected device (installDebug = the GitHub flavor)
+./gradlew testDebugUnitTest lintDebug                      # what a PR must pass; in :app these run both flavors (CI also lints :sample-extension and :conformance-extension)
+./gradlew :app:testGithubDebugUnitTest --tests '*CatalogTest*'  # one test class: name the module and a flavor (filters matching nothing in a module are errors)
+./gradlew :app:bundlePlayRelease :weather-extension:bundleRelease   # the Google Play app bundles
 ./gradlew :weather-core:test :weather-extension:testDebugUnitTest :weather-extension:lintDebug   # weather modules
 scripts/conformance.sh                                     # extension-host conformance on an emulator/TV via adb (wipes Portal's data: emulator only)
 scripts/validate-catalog.sh path/to/catalog.json           # check a catalog with the same parser Portal uses
@@ -21,6 +22,10 @@ scripts/validate-catalog.sh path/to/catalog.json           # check a catalog wit
 - `local.properties` (git-ignored) holds release signing and optional Google sign-in credentials; without signing values the release build is unsigned.
 - Commits need a `Signed-off-by:` line (`git commit -s`) per CONTRIBUTING.md.
 - Version is automatic: `VERSION_MAJOR_MINOR` in `gradle.properties` + commit count; `versionCode` = commit count + `VERSION_CODE_OFFSET`. Don't hand-edit per release.
+
+## Two builds: GitHub and Google Play
+
+`:app` has a `store` flavor dimension. **`github`** (the default) is the build on GitHub releases: it updates itself from GitHub, bundles the weather extension's APK and installs extensions from the catalog. **`play`** is the Google Play build, which Play's policies forbid from doing any of that: no `REQUEST_INSTALL_PACKAGES` (removed in `app/src/play/AndroidManifest.xml`), no updater, no bundled APK, the catalog shows only Google Play entries (`CatalogPolicy.forGooglePlay`, with Portal's own extensions in `ON_GOOGLE_PLAY` turned into Play entries), the weather extension is got from Play (`ui/PlayStore`), and About shows the privacy policy instead of the coffee link. Code checks the constant `BuildConfig.PLAY`, so R8 drops the rest from the Play release. The adb self-setup stays in both, behind the disclosure on the setup's connect page. In `:app` there is no plain `testDebugUnitTest`/`lintDebug`/`installDebug` from AGP: the ones in `app/build.gradle.kts` are aggregates over both flavors (install takes GitHub).
 
 ## Architecture
 
@@ -50,6 +55,15 @@ Do these in order; each step waits on the one before. Releases, the signing key 
 8. **Release Portal last** (Actions → Release → Run workflow on `main`). It bundles the current weather extension for new installs and refuses to run while `MIN_SERIAL` is below the live serial. Existing TVs get the weather update from the catalog, not from the Portal release.
 
 Testing on the real TV (`192.168.10.11:5555`): `adb connect` first; if it says "No route to host" while `nc -z 192.168.10.11 5555` works, `adb kill-server` and retry from the same shell. Install the signed release APK with `adb install -r` (never uninstall: it wipes data), then confirm `pm path com.portal.tv` still resolves. Give it a minute after an install before rebooting: once a reboot soon after an install left Portal uninstalled (cause unknown), and the first boot after an install is slow.
+
+## Publishing to Google Play
+
+Ask before running a workflow or signing. Both apps are signed with Portal's release key, and Play App Signing must use that same key for both (in the Play Console: "Use existing app signing key", uploading the release key), or Play re-signs them with new keys and Portal stops trusting the weather extension as its own.
+
+1. Merge to `main`, then Actions → "Build for Google Play" (`release-play.yml`) → Run workflow on `main`. It tests, lints, builds `portal-<version>.aab` (`:app:bundlePlayRelease`) and `portal-weather-<version>.aab`, checks the Play bundle can't install apps, and keeps both as run artifacts. It publishes nothing.
+2. Upload each bundle in the Play Console (internal testing first, then production). Test the internal track on the real TV before promoting.
+3. Play Console declarations: `QUERY_ALL_PACKAGES` (launcher, lists installed apps and finds extensions), the three `specialUse` foreground services (kids monitor, severe alerts, reminders; each needs a short video), Data safety (matches `site/privacy.html`), target audience adults (the kids features are parental controls), privacy policy URL `https://getportaltv.net/privacy.html`, TV banner and TV screenshots.
+4. The weather extension on Play is the same app as the catalog's (same package, same signer), so the GitHub and Play builds can update each other's copy. Keep the catalog entry too: the GitHub build still installs from it.
 
 ## Working notes
 

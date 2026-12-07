@@ -29,9 +29,12 @@ class WeatherService : Service() {
             val replyTo = msg.replyTo ?: return
             val what = msg.what
             val data = msg.data
+            // Only the real Portal is answered: a copy rebuilt with another key could bind here too.
+            val fromPortal = PortalHost.callerIsPortal(this@WeatherService, msg.sendingUid)
             // The network is not touched on the main thread.
             workers.execute {
-                val answer = try { answer(what, data) } catch (e: Exception) { Fetched.Failed("Weather error") }
+                val answer = if (!fromPortal) Fetched.Failed(PortalHost.NOT_PORTAL)
+                    else try { answer(what, data) } catch (e: Exception) { Fetched.Failed("Weather error") }
                 val reply = Message.obtain(null, WeatherProtocol.MSG_REPLY).apply {
                     this.data = Bundle().apply {
                         when (answer) {

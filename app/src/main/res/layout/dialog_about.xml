@@ -88,6 +88,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:id="@+id/about_qr_title"
                 android:text="Like Portal?"
                 android:textColor="@color/text_primary"
                 android:textSize="18sp"
@@ -97,6 +98,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
+                android:id="@+id/about_qr_caption"
                 android:text="Scan to buy me a coffee"
                 android:textColor="@color/text_secondary"
                 android:textSize="15sp" />

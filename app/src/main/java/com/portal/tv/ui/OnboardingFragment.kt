@@ -33,7 +33,8 @@ import kotlinx.coroutines.withContext
  * First-run setup. The TV is set up from the TV itself: turn on developer options and Wireless debugging, then
  * Portal connects to its own debug service (the TV asks once) and does what scripts/install.sh does from a
  * computer. Anything that already holds, or that can't be done that way, is handled by the steps after it:
- * the home screen, alerts over apps and voice search. Then the weather location and the first profile.
+ * the home screen, alerts over apps and voice search. Then the weather location and the first profile, the weather extension
+ * and, if the person wants, other extensions from the catalog.
  *
  * Steps whose result already holds are skipped. Nothing else can be skipped, but every step moves on once
  * it has been answered, so a declined permission doesn't block the setup.
@@ -73,10 +74,13 @@ class OnboardingFragment : Fragment() {
         }
     }
 
-    private enum class Step { WELCOME, DEVMODE, DEBUGGING, CONNECT, HOME, OVERLAY, MIC, LOCATION, PROFILE, WEATHER, READY }
+    private enum class Step { WELCOME, DEVMODE, DEBUGGING, CONNECT, HOME, OVERLAY, MIC, LOCATION, PROFILE, WEATHER, EXTENSIONS, READY }
 
     private val rerun get() = arguments?.getBoolean(ARG_RERUN) == true
     private var step = Step.WELCOME
+
+    /** The first page has been chosen. The view is made again on coming back from the catalog, which must not choose again. */
+    private var started = false
 
     /**
      * The pages worth showing when the setup began: one whose result already held then is left out, and running the setup again has
@@ -210,8 +214,9 @@ class OnboardingFragment : Fragment() {
         secondary = view.findViewById(R.id.onboarding_secondary)
         dots = view.findViewById(R.id.onboarding_dots)
 
-        // The profile exists. The weather extension is offered next, unless it is already there.
-        if (arguments?.getBoolean(ARG_READY) == true) step = if (weatherInstalled()) Step.READY else Step.WEATHER
+        // The profile exists. The weather extension is offered next, unless it is already there, then other extensions.
+        if (started) Unit
+        else if (arguments?.getBoolean(ARG_READY) == true) step = if (weatherInstalled()) Step.EXTENSIONS else Step.WEATHER
         else if (!rerun) Onboarding.savedStep(requireContext())?.let { saved ->
             step = Step.values().firstOrNull { it.name == saved } ?: Step.WELCOME
             // Only the weather choice is kept. A permission answered earlier may no longer hold, so those
@@ -222,6 +227,7 @@ class OnboardingFragment : Fragment() {
             step = Step.values()[state.getInt(STATE_STEP)]
             state.getIntArray(STATE_ANSWERED)?.forEach { answered += Step.values()[it] }
         }
+        started = true
 
         // Told when the install finishes (it ends with Android's own screen, so it lands later): show it as done.
         com.portal.tv.extensions.BundledExtension.onInstalled = {
@@ -239,6 +245,7 @@ class OnboardingFragment : Fragment() {
                         step == Step.READY && !rerun -> Unit
                         // The profile exists too, so the first run doesn't go back to creating it.
                         step == Step.WEATHER && !rerun -> Unit
+                        step == Step.EXTENSIONS && !rerun && Step.WEATHER !in steps -> Unit
                         steps.indexOf(step) > 0 -> {
                             // Going back forgets this step's answer, and the earlier one's, so each can be redone.
                             val earlier = steps[steps.indexOf(step) - 1]
@@ -346,6 +353,7 @@ class OnboardingFragment : Fragment() {
     private fun isDone(s: Step) = when (s) {
         Step.WELCOME, Step.PROFILE, Step.READY -> true
         Step.WEATHER -> weatherInstalled() || s in answered
+        Step.EXTENSIONS -> s in answered
         Step.DEVMODE -> devModeOn() || s in answered
         Step.DEBUGGING -> wirelessDebuggingOn() || s in answered
         Step.CONNECT -> allSet() || s in answered
@@ -361,6 +369,8 @@ class OnboardingFragment : Fragment() {
         val numbered = shown.filter { it != Step.WELCOME && it != Step.READY }
         stepText.text = if (step in numbered) "STEP ${numbered.indexOf(step) + 1} OF ${numbered.size}" else ""
         secondary.visibility = View.GONE
+        body.textSize = 20f
+        body.gravity = android.view.Gravity.CENTER
         val done = isDone(step)
         var good: Boolean? = null
         var statusText = ""
@@ -373,13 +383,14 @@ class OnboardingFragment : Fragment() {
             }
             Step.DEVMODE -> {
                 title.text = "Turn on developer options"
-                body.text = "Portal needs this once, to finish setting up your TV for you. Open About, then select " +
-                    "Build seven times. Press Back to return here."
+                body.text = "Portal needs this once, to finish setting up your TV for you. It says exactly what it will change, " +
+                    "and asks, before it changes anything. Open About, then select Build seven times. Press Back to return here."
                 good = devModeOn()
                 statusText = if (devModeOn()) "Developer options are on" else "Developer options are off"
                 val stuck = "Couldn't turn them on? Continue anyway, and Portal will try."
                 if (!devModeOn() && done) note = stuck else if (note == stuck) note = ""
                 primary.text = if (done) "Continue" else "Open About"
+                if (!done) offerNotNow()
             }
             Step.DEBUGGING -> {
                 title.text = "Turn on Wireless debugging"
@@ -390,11 +401,28 @@ class OnboardingFragment : Fragment() {
                 val stuck = "Not available? Wireless debugging needs a Wi-Fi connection. Continue anyway, and Portal will try."
                 if (!wirelessDebuggingOn() && done) note = stuck else if (note == stuck) note = ""
                 primary.text = if (done) "Continue" else "Open Developer options"
+                if (!done) offerNotNow()
             }
             Step.CONNECT -> {
                 title.text = "Let Portal set up your TV"
-                body.text = "Portal will make itself your home screen and allow alerts and voice search. When the " +
-                    "TV asks to allow debugging, choose Always allow."
+                // What Portal does over the debug connection, said in full before it connects (Google Play requires this).
+                // The full list until the person chooses; once connecting (or after), a one-line reminder leaves room for what
+                // happened and the buttons. Left-aligned and a little smaller than the other pages, so it fits.
+                val choosing = !allSet() && connect == Connect.IDLE && !answered.contains(Step.CONNECT)
+                if (choosing) {
+                    body.textSize = 17f
+                    body.gravity = android.view.Gravity.START
+                    body.text = "Portal connects to this TV's own debugging service. The connection stays inside the TV; nothing " +
+                        "goes over the internet. Over it, Portal will:\n" +
+                        "\u2022  turn off the TV's own home screen and make Portal the home app\n" +
+                        "\u2022  let Portal show alerts over other apps and use the microphone for voice search\n" +
+                        "\u2022  make Portal the TV's screen saver, and let it change when the screen saver starts\n" +
+                        "You can undo all of it from Settings, System, Restore the TV's own home screen. If the TV asks to allow " +
+                        "debugging, choose Always allow."
+                } else {
+                    body.text = "Portal sets up this TV over its own debugging service, which stays inside the TV. You can undo it " +
+                        "from Settings, System, Restore the TV's own home screen."
+                }
                 when {
                     allSet() -> {
                         good = true
@@ -418,7 +446,12 @@ class OnboardingFragment : Fragment() {
                         primary.text = "Continue"
                     }
                     answered.contains(Step.CONNECT) -> primary.text = "Continue"
-                    else -> primary.text = "Set up my TV"
+                    else -> {
+                        primary.text = "Set up my TV"
+                        // Saying no is a real choice: the steps after this one ask for each permission in turn.
+                        secondary.text = "Not now"
+                        secondary.visibility = View.VISIBLE
+                    }
                 }
             }
             Step.HOME -> {
@@ -476,9 +509,18 @@ class OnboardingFragment : Fragment() {
                 title.text = "Get the weather"
                 if (weatherInstalled()) {
                     body.text = "The weather extension is installed. Portal shows the weather, alerts and radar from it."
+                    note = ""
                     good = true
                     statusText = "Installed"
                     primary.text = "Continue"
+                } else if (com.portal.tv.BuildConfig.PLAY) {
+                    body.text = "To show weather, Portal needs its weather extension, Portal TV Weather. It's free on Google Play. It " +
+                        "gets the forecast from Open-Meteo and US alerts from the National Weather Service, and is told roughly where " +
+                        "your TV is (to within about 1 km). Install it, then press Back to come back here. You can also get it later " +
+                        "from Settings, Weather."
+                    primary.text = "Get it on Google Play"
+                    secondary.text = "Skip"
+                    secondary.visibility = View.VISIBLE
                 } else {
                     body.text = "To show weather, Portal needs this extension: Portal TV Weather. It comes with Portal. It gets the " +
                         "forecast from Open-Meteo and US alerts from the National Weather Service, and is told roughly where your " +
@@ -486,6 +528,20 @@ class OnboardingFragment : Fragment() {
                         "apps\" because they don't come from the Play Store), then to confirm the install. You can also install it " +
                         "later from Settings, Weather."
                     primary.text = "Install"
+                    secondary.text = "Skip"
+                    secondary.visibility = View.VISIBLE
+                }
+            }
+            Step.EXTENSIONS -> {
+                title.text = "Add more with extensions"
+                body.text = "Extensions are separate apps that add to Portal, such as new pages, tiles and weather sources. Portal " +
+                    "checks each one, and an adult chooses what it may do. " +
+                    (if (com.portal.tv.BuildConfig.PLAY) "They come from Google Play. " else "") +
+                    "Have a look now, or skip: you can browse them any time from Settings, Extensions."
+                if (done) {
+                    primary.text = "Continue"
+                } else {
+                    primary.text = "Browse extensions"
                     secondary.text = "Skip"
                     secondary.visibility = View.VISIBLE
                 }
@@ -517,7 +573,14 @@ class OnboardingFragment : Fragment() {
         if (!rerun) Onboarding.saveProgress(requireContext(), step.name, answered.filter { it == Step.LOCATION }.map { it.name }.toSet())
         primary.setOnClickListener { if (done) next() else act() }
         secondary.setOnClickListener {
-            if (step == Step.CONNECT) {
+            if (step == Step.DEVMODE || step == Step.DEBUGGING) {
+                // No debug connection at all: the steps after it ask for each permission in turn.
+                answered += listOf(Step.DEVMODE, Step.DEBUGGING, Step.CONNECT)
+                val rest = steps.dropWhile { it != step }.drop(1).dropWhile { it == Step.DEBUGGING || it == Step.CONNECT }
+                goTo(rest.first())
+                note = ""
+                render()
+            } else if (step == Step.CONNECT) {
                 // Do it the long way: the steps after this one ask for each permission in turn.
                 answered += Step.CONNECT
                 connect = Connect.IDLE
@@ -527,12 +590,21 @@ class OnboardingFragment : Fragment() {
                 com.portal.tv.extensions.BundledExtension.setDeclined(requireContext(), true)
                 answered += Step.WEATHER
                 next()
+            } else if (step == Step.EXTENSIONS) {
+                answered += Step.EXTENSIONS
+                next()
             } else {
                 LocationPicker.show(this) { answered += Step.LOCATION; render() }
             }
         }
         drawDots()
         primary.requestFocus()
+    }
+
+    /** Saying no to the debug connection is a real choice from its first page, before turning anything on. */
+    private fun offerNotNow() {
+        secondary.text = "Not now"
+        secondary.visibility = View.VISIBLE
     }
 
     private fun drawDots() {
@@ -586,6 +658,14 @@ class OnboardingFragment : Fragment() {
             }
             Step.MIC -> micPermission.launch(Manifest.permission.RECORD_AUDIO)
             Step.WEATHER -> installWeather()
+            Step.EXTENSIONS -> {
+                // The catalog's own pages, over this one; Back comes here again, where Continue moves on.
+                answered += Step.EXTENSIONS
+                parentFragmentManager.beginTransaction()
+                    .replace(R.id.container, ExtensionCatalogFragment())
+                    .addToBackStack("onboarding-extensions")
+                    .commit()
+            }
             Step.LOCATION -> {
                 WeatherRepository.useAutomaticLocation(context)
                 answered += Step.LOCATION
@@ -598,6 +678,13 @@ class OnboardingFragment : Fragment() {
     /** Starts installing the weather extension. Android shows its own confirmation; coming back, this page shows whether it went in. */
     private fun installWeather() {
         val app = requireContext().applicationContext
+        // The Google Play build gets it from Google Play; coming back, onResume shows whether it arrived.
+        if (com.portal.tv.BuildConfig.PLAY) {
+            PlayStore.open(requireContext(), com.portal.tv.extensions.BundledExtension.WEATHER_PACKAGE, "Portal TV Weather")
+            note = "Install Portal TV Weather on Google Play, then press Back."
+            render()
+            return
+        }
         viewLifecycleOwner.lifecycleScope.launch {
             val result = withContext(Dispatchers.IO) { com.portal.tv.extensions.BundledExtension.installIfNeeded(app, force = true) }
             if (!isAdded) return@launch

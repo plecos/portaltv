@@ -16,9 +16,8 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"
         tools:ignore="QueryAllPackagesPermission" />
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
-    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
-    <!-- Updates: install the new version of Portal it downloads from GitHub. Setup allows this over adb. -->
+    <!-- Updates and extensions: install the new version of Portal it downloads from GitHub, and extensions from the catalog.
+         Setup allows this over adb. The Google Play build removes it (src/play/AndroidManifest.xml). -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- Screen saver: keep the TV's start time in step with Portal's "Start after". Setup grants both over adb, so
          Portal can change the TV's screen saver settings later without it. -->
@@ -26,6 +25,12 @@
         tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS"
         tools:ignore="ProtectedPermissions" />
+
+    <!-- The adb library's manifest names no target SDK, so Android assumes the oldest defaults and adds storage and phone
+         permissions for it. Portal uses neither, and Google Play would list them, so they are taken out. -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" tools:node="remove" />
 
     <queries>
         <intent><action android:name="android.speech.RecognitionService" /></intent>

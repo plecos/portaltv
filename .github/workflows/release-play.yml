@@ -1,0 +1,95 @@
+name: Build for Google Play
+
+# Builds the Google Play versions of Portal and the Portal TV Weather extension as signed app bundles (.aab), made by hand:
+# Actions, Build for Google Play, Run workflow, with main selected. It publishes nothing: the two bundles are kept as this
+# run's artifacts, to be downloaded and uploaded in the Play Console. Never attach them to a GitHub release.
+#
+# Both are signed with Portal's release key, which is also the key given to Play App Signing for both apps, so the apps
+# Google Play delivers are signed with the same certificate as the GitHub builds. Portal trusts the weather extension as
+# its own only because of that. See CLAUDE.md, Publishing to Google Play.
+
+on:
+  workflow_dispatch:   # the Run workflow button
+
+# The same group as the other release workflows, so they never run at once.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build-play:
+    # Only the repository owner, and only from main.
+    if: github.actor == github.repository_owner && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0     # the version number is the commit count
+
+      - name: Work out the version
+        run: |
+          major_minor=$(grep '^VERSION_MAJOR_MINOR=' gradle.properties | cut -d= -f2)
+          echo "VERSION=$major_minor.$(( $(git rev-list --count HEAD) - 1 ))" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25   # gradle/gradle-daemon-jvm.properties pins this
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      # The same release checks as a GitHub release: a catalog key built in, and the minimum serial raised.
+      - name: Catalog key and minimum serial must be set
+        run: PORTAL_RELEASE_CHECK=1 ./gradlew :app:testGithubDebugUnitTest --tests '*ReleaseReadinessTest' --rerun
+
+      - name: Unit tests and lint
+        run: ./gradlew testDebugUnitTest lintDebug :weather-core:test
+
+      - name: Build the signed app bundles
+        env:
+          RELEASE_KEYSTORE_B64: ${{ secrets.RELEASE_KEYSTORE_B64 }}
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          if [ -z "$RELEASE_KEYSTORE_B64" ]; then
+            echo "::error::The RELEASE_KEYSTORE_B64 secret is not set, so the bundles can't be signed."
+            exit 1
+          fi
+          echo "$RELEASE_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/portal-release.jks"
+          export RELEASE_STORE_FILE="$RUNNER_TEMP/portal-release.jks"
+          ./gradlew :app:bundlePlayRelease :weather-extension:bundleRelease
+          rm -f "$RUNNER_TEMP/portal-release.jks"
+          mkdir -p play
+          cp app/build/outputs/bundle/playRelease/app-play-release.aab "play/portal-$VERSION.aab"
+          cp weather-extension/build/outputs/bundle/release/weather-extension-release.aab "play/portal-weather-$VERSION.aab"
+
+      # An unsigned bundle would still be built, and Play would refuse it; say so here instead.
+      - name: The bundles must be signed
+        run: |
+          for f in play/*.aab; do
+            jarsigner -verify "$f" > /dev/null || { echo "::error::$f is not signed."; exit 1; }
+          done
+
+      # Google Play forbids an app installing other apps or updating itself outside Play, so the Play build must not ask for it.
+      - name: Portal's Play bundle must not be able to install apps
+        run: |
+          unzip -p "play/portal-$VERSION.aab" base/manifest/AndroidManifest.xml > manifest.pb
+          if grep -a -q "REQUEST_INSTALL_PACKAGES" manifest.pb; then
+            echo "::error::The Play build asks for REQUEST_INSTALL_PACKAGES."
+            exit 1
+          fi
+          if unzip -l "play/portal-$VERSION.aab" | grep -q "bundled/weather-extension.apk"; then
+            echo "::error::The Play build carries the weather extension's APK."
+            exit 1
+          fi
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: play-bundles-${{ env.VERSION }}
+          path: play/*.aab
+          retention-days: 30

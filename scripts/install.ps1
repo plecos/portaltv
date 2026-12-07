@@ -109,7 +109,7 @@ if (-not $Apk) {
 }
 if (-not $Apk) {
     if (-not (Get-Command gh -ErrorAction SilentlyContinue)) {
-        Fail "no APK found. Pass one with -Apk, build one (.\gradlew.bat assembleRelease), or install the GitHub CLI (gh) to fetch the latest release."
+        Fail "no APK found. Pass one with -Apk, build one (.\gradlew.bat assembleGithubRelease), or install the GitHub CLI (gh) to fetch the latest release."
     }
     Step "Downloading the latest release"
     $dir = Join-Path ([System.IO.Path]::GetTempPath()) ("portal-" + [guid]::NewGuid().ToString("N"))

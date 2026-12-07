@@ -88,12 +88,12 @@ if [ "$RESTORE" -eq 1 ]; then
 fi
 
 if [ -z "$APK" ]; then
-  for f in ./portal*.apk app/build/outputs/apk/release/app-release.apk; do
+  for f in ./portal*.apk app/build/outputs/apk/github/release/app-github-release.apk; do
     [ -f "$f" ] && { APK="$f"; break; }
   done
 fi
 if [ -z "$APK" ]; then
-  command -v gh >/dev/null 2>&1 || die "no APK found. Pass one with --apk, build one (./gradlew assembleRelease), or install the GitHub CLI (gh) to fetch the latest release."
+  command -v gh >/dev/null 2>&1 || die "no APK found. Pass one with --apk, build one (./gradlew assembleGithubRelease), or install the GitHub CLI (gh) to fetch the latest release."
   step "Downloading the latest release"
   dir="$(mktemp -d)"
   gh release download --repo plecos/portaltv --pattern 'portal-*.apk' --dir "$dir" || die "download failed (is gh signed in?)"

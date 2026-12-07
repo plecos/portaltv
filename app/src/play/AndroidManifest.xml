@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Google Play build: Play updates Portal and extensions come from Play, so it never installs an app itself. -->
+<!-- Lint reads this file on its own, without the main manifest it is merged into, which has the TV launcher entry and features. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="MissingLeanbackLauncher,ImpliedTouchscreenHardware,MissingLeanbackSupport">
+
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" tools:node="remove" />
+
+    <application>
+        <receiver android:name=".update.UpdateInstallReceiver" tools:node="remove" />
+        <receiver android:name=".update.UpdatedReceiver" tools:node="remove" />
+        <receiver android:name=".extensions.CatalogInstallReceiver" tools:node="remove" />
+    </application>
+
+</manifest>
