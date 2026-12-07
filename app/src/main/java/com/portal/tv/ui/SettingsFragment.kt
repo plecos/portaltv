@@ -1949,6 +1949,18 @@ class SettingsFragment : Fragment() {
                     setOnClickListener { SupportDialogs.showSupporters(requireActivity(), names) }
                 }
             }
+            // Stars drift out from behind the logo, fainter than on setup's pages so the card stays easy to read.
+            val stars = card.findViewById<StarWarpView>(R.id.about_stars).apply {
+                fieldWidth = 1100f
+                calmTextColumn = false
+                brightness = 0.7f
+            }
+            val logo = card.findViewById<View>(R.id.about_logo)
+            card.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+                val at = IntArray(2).also { logo.getLocationInWindow(it) }
+                val base = IntArray(2).also { stars.getLocationInWindow(it) }
+                stars.setOrigin(at[0] - base[0] + logo.width / 2f, at[1] - base[1] + logo.height / 2f)
+            }
             val dialog = android.app.Dialog(context, R.style.Theme_Portal_About)
             dialog.setOnDismissListener { tips?.close() }
             dialog.setContentView(card)
