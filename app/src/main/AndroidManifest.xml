@@ -38,6 +38,9 @@
 
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <uses-feature android:name="android.software.leanback" android:required="true" />
+    <!-- RECORD_AUDIO would otherwise make a microphone required, and Google Play would hide Portal from the many TVs (TCL's
+         among them) that hear through the remote without declaring one. Voice search checks for a recognizer before it starts. -->
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
 
     <application
         android:allowBackup="true"
