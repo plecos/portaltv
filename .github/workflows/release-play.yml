@@ -90,6 +90,12 @@ jobs:
             echo "::error::The Play build asks for REQUEST_INSTALL_PACKAGES."
             exit 1
           fi
+          # RECORD_AUDIO makes a microphone required unless the manifest says otherwise, and Play then hides Portal from TVs
+          # that hear through the remote. The feature only appears in the manifest when it is declared (as not required).
+          if ! grep -a -q "android.hardware.microphone" manifest.pb; then
+            echo "::error::The Play build doesn't declare the microphone optional, so Play would hide it from many TVs."
+            exit 1
+          fi
           if unzip -l "play/portal-$VERSION.aab" | grep -q "bundled/weather-extension.apk"; then
             echo "::error::The Play build carries the weather extension's APK."
             exit 1
