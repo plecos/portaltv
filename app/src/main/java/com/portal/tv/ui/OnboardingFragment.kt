@@ -42,6 +42,9 @@ import kotlinx.coroutines.withContext
 class OnboardingFragment : Fragment() {
 
     companion object {
+        /** How long the words take to fade at the end of setup, before the home screen starts to be built. */
+        private const val TEXT_FADE = 350L
+
         private const val ARG_RERUN = "rerun"
         private const val ARG_READY = "ready"
         private val STOCK_LAUNCHERS = listOf(
@@ -821,12 +824,51 @@ class OnboardingFragment : Fragment() {
         Onboarding.markDone(requireContext())
         if (rerun) {
             parentFragmentManager.popBackStack()
-        } else {
-            // Open the new profile the way choosing one does: the home screen under the ring.
+        } else if (!android.animation.ValueAnimator.areAnimatorsEnabled()) {
             parentFragmentManager.beginTransaction()
                 .replace(R.id.container, HomeFragment())
                 .commit()
-            IntroAnimation.play(requireActivity().findViewById(android.R.id.content), expectHome = true)
+        } else {
+            jumpToHome()
         }
+    }
+
+    /**
+     * The way out of setup: the words fade, the stars jump to light speed, and the home screen opens through
+     * the ring in the logo (see [IntroAnimation.playThroughRing]). Setup's sky, stars and logo are moved onto
+     * a layer over the whole screen first, so they carry on, unbroken, after this page has gone.
+     */
+    private fun jumpToHome() {
+        val page = view as? ViewGroup ?: return
+        val stars = page.findViewById<StarWarpView>(R.id.onboarding_stars)
+        primary.isFocusable = false
+        secondary.isFocusable = false
+        stars.warp()
+        page.findViewById<View>(R.id.onboarding_column).animate()
+            .alpha(0f).setDuration(TEXT_FADE)
+            .withEndAction {
+                if (!isAdded) return@withEndAction
+                val root = requireActivity().findViewById<ViewGroup>(android.R.id.content)
+                val sky = page.findViewById<View>(R.id.onboarding_sky)
+                val logo = page.findViewById<View>(R.id.onboarding_logo)
+                // The logo is a 1920 x 1080 picture filling the screen; its ring is centred at (735, 150) and
+                // the light inside the ring has a radius of 67.
+                val scale = maxOf(page.width / 1920f, page.height / 1080f)
+                val scene = IntroAnimation.RingScene(
+                    requireContext(), stars, logo,
+                    cx = page.width / 2f + (735f - 960f) * scale,
+                    cy = page.height / 2f + (150f - 540f) * scale,
+                    hole = 67f * scale,
+                )
+                listOf(sky, stars, logo).forEach {
+                    page.removeView(it)
+                    scene.addView(it, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+                }
+                parentFragmentManager.beginTransaction()
+                    .replace(R.id.container, HomeFragment())
+                    .commit()
+                IntroAnimation.playThroughRing(root, scene)
+            }
+            .start()
     }
 }

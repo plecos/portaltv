@@ -35,12 +35,16 @@ import kotlin.math.hypot
  * the ring has drawn itself and nothing is held, or after [MAX_WAIT] ms whatever is held, so a slow
  * video or network never leaves the ring spinning.
  *
+ * At the end of setup it plays differently ([playThroughRing]): setup's own sky stays up, its stars jump to
+ * light speed while the home screen is built under them, and then a hole opens in the middle of setup's
+ * ring and grows, carrying the ring outward with it, until the home screen fills the screen.
+ *
  * It is built to be cheap on a TV's modest graphics chip. The opening is the platform's circular
  * reveal, which runs on the render thread. The ring is drawn once into a small hardware layer, and
  * growing or pulsing it is only scaling and fading that layer. The panels use hardware layers too,
  * so their fades and slides don't redraw them.
  */
-class IntroAnimation private constructor(private val root: ViewGroup) {
+class IntroAnimation private constructor(private val root: ViewGroup, private val portal: RingScene? = null) {
 
     private class Entrance(val view: View, val delay: Long, val duration: Long, val dx: Float, val dy: Float)
 
@@ -56,7 +60,7 @@ class IntroAnimation private constructor(private val root: ViewGroup) {
      * transparent: a shader background is drawn on a surface of its own, behind the window, that shows
      * through. So the screen stays fully drawn and is simply covered, until the opening starts.
      */
-    private val cover = View(root.context).apply { setBackgroundColor(Color.BLACK) }
+    private val cover: View = portal ?: View(root.context).apply { setBackgroundColor(Color.BLACK) }
     private var reveal: Animator? = null
     private var pulse: ValueAnimator? = null
     private var savedBackground: Drawable? = null
@@ -74,6 +78,18 @@ class IntroAnimation private constructor(private val root: ViewGroup) {
         // isn't). It opens through the ring later.
         root.addView(cover, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
         if (expectHome) holds += HOME
+        if (portal != null) {
+            // Setup's ring is already on screen and its stars are already going: give the jump a moment to
+            // get up to speed, then open as soon as the home screen is ready.
+            portal.stars.warp()
+            handler.postDelayed({
+                if (!active) return@postDelayed
+                drawn = true
+                openIfReady()
+            }, WARP.toLong())
+            handler.postDelayed(giveUp, MAX_WAIT.toLong())
+            return
+        }
         ring.isClickable = true
         ring.setOnClickListener { skip() }
         // Designed at RING_DP and shown at half that size to begin with, so it is crisp when it grows.
@@ -165,6 +181,7 @@ class IntroAnimation private constructor(private val root: ViewGroup) {
         revealing = true
         pulse?.cancel()
         handler.removeCallbacks(giveUp)
+        if (portal != null) return openThroughRing(portal)
         val target = container ?: return finish(fade = false)
         val cx = target.width / 2
         val cy = target.height / 2
@@ -193,6 +210,11 @@ class IntroAnimation private constructor(private val root: ViewGroup) {
             .setInterpolator(AccelerateDecelerateInterpolator())
             .start()
         // The panels settle in as the opening gets going.
+        startEntrances()
+    }
+
+    /** The panels settle in as the opening gets going. */
+    private fun startEntrances() {
         entrances.forEach { e ->
             e.view.animate()
                 .alpha(1f).translationX(0f).translationY(0f)
@@ -202,6 +224,37 @@ class IntroAnimation private constructor(private val root: ViewGroup) {
                 .withEndAction { e.view.setLayerType(View.LAYER_TYPE_NONE, null) }
                 .start()
         }
+    }
+
+    /**
+     * The end of setup: a hole opens inside setup's ring and grows until the home screen under it fills the
+     * screen. The ring grows with the hole, so it always rims it, and fades as it passes the edges. The growth
+     * is exponential (a steady rush towards the ring rather than a ring that speeds up) and eases in and out.
+     */
+    private fun openThroughRing(scene: RingScene) {
+        val farthest = maxOf(
+            hypot(scene.cx, scene.cy), hypot(root.width - scene.cx, scene.cy),
+            hypot(scene.cx, root.height - scene.cy), hypot(root.width - scene.cx, root.height - scene.cy),
+        )
+        // Far enough that the ring's glow is past the edges too.
+        val most = farthest * 1.25f / scene.hole
+        // Starts gently, as if the ring were opening, then rushes on through it.
+        val ease = android.view.animation.AccelerateInterpolator(1.3f)
+        val anim = ValueAnimator.ofFloat(0f, 1f)
+        anim.duration = THROUGH_RING.toLong()
+        anim.interpolator = null
+        anim.addUpdateListener {
+            val t = it.animatedValue as Float
+            val grow = Math.pow(most.toDouble(), ease.getInterpolation(t).toDouble()).toFloat()
+            scene.open(grow, words = 1f - (t / 0.25f).coerceIn(0f, 1f))
+            scene.logo.alpha = 1f - ((t - 0.5f) / 0.45f).coerceIn(0f, 1f)
+        }
+        anim.addListener(object : AnimatorListenerAdapter() {
+            override fun onAnimationEnd(a: Animator) = finish(fade = false)
+        })
+        reveal = anim
+        anim.start()
+        startEntrances()
     }
 
     /**
@@ -256,6 +309,70 @@ class IntroAnimation private constructor(private val root: ViewGroup) {
         } else {
             root.removeView(light)
             root.removeView(ring)
+        }
+    }
+
+    /**
+     * Setup's screen, kept up over the home screen while it is built: its sky, its stars and its logo, which
+     * has the ring and the name in it. [open] cuts a hole inside the ring that shows the screen under it, and
+     * grows the ring about its centre by the same amount, so the ring stays around the edge of the hole. The
+     * rest of the logo (the name) stays where it is and fades.
+     *
+     * [cx], [cy] are the ring's centre and [hole] the radius of the light inside it, all in pixels of this view.
+     */
+    class RingScene(context: Context, val stars: StarWarpView, val logo: View, val cx: Float, val cy: Float, val hole: Float) :
+        FrameLayout(context) {
+
+        private var grow = 0f
+        private var words = 1f
+        private val path = android.graphics.Path()
+        /** The radius of the ring's outer edge with its glow (108 in the 1920-wide picture, where the light is 67). */
+        private val ringEdge = hole * 108f / 67f
+
+        init {
+            // Takes every key and click while it is up, so nothing reaches setup's buttons or the screen being built.
+            isClickable = true
+        }
+
+        /** Opens the hole to [grow] times the light's radius, with the name at [words] opacity. */
+        fun open(grow: Float, words: Float) {
+            this.grow = grow
+            this.words = words
+            invalidate()
+        }
+
+        override fun drawChild(canvas: Canvas, child: View, drawingTime: Long): Boolean {
+            if (child !== logo || grow <= 0f) return super.drawChild(canvas, child, drawingTime)
+            // The name: everything outside the ring, where it was, fading.
+            if (words > 0f) {
+                canvas.save()
+                path.rewind()
+                path.addCircle(cx, cy, ringEdge, android.graphics.Path.Direction.CW)
+                canvas.clipOutPath(path)
+                canvas.saveLayerAlpha(0f, 0f, width.toFloat(), height.toFloat(), (words * 255).toInt())
+                super.drawChild(canvas, child, drawingTime)
+                canvas.restore()
+                canvas.restore()
+            }
+            // The ring, grown about its centre.
+            canvas.save()
+            path.rewind()
+            path.addCircle(cx, cy, ringEdge * grow, android.graphics.Path.Direction.CW)
+            canvas.clipPath(path)
+            canvas.scale(grow, grow, cx, cy)
+            val drawn = super.drawChild(canvas, child, drawingTime)
+            canvas.restore()
+            return drawn
+        }
+
+        override fun dispatchDraw(canvas: Canvas) {
+            if (grow <= 0f) return super.dispatchDraw(canvas)
+            canvas.save()
+            path.rewind()
+            path.addCircle(cx, cy, hole * grow, android.graphics.Path.Direction.CW)
+            canvas.clipOutPath(path)
+            super.dispatchDraw(canvas)
+            canvas.restore()
         }
     }
 
@@ -331,6 +448,10 @@ class IntroAnimation private constructor(private val root: ViewGroup) {
         const val REVEAL = 1000
         /** The longest the ring waits for the screen to be ready, after it has started. */
         const val MAX_WAIT = 4000
+        /** At the end of setup, the stars jump for at least this long before the ring opens. */
+        const val WARP = 1300
+        /** How long the opening through setup's ring takes. */
+        const val THROUGH_RING = 1500
         private const val BASE_DP = 64f
         /** The radius the ring is drawn at; it is shown at [START_SCALE] of this to begin with. */
         private const val RING_DP = 128f
@@ -355,6 +476,16 @@ class IntroAnimation private constructor(private val root: ViewGroup) {
             if (!ValueAnimator.areAnimatorsEnabled()) return null
             current?.skip()
             return IntroAnimation(root).also { current = it; it.start(expectHome) }
+        }
+
+        /**
+         * The end of setup: [scene] (setup's sky, stars and ring) is laid over [root] and the home screen is
+         * built under it while the stars jump to light speed; then it opens through the ring.
+         */
+        fun playThroughRing(root: ViewGroup, scene: RingScene): IntroAnimation? {
+            if (!ValueAnimator.areAnimatorsEnabled()) return null
+            current?.skip()
+            return IntroAnimation(root, scene).also { current = it; it.start(expectHome = true) }
         }
 
         /** The home screen is up and says what it is still waiting for. Does nothing when no intro is playing. */

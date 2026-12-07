@@ -7,6 +7,7 @@
 
     <!-- The night sky, the drifting stars over it, and the logo over them so no star crosses it. -->
     <ImageView
+        android:id="@+id/onboarding_sky"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:importantForAccessibility="no"
@@ -14,11 +15,13 @@
         android:src="@drawable/onboarding_sky" />
 
     <com.portal.tv.ui.StarWarpView
+        android:id="@+id/onboarding_stars"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:importantForAccessibility="no" />
 
     <ImageView
+        android:id="@+id/onboarding_logo"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:importantForAccessibility="no"
@@ -26,6 +29,7 @@
         android:src="@drawable/onboarding_logo" />
 
     <LinearLayout
+        android:id="@+id/onboarding_column"
         android:layout_width="720dp"
         android:layout_height="wrap_content"
         android:layout_gravity="top|center_horizontal"
