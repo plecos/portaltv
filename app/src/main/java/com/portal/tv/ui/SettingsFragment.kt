@@ -37,6 +37,12 @@ private const val SUPPORT_URL = "https://buymeacoffee.com/portal.tv"
 /** Portal's privacy policy. The Google Play build shows it in About in place of the coffee link, which Play's payment rules make doubtful. */
 private const val PRIVACY_URL = "https://getportaltv.net/privacy.html"
 
+/** About's offer to add a name to the thank-you page, shown while a listed tip is still without one. */
+private fun showAddName(card: View) {
+    card.findViewById<View>(R.id.about_add_name).visibility =
+        if (com.portal.tv.support.Supporters.unnamed(card.context).isNotEmpty()) View.VISIBLE else View.GONE
+}
+
 /**
  * Simple settings screen for weather units and background mode.
  * Background mode changes take effect when returning to the home screen.
@@ -1902,16 +1908,49 @@ class SettingsFragment : Fragment() {
             val build = if (com.portal.tv.BuildConfig.DEBUG) " (debug)" else ""
             card.findViewById<TextView>(R.id.about_version).text =
                 "Version ${com.portal.tv.BuildConfig.VERSION_NAME}$build"
-            card.findViewById<android.widget.ImageView>(R.id.about_qr).setImageBitmap(
-                QrCode.bitmap(if (com.portal.tv.BuildConfig.PLAY) PRIVACY_URL else SUPPORT_URL, 240)
-            )
-            if (com.portal.tv.BuildConfig.PLAY) {
+            val qr = card.findViewById<android.widget.ImageView>(R.id.about_qr)
+            qr.setImageBitmap(QrCode.bitmap(if (com.portal.tv.BuildConfig.PLAY) PRIVACY_URL else SUPPORT_URL, 240))
+            // Google Play: tips through Google Play in place of the coffee link (Play's payment rules), for grown-ups only.
+            // A kid's profile gets the privacy policy instead.
+            val kid = com.portal.tv.repo.ProfileManager.getActive(context)?.isKids == true
+            val tips = if (com.portal.tv.BuildConfig.PLAY && !kid) com.portal.tv.support.TipStore(context) else null
+            if (tips != null) {
+                qr.visibility = View.GONE
+                card.findViewById<TextView>(R.id.about_qr_caption).text =
+                    "Leave a tip through Google Play. Portal stays free either way."
+                card.findViewById<TextView>(R.id.about_support).apply {
+                    visibility = View.VISIBLE
+                    setOnClickListener {
+                        SupportDialogs.offer(requireActivity(), viewLifecycleOwner.lifecycleScope, tips) { showAddName(card) }
+                    }
+                }
+                card.findViewById<TextView>(R.id.about_add_name).setOnClickListener {
+                    com.portal.tv.support.Supporters.unnamed(context).firstOrNull()?.let { order ->
+                        SupportDialogs.askName(requireActivity(), order) { showAddName(card) }
+                    }
+                }
+                showAddName(card)
+                // A tip paid slowly (or just before Portal closed) is finished and thanked now.
+                viewLifecycleOwner.lifecycleScope.launch {
+                    tips.finishWaiting().forEach { SupportDialogs.thank(requireActivity(), it) { showAddName(card) } }
+                    showAddName(card)
+                }
+            } else if (com.portal.tv.BuildConfig.PLAY) {
                 card.findViewById<TextView>(R.id.about_qr_title).text = "Your privacy"
                 card.findViewById<TextView>(R.id.about_qr_caption).text = "Scan to read Portal's privacy policy"
             }
             card.findViewById<TextView>(R.id.about_footer).text =
                 "\u00A9 ${java.time.Year.now()} Portal TV  \u00B7  getportaltv.net/privacy"
+            // The thank-you list, once it has been read and has someone on it.
+            viewLifecycleOwner.lifecycleScope.launch {
+                val names = withContext(Dispatchers.IO) { com.portal.tv.support.Supporters.fetch() }
+                if (names.isNotEmpty()) card.findViewById<TextView>(R.id.about_supporters).apply {
+                    visibility = View.VISIBLE
+                    setOnClickListener { SupportDialogs.showSupporters(requireActivity(), names) }
+                }
+            }
             val dialog = android.app.Dialog(context, R.style.Theme_Portal_About)
+            dialog.setOnDismissListener { tips?.close() }
             dialog.setContentView(card)
             card.findViewById<TextView>(R.id.about_ok).apply {
                 setOnClickListener { dialog.dismiss() }
