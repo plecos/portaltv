@@ -58,7 +58,11 @@ Testing on the real TV (`192.168.10.11:5555`): `adb connect` first; if it says "
 
 ## Publishing to Google Play
 
-Ask before running a workflow or signing. Both apps are signed with Portal's release key, and Play App Signing must use that same key for both (in the Play Console: "Use existing app signing key", uploading the release key), or Play re-signs them with new keys and Portal stops trusting the weather extension as its own.
+Ask before running a workflow or signing. Both apps are signed with Portal's release key, and Play App Signing must use that same key for both, or Play re-signs them with new keys: Play-installed copies then can't update the GitHub builds already on TVs, and Portal stops trusting the weather extension as its own. Both apps are set up this way now (App integrity shows app signing key `53:62:C8…51:CA` for both).
+
+- Play generates its own key unless told otherwise. It can be changed only until a release reaches open testing or production: App integrity → Change app signing key → "Export and upload a key from Java keystore" with Google's PEPK tool (keystore `~/.portal-signing/portal-release.jks`, alias `portal`) for Portal, then "Use the same app signing key as another app" (Portal) for the weather extension.
+- Changing the key doesn't re-sign bundles already uploaded: they keep the old key, so upload a new build (a new commit, so a higher versionCode).
+- Check what Play will actually install, not just the Console page: App bundle explorer → the version → Downloads → "Signed, universal APK", then `apksigner verify --print-certs` must show `5362c877…51ca`. Do this before installing from Play on the real TV.
 
 1. Merge to `main`, then Actions → "Build for Google Play" (`release-play.yml`) → Run workflow on `main`. It tests, lints, builds `portal-<version>.aab` (`:app:bundlePlayRelease`) and `portal-weather-<version>.aab`, checks the Play bundle can't install apps, and keeps both as run artifacts. It publishes nothing.
 2. Upload each bundle in the Play Console (internal testing first, then production). Test the internal track on the real TV before promoting.
