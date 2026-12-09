@@ -856,7 +856,8 @@ class HomeFragment : Fragment() {
         when (val status = KidsSchedule.check(context, kid.id)) {
             is ScheduleLogic.Status.Allowed -> {
                 hideScheduleLock()
-                val left = status.remainingMs
+                // Whichever locks first, the daily limit or bedtime, as the countdown over an app shows it.
+                val left = KidsSchedule.timeUntilLock(context, kid.id)
                 label.text = if (left == null) "" else KidsSchedule.remainingLabel(left)
                 label.visibility = if (left == null) View.GONE else View.VISIBLE
             }
