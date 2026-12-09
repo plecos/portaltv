@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="../../source/common.css">
+<!-- A Short's backdrop, 1080x1920: night sky, the hook line at the top, a glow where the TV footage sits
+     (1080x608 at y=656). vbg.html?h=Hook+line -->
+<style>
+  body { width: 1080px; height: 1920px; position: relative; }
+  .hook { position: absolute; left: 70px; right: 70px; top: 210px; height: 400px; display: flex; flex-direction: column;
+          align-items: center; justify-content: center; text-align: center; }
+  .h { font-size: 82px; font-weight: 700; letter-spacing: -.03em; line-height: 1.08; text-wrap: balance; }
+  .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 30px; font-size: 34px; font-weight: 600; color: #d8d6f4; }
+  .brand img { width: 52px; height: 52px; }
+  .glow { position: absolute; left: -40px; right: -40px; top: 616px; height: 688px; border-radius: 60px;
+          background: radial-gradient(ellipse at center, rgba(138,92,255,.45), rgba(68,217,255,.12) 55%, transparent 75%); filter: blur(30px); }
+  .line { position: absolute; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, #44d9ff, #8a5cff, #ff5fa8); opacity: .8; }
+</style>
+<body class="sky"><div class="glow"></div>
+<div class="hook"><div class="brand"><img src="../../source/ring.png" alt="">Portal for Android TV</div><div class="h" id="h"></div></div>
+<div class="line" style="top:653px"></div><div class="line" style="top:1264px"></div>
+<script>document.getElementById('h').textContent = new URLSearchParams(location.search).get('h') || '';</script></body>

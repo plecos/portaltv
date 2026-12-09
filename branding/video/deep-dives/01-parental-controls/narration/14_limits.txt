@@ -1,0 +1,1 @@
+A few honest limits. Time limits count apps opened from Portal. An app opened by voice through the TV's own assistant doesn't go through Portal, so it isn't counted. And Portal can't force an app to close: it brings the child back home and asks the app to pause. To show the time left over other apps, Portal needs permission to display over other apps, which setup asks for.

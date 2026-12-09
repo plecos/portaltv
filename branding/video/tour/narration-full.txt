@@ -1,0 +1,43 @@
+This is Portal, a home screen for Android TV and Google TV. It replaces your TV's stock launcher with something calmer: a live background, the time and weather, and your apps, with no ads and no tracking. Let's take a tour of everything it can do.
+
+
+When Portal starts, a ring draws itself, then grows to reveal the home screen, with its background already playing. Along the top are the time and today's weather, and buttons for profiles, search and settings. Your apps sit below, grouped into Frequently Used and All Apps. Open one, and its icon flies to the middle of the screen as the home screen dims.
+
+
+Each profile can show its apps as tiles, icons, or a simple list. Hold select on any app, or press the menu button, to hide it, move it, open its app info, or uninstall it, so your home screen shows only what you actually use.
+
+
+The background can be a video, an animated color shader, or nothing at all. There are eleven shader styles in sixteen colors, with an optional mode that slowly cycles through them, and a speed setting for both shaders and video. Pick a favorite video, or choose Random for a different one each day.
+
+
+Want more? Search and Manage Videos finds clips in NASA's public library, or on Pixabay with a free key, and downloads them to the TV. When you pick one, you choose what it's for: every day, birthdays, or a holiday. Portal plays holiday videos on the days around Halloween, Thanksgiving, Christmas and New Year's, and you can add your own holidays, like Valentine's Day or Easter. Add someone's birthday, and their video plays that day.
+
+
+Everyone in the house can have their own profile, with their own apps, history, background, weather units and search settings. A profile can be a simple Portal profile, or linked to a Google account by scanning a QR code with your phone.
+
+
+Search finds your apps as you type, or you can speak to it. Go further, and ask an AI. Bring your own key for OpenAI, Claude, Google Gemini or OpenRouter, or point Portal at your own server, like Ollama or LM Studio, on your home network. To add a key, scan a code and paste it on your phone, instead of typing it with the remote. The AI can open apps for you, search the web if you set that up, and look after your reminders. It always shows you what it's about to change, and waits for you to confirm. Its replies can even be read aloud in the TV's own voice.
+
+
+Set reminders in Settings, or just ask the AI. Give one a title, a time, and a repeat if you like. When it's due, a card with the profile's name and picture appears across the top of the screen, over whatever app is open, with a tone you choose. It can go away by itself, wait for you to dismiss it, or offer a snooze.
+
+
+Select the time and weather for the full forecast: current conditions, the next twelve hours and seven days, sunrise and sunset, UV, wind, air quality, and the phase of the moon. The page sits on an animated sky that matches the weather outside, with sun, stars, clouds, rain, snow, fog or lightning.
+
+
+The radar card loops recent rain and snow over a map. Zoom in to street level, switch between dark, light, satellite, street or topographic maps, and move around with the arrow keys. Move the map to your house and press the pin to make that spot your forecast location. In the US, National Weather Service alerts show as a badge on the home screen, and a severe warning, like a tornado warning, appears as a red banner with a tone, even over other apps.
+
+
+Kid profiles see only the apps a parent allows, and a small settings menu. Parents can set a daily time limit and a bedtime. As time runs low, the time left appears over apps now and then: green, then yellow, then a red countdown for the last minute. When time is up, the screen locks. A parent can enter their PIN to add more time, lift a bedtime lock until morning, or switch profiles. The PIN picker is made for the remote, and never shows which digits you press.
+
+
+When the TV sits idle, Portal's screen saver fades through your videos, or a slow shader, while the time and weather drift around the screen like an old DVD logo, or rest in a corner. It can dim or go dark at night, and it can start over other apps too, like a paused movie.
+
+
+Portal can be extended. Extensions are apps from other developers that can add tiles, buttons, a settings page, a background, or reminders. Browse them in a signed catalog, read in plain words what each one asks to do, and install. Nothing is allowed until an adult turns on each permission, one at a time. Even Portal's weather is an extension, so another source can replace it.
+
+
+Getting started is quick. Portal's first-run setup can configure the TV for you: it makes Portal the home screen, sets up the screen saver and alerts, then asks you to create your first profile. And then, you're through the portal.
+
+
+Portal is free on Google Play, with no ads, no tracking, and no account required. Learn more at getportaltv dot net. Thanks for watching.

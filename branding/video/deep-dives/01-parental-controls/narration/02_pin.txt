@@ -1,0 +1,1 @@
+Everything starts with the parent PIN. Open Settings, then Family, and set a four digit PIN. You enter it with the remote on a picker that doesn't show which numbers you press, so a child watching the screen can't learn it. Portal only ever asks for this PIN in its own settings and profile screens. If anything else asks for it, don't enter it.

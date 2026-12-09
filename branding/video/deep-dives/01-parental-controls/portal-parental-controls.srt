@@ -1,0 +1,463 @@
+1
+00:00:03,500 --> 00:00:08,050
+If kids use your TV, Portal can give
+each of them a home screen of their own:
+
+2
+00:00:08,100 --> 00:00:10,738
+only the apps you choose,
+a daily time limit,
+
+3
+00:00:10,788 --> 00:00:13,844
+and a bedtime that puts the
+apps away for the night.
+
+4
+00:00:13,894 --> 00:00:16,890
+In this video we'll set
+all of it up, step by step.
+
+5
+00:00:16,940 --> 00:00:20,355
+The parent PIN, kid profiles
+and the apps they're allowed,
+
+6
+00:00:20,405 --> 00:00:23,760
+what a kid can and can't
+change, time limits and bedtime,
+
+7
+00:00:23,810 --> 00:00:27,881
+what happens when time runs out,
+and how to hide apps on any profile.
+
+8
+00:00:29,131 --> 00:00:31,355
+Everything starts with the parent PIN.
+
+9
+00:00:31,405 --> 00:00:34,527
+Open Settings, then Family,
+and set a four digit PIN.
+
+10
+00:00:34,577 --> 00:00:39,494
+You enter it with the remote on a picker
+that doesn't show which numbers you press,
+
+11
+00:00:39,544 --> 00:00:42,246
+so a child watching the
+screen can't learn it.
+
+12
+00:00:42,296 --> 00:00:46,734
+Portal only ever asks for this PIN in
+its own settings and profile screens.
+
+13
+00:00:46,784 --> 00:00:49,427
+If anything else asks
+for it, don't enter it.
+
+14
+00:00:50,677 --> 00:00:53,856
+Setting things up can mean
+entering the PIN a lot,
+
+15
+00:00:53,906 --> 00:00:57,601
+so on your own profile Portal
+can remember it for a while.
+
+16
+00:00:57,651 --> 00:01:02,960
+Ten minutes is the default, and you can
+choose anywhere from one minute to an hour,
+
+17
+00:01:03,010 --> 00:01:05,349
+or turn it off so it asks every time.
+
+18
+00:01:05,399 --> 00:01:09,158
+It's forgotten when you switch
+profiles or Portal restarts.
+
+19
+00:01:09,208 --> 00:01:14,388
+A kid's profile never remembers it, and
+changing or removing the PIN always asks.
+
+20
+00:01:15,638 --> 00:01:16,892
+Now let's add a kid.
+
+21
+00:01:16,942 --> 00:01:21,585
+In the profile picker, choose Add
+profile, give it a name and an avatar,
+
+22
+00:01:21,635 --> 00:01:22,955
+and tick Kid profile.
+
+23
+00:01:23,005 --> 00:01:26,019
+Portal then asks which
+apps this child may use.
+
+24
+00:01:26,069 --> 00:01:29,343
+Only the apps you tick
+appear on their home screen.
+
+25
+00:01:29,393 --> 00:01:31,690
+Everything else is simply not there.
+
+26
+00:01:31,740 --> 00:01:36,906
+You can change the list at any time: hold
+select on their profile in the picker,
+
+27
+00:01:36,956 --> 00:01:39,383
+enter the PIN, and choose Manage apps.
+
+28
+00:01:39,433 --> 00:01:44,207
+The same menu turns an existing profile
+into a kid profile, or back again.
+
+29
+00:01:45,457 --> 00:01:46,875
+Here's what a kid sees.
+
+30
+00:01:46,925 --> 00:01:51,281
+Their own home screen with their
+own background, and only their apps.
+
+31
+00:01:51,331 --> 00:01:55,750
+Their settings are small on purpose:
+they can change their background,
+
+32
+00:01:55,800 --> 00:01:59,964
+how their apps are laid out, and
+the weather units, and that's it.
+
+33
+00:02:00,014 --> 00:02:04,113
+They can't add reminders, install
+extensions, or download videos.
+
+34
+00:02:04,163 --> 00:02:07,625
+And to leave their profile,
+for yours or anyone else's,
+
+35
+00:02:07,675 --> 00:02:09,604
+Portal asks for the parent PIN.
+
+36
+00:02:10,854 --> 00:02:13,580
+Search on a kid's profile
+starts switched off.
+
+37
+00:02:13,630 --> 00:02:18,409
+On your own profile, under Settings,
+Family, you choose search for each profile:
+
+38
+00:02:18,459 --> 00:02:20,340
+off, apps only, or apps plus AI.
+
+39
+00:02:20,390 --> 00:02:21,909
+Changing it needs the PIN.
+
+40
+00:02:21,959 --> 00:02:23,780
+If you do turn on AI for a kid,
+
+41
+00:02:23,830 --> 00:02:28,850
+Portal tells the AI it's talking to a child
+and to keep its answers age appropriate.
+
+42
+00:02:28,900 --> 00:02:33,558
+Kids never get web search, and the AI
+only ever sees the apps they're allowed.
+
+43
+00:02:34,808 --> 00:02:36,626
+Backgrounds work the same way.
+
+44
+00:02:36,676 --> 00:02:39,241
+A kid can't search for or download videos,
+
+45
+00:02:39,291 --> 00:02:44,408
+but you can let them pick their own everyday
+video from the ones already on the TV.
+
+46
+00:02:44,458 --> 00:02:47,148
+That's under Settings,
+Videos, with the PIN.
+
+47
+00:02:47,198 --> 00:02:52,316
+Holiday and birthday videos still play for
+them, and they never see those settings.
+
+48
+00:02:52,366 --> 00:02:55,865
+Animated backgrounds from
+extensions, like Scenic Travel,
+
+49
+00:02:55,915 --> 00:02:58,729
+are off for kids until
+you allow one for them.
+
+50
+00:02:59,979 --> 00:03:01,046
+Now the schedule.
+
+51
+00:03:01,096 --> 00:03:06,104
+On your profile, open Settings, Family,
+and choose a kid under Kids schedule.
+
+52
+00:03:06,154 --> 00:03:07,418
+You'll need the PIN.
+
+53
+00:03:07,468 --> 00:03:09,389
+There are three things to set.
+
+54
+00:03:09,439 --> 00:03:13,330
+A daily limit: thirty minutes,
+one hour, an hour and a half,
+
+55
+00:03:13,380 --> 00:03:16,286
+two hours or three hours,
+or no limit at all.
+
+56
+00:03:16,336 --> 00:03:20,491
+A bedtime, anywhere from six in
+the evening to half past eleven.
+
+57
+00:03:20,541 --> 00:03:25,943
+And a wake-up time, between five and ten
+in the morning, when their apps come back.
+
+58
+00:03:27,193 --> 00:03:29,110
+Kids don't get nagged all day.
+
+59
+00:03:29,160 --> 00:03:32,519
+Portal stays quiet until
+two hours or less are left,
+
+60
+00:03:32,569 --> 00:03:37,764
+then shows the time remaining over whatever
+they're watching, just for a moment:
+
+61
+00:03:37,814 --> 00:03:41,566
+at two hours, one hour, thirty
+minutes, fifteen, and five.
+
+62
+00:03:41,616 --> 00:03:46,549
+It's green while there's plenty of time
+and yellow from thirty minutes down.
+
+63
+00:03:46,599 --> 00:03:50,810
+In the last minute it turns red
+and counts down second by second,
+
+64
+00:03:50,860 --> 00:03:52,843
+so the end is never a surprise.
+
+65
+00:03:54,093 --> 00:03:58,841
+When time is up, or bedtime arrives, Portal
+brings them back to a full screen lock.
+
+66
+00:03:58,891 --> 00:04:03,640
+The app they were watching is asked to
+pause, and nothing opens until the next day,
+
+67
+00:04:03,690 --> 00:04:04,912
+or until wake-up time.
+
+68
+00:04:04,962 --> 00:04:09,595
+At bedtime they get a sleepy moon, and
+the screen says when their apps come back.
+
+69
+00:04:10,845 --> 00:04:13,449
+Sometimes you'll want to bend the rules.
+
+70
+00:04:13,499 --> 00:04:18,890
+Select the button on the lock screen and
+enter the PIN, and you get three choices.
+
+71
+00:04:18,940 --> 00:04:22,672
+Add more time, in fifteen
+minute steps, up to four hours.
+
+72
+00:04:22,722 --> 00:04:27,118
+At bedtime, dismiss the lock until
+morning, for a late movie night.
+
+73
+00:04:27,168 --> 00:04:29,042
+Or switch to another profile,
+
+74
+00:04:29,092 --> 00:04:33,023
+which keeps the kid's lock in
+place for when they come back.
+
+75
+00:04:34,273 --> 00:04:36,268
+One more lock worth knowing about.
+
+76
+00:04:36,318 --> 00:04:39,154
+A kid can't leave their
+profile without the PIN,
+
+77
+00:04:39,204 --> 00:04:42,942
+but what if they pick up the
+remote while your profile is open?
+
+78
+00:04:42,992 --> 00:04:47,932
+In the profile picker, hold select on your
+own profile and choose Set profile code.
+
+79
+00:04:47,982 --> 00:04:51,720
+Then Portal asks for that code
+whenever your profile is opened.
+
+80
+00:04:52,970 --> 00:04:54,346
+Finally, hiding apps.
+
+81
+00:04:54,396 --> 00:04:57,130
+This works on any profile, not just kids.
+
+82
+00:04:57,180 --> 00:05:02,222
+On the home screen, hold select on an
+app and choose Hide from home screen.
+
+83
+00:05:02,272 --> 00:05:07,111
+It's gone from that profile's home
+screen, and from what the AI can see.
+
+84
+00:05:07,161 --> 00:05:10,574
+To bring it back, open
+Settings, Apps, Hidden apps.
+
+85
+00:05:10,624 --> 00:05:14,784
+Hiding is for tidying up, though,
+not for locking things away.
+
+86
+00:05:14,834 --> 00:05:19,944
+For a child, a kid profile with only
+the apps you allow is the real control.
+
+87
+00:05:21,194 --> 00:05:22,391
+A few honest limits.
+
+88
+00:05:22,441 --> 00:05:25,010
+Time limits count apps opened from Portal.
+
+89
+00:05:25,060 --> 00:05:29,998
+An app opened by voice through the TV's
+own assistant doesn't go through Portal,
+
+90
+00:05:30,048 --> 00:05:31,245
+so it isn't counted.
+
+91
+00:05:31,295 --> 00:05:33,677
+And Portal can't force an app to close:
+
+92
+00:05:33,727 --> 00:05:37,168
+it brings the child back home
+and asks the app to pause.
+
+93
+00:05:37,218 --> 00:05:39,538
+To show the time left over other apps,
+
+94
+00:05:39,588 --> 00:05:44,089
+Portal needs permission to display
+over other apps, which setup asks for.
+
+95
+00:05:45,339 --> 00:05:50,145
+That's parental controls in Portal: kid
+profiles with only the apps you choose,
+
+96
+00:05:50,195 --> 00:05:53,525
+a daily limit, a bedtime,
+and a PIN that only you know.
+
+97
+00:05:53,575 --> 00:05:56,967
+Portal is free, with no ads,
+no tracking and no account.
+
+98
+00:05:57,017 --> 00:05:58,810
+Learn more at getportaltv.net.
+
+99
+00:05:58,860 --> 00:06:00,040
+Thanks for watching.

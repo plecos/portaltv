@@ -1,0 +1,409 @@
+1
+00:00:03,500 --> 00:00:07,458
+This is Portal, a home screen
+for Android TV and Google TV.
+
+2
+00:00:07,508 --> 00:00:12,756
+It replaces your TV's stock launcher with
+something calmer: a live background,
+
+3
+00:00:12,806 --> 00:00:17,171
+the time and weather, and your
+apps, with no ads and no tracking.
+
+4
+00:00:17,221 --> 00:00:20,024
+Let's take a tour of everything it can do.
+
+5
+00:00:21,274 --> 00:00:26,274
+When Portal starts, a ring draws itself,
+then grows to reveal the home screen,
+
+6
+00:00:26,324 --> 00:00:28,605
+with its background already playing.
+
+7
+00:00:28,655 --> 00:00:33,331
+Along the top are the time and today's
+weather, and buttons for profiles,
+
+8
+00:00:33,381 --> 00:00:34,625
+search and settings.
+
+9
+00:00:34,675 --> 00:00:38,769
+Your apps sit below, grouped into
+Frequently Used and All Apps.
+
+10
+00:00:38,819 --> 00:00:44,013
+Open one, and its icon flies to the middle
+of the screen as the home screen dims.
+
+11
+00:00:45,263 --> 00:00:49,658
+Each profile can show its apps as
+tiles, icons, or a simple list.
+
+12
+00:00:49,708 --> 00:00:54,444
+Hold select on any app, or press the
+menu button, to hide it, move it,
+
+13
+00:00:54,494 --> 00:00:56,838
+open its app info, or uninstall it,
+
+14
+00:00:56,888 --> 00:01:00,462
+so your home screen shows
+only what you actually use.
+
+15
+00:01:01,712 --> 00:01:06,192
+The background can be a video, an
+animated color shader, or nothing at all.
+
+16
+00:01:06,242 --> 00:01:09,151
+There are eleven shader
+styles in sixteen colors,
+
+17
+00:01:09,201 --> 00:01:12,413
+with an optional mode that
+slowly cycles through them,
+
+18
+00:01:12,463 --> 00:01:15,251
+and a speed setting for
+both shaders and video.
+
+19
+00:01:15,301 --> 00:01:19,419
+Pick a favorite video, or choose
+Random for a different one each day.
+
+20
+00:01:20,669 --> 00:01:21,255
+Want more?
+
+21
+00:01:21,305 --> 00:01:25,200
+Search and Manage Videos finds
+clips in NASA's public library,
+
+22
+00:01:25,250 --> 00:01:29,017
+or on Pixabay with a free key,
+and downloads them to the TV.
+
+23
+00:01:29,067 --> 00:01:34,107
+When you pick one, you choose what it's
+for: every day, birthdays, or a holiday.
+
+24
+00:01:34,157 --> 00:01:38,625
+Portal plays holiday videos on the
+days around Halloween, Thanksgiving,
+
+25
+00:01:38,675 --> 00:01:42,442
+Christmas and New Year's, and
+you can add your own holidays,
+
+26
+00:01:42,492 --> 00:01:44,415
+like Valentine's Day or Easter.
+
+27
+00:01:44,465 --> 00:01:47,914
+Add someone's birthday, and
+their video plays that day.
+
+28
+00:01:49,164 --> 00:01:53,879
+Everyone in the house can have their own
+profile, with their own apps, history,
+
+29
+00:01:53,929 --> 00:01:56,654
+background, weather units
+and search settings.
+
+30
+00:01:56,704 --> 00:01:59,126
+A profile can be a simple Portal profile,
+
+31
+00:01:59,176 --> 00:02:03,228
+or linked to a Google account by
+scanning a QR code with your phone.
+
+32
+00:02:04,478 --> 00:02:08,347
+Search finds your apps as you
+type, or you can speak to it.
+
+33
+00:02:08,397 --> 00:02:10,074
+Go further, and ask an AI.
+
+34
+00:02:10,124 --> 00:02:14,524
+Bring your own key for OpenAI,
+Claude, Google Gemini or OpenRouter,
+
+35
+00:02:14,574 --> 00:02:20,037
+or point Portal at your own server, like
+Ollama or LM Studio, on your home network.
+
+36
+00:02:20,087 --> 00:02:23,557
+To add a key, scan a code
+and paste it on your phone,
+
+37
+00:02:23,607 --> 00:02:26,014
+instead of typing it with the remote.
+
+38
+00:02:26,064 --> 00:02:30,265
+The AI can open apps for you,
+search the web if you set that up,
+
+39
+00:02:30,315 --> 00:02:32,258
+and look after your reminders.
+
+40
+00:02:32,308 --> 00:02:37,306
+It always shows you what it's about to
+change, and waits for you to confirm.
+
+41
+00:02:37,356 --> 00:02:41,092
+Its replies can even be read
+aloud in the TV's own voice.
+
+42
+00:02:42,342 --> 00:02:45,302
+Set reminders in Settings,
+or just ask the AI.
+
+43
+00:02:45,352 --> 00:02:48,639
+Give one a title, a time,
+and a repeat if you like.
+
+44
+00:02:48,689 --> 00:02:54,069
+When it's due, a card with the profile's
+name and picture appears across the top of
+
+45
+00:02:54,119 --> 00:02:58,126
+the screen, over whatever app is
+open, with a tone you choose.
+
+46
+00:02:58,176 --> 00:03:02,837
+It can go away by itself, wait for
+you to dismiss it, or offer a snooze.
+
+47
+00:03:04,087 --> 00:03:08,786
+Select the time and weather for the
+full forecast: current conditions,
+
+48
+00:03:08,836 --> 00:03:14,212
+the next twelve hours and seven days,
+sunrise and sunset, UV, wind, air quality,
+
+49
+00:03:14,262 --> 00:03:15,976
+and the phase of the moon.
+
+50
+00:03:16,026 --> 00:03:21,606
+The page sits on an animated sky that
+matches the weather outside, with sun, stars,
+
+51
+00:03:21,656 --> 00:03:24,116
+clouds, rain, snow, fog or lightning.
+
+52
+00:03:25,366 --> 00:03:28,826
+The radar card loops recent
+rain and snow over a map.
+
+53
+00:03:28,876 --> 00:03:32,998
+Zoom in to street level, switch
+between dark, light, satellite,
+
+54
+00:03:33,048 --> 00:03:37,237
+street or topographic maps, and
+move around with the arrow keys.
+
+55
+00:03:37,287 --> 00:03:42,270
+Move the map to your house and press
+the pin to make that spot your forecast
+
+56
+00:03:42,320 --> 00:03:42,866
+location.
+
+57
+00:03:42,916 --> 00:03:48,031
+In the US, National Weather Service alerts
+show as a badge on the home screen,
+
+58
+00:03:48,081 --> 00:03:53,462
+and a severe warning, like a tornado warning,
+appears as a red banner with a tone,
+
+59
+00:03:53,512 --> 00:03:54,853
+even over other apps.
+
+60
+00:03:56,103 --> 00:04:01,063
+Kid profiles see only the apps a parent
+allows, and a small settings menu.
+
+61
+00:04:01,113 --> 00:04:04,381
+Parents can set a daily
+time limit and a bedtime.
+
+62
+00:04:04,431 --> 00:04:10,000
+As time runs low, the time left appears
+over apps now and then: green, then yellow,
+
+63
+00:04:10,050 --> 00:04:12,776
+then a red countdown for the last minute.
+
+64
+00:04:12,826 --> 00:04:15,079
+When time is up, the screen locks.
+
+65
+00:04:15,129 --> 00:04:20,563
+A parent can enter their PIN to add more
+time, lift a bedtime lock until morning,
+
+66
+00:04:20,613 --> 00:04:21,849
+or switch profiles.
+
+67
+00:04:21,899 --> 00:04:27,131
+The PIN picker is made for the remote,
+and never shows which digits you press.
+
+68
+00:04:28,381 --> 00:04:32,843
+When the TV sits idle, Portal's screen
+saver fades through your videos,
+
+69
+00:04:32,893 --> 00:04:37,927
+or a slow shader, while the time and
+weather drift around the screen like an old
+
+70
+00:04:37,977 --> 00:04:39,833
+DVD logo, or rest in a corner.
+
+71
+00:04:39,883 --> 00:04:44,218
+It can dim or go dark at night, and
+it can start over other apps too,
+
+72
+00:04:44,268 --> 00:04:45,489
+like a paused movie.
+
+73
+00:04:46,739 --> 00:04:48,196
+Portal can be extended.
+
+74
+00:04:48,246 --> 00:04:52,781
+Extensions are apps from other
+developers that can add tiles, buttons,
+
+75
+00:04:52,831 --> 00:04:55,662
+a settings page, a
+background, or reminders.
+
+76
+00:04:55,712 --> 00:05:00,771
+Browse them in a signed catalog, read in
+plain words what each one asks to do,
+
+77
+00:05:00,821 --> 00:05:01,557
+and install.
+
+78
+00:05:01,607 --> 00:05:06,404
+Nothing is allowed until an adult turns
+on each permission, one at a time.
+
+79
+00:05:06,454 --> 00:05:11,120
+Even Portal's weather is an extension,
+so another source can replace it.
+
+80
+00:05:12,370 --> 00:05:13,814
+Getting started is quick.
+
+81
+00:05:13,864 --> 00:05:17,041
+Portal's first-run setup can
+configure the TV for you:
+
+82
+00:05:17,091 --> 00:05:21,163
+it makes Portal the home screen,
+sets up the screen saver and alerts,
+
+83
+00:05:21,213 --> 00:05:23,733
+then asks you to create
+your first profile.
+
+84
+00:05:23,783 --> 00:05:25,884
+And then, you're through the portal.
+
+85
+00:05:27,134 --> 00:05:33,287
+Portal is free on Google Play, with no
+ads, no tracking, and no account required.
+
+86
+00:05:33,337 --> 00:05:35,584
+Learn more at getportaltv.net.
+
+87
+00:05:35,634 --> 00:05:37,116
+Thanks for watching.

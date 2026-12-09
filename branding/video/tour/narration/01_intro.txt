@@ -1,0 +1,1 @@
+This is Portal, a home screen for Android TV and Google TV. It replaces your TV's stock launcher with something calmer: a live background, the time and weather, and your apps, with no ads and no tracking. Let's take a tour of everything it can do.

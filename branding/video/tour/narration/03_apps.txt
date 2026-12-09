@@ -1,0 +1,1 @@
+Each profile can show its apps as tiles, icons, or a simple list. Hold select on any app, or press the menu button, to hide it, move it, open its app info, or uninstall it, so your home screen shows only what you actually use.

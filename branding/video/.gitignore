@@ -1,0 +1,6 @@
+# Audio stays out of the repo: the narration recordings are large, and the music is a YouTube Audio Library
+# track that isn't ours to redistribute. Rendered captions and cards are rebuilt by the build scripts.
+*.mp3
+*.m4a
+*.wav
+tour/build/

@@ -1,0 +1,1 @@
+Set reminders in Settings, or just ask the AI. Give one a title, a time, and a repeat if you like. When it's due, a card with the profile's name and picture appears across the top of the screen, over whatever app is open, with a tone you choose. It can go away by itself, wait for you to dismiss it, or offer a snooze.

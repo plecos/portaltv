@@ -1,0 +1,1 @@
+Portal can be extended. Extensions are apps from other developers that can add tiles, buttons, a settings page, a background, or reminders. Browse them in a signed catalog, read in plain words what each one asks to do, and install. Nothing is allowed until an adult turns on each permission, one at a time. Even Portal's weather is an extension, so another source can replace it.
