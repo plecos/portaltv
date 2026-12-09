@@ -1,0 +1,1 @@
+Open Settings, then Background. There are four kinds to choose from. Off is a plain, dark background. Shader is an animated pattern that Portal draws itself. Video plays a video behind your apps. And Extension shows a background drawn by an extension you've installed and allowed. Whatever you choose is saved for your profile, so everyone in the house can have their own.

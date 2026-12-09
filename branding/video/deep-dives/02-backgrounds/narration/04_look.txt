@@ -1,0 +1,1 @@
+Back under Background, three settings change how it looks. Brightness sets how much the video is dimmed behind your apps, from twenty five percent up to full. Lower keeps the text easy to read. Speed slows the video down, all the way to half speed, which makes almost anything calmer, or speeds it up to double. And Sound sets the video's own sound: off, low or normal.

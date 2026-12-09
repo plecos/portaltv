@@ -139,7 +139,7 @@ SCENES = {
 
 
 def run(args):
-    subprocess.run(['ffmpeg', '-v', 'error', '-y'] + args, check=True)
+    subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-y'] + args, check=True, stdin=subprocess.DEVNULL)
 
 
 def duration(take):
@@ -276,19 +276,24 @@ def main():
         voice = [(t, a) for _, _, t, _, a in plan if a]
         music = os.path.exists(MUSIC)
         if voice:
-            n = len(parts)
+            # The sound is mixed in its own run, into a WAV: with it in the same graph as the crossfades,
+            # ffmpeg 9 sometimes stalls for good partway through (one core busy, nothing written).
+            ainputs = []
             for t, a in voice:
-                inputs += ['-i', a]
-            mix = ''.join(f'[{n + k}:a]adelay={int(t * 1000)}:all=1[a{k}];' for k, (t, _) in enumerate(voice))
+                ainputs += ['-i', a]
+            mix = ''.join(f'[{k}:a]adelay={int(t * 1000)}:all=1[a{k}];' for k, (t, _) in enumerate(voice))
             labels = ''.join(f'[a{k}]' for k in range(len(voice)))
             if music:
-                inputs += ['-i', MUSIC]
+                ainputs += ['-i', MUSIC]
                 spans = [(t, t + length) for _, _, t, length, a in plan if a]
-                mix += music_bed(n + len(voice), spans, end) + ';'
+                mix += music_bed(len(voice), spans, end) + ';'
                 labels += '[music]'
             count = len(voice) + (1 if music else 0)
-            graph.append(mix + labels + f'amix=inputs={count}:normalize=0,alimiter=limit=0.84:level=0,apad,atrim=0:{end:.3f}[aout]')
-            maps += ['-map', '[aout]', '-c:a', 'aac', '-b:a', '192k']
+            sound = os.path.join(tmp, 'sound.wav')
+            run(ainputs + ['-filter_complex', mix + labels + f'amix=inputs={count}:normalize=0,'
+                           f'alimiter=limit=0.84:level=0,apad,atrim=0:{end:.3f}[aout]', '-map', '[aout]', sound])
+            inputs += ['-i', sound]
+            maps += ['-map', f'{len(parts)}:a', '-c:a', 'aac', '-b:a', '192k']
         final = os.path.join(OUT, f'{NAME}.mp4')
         run(inputs + ['-filter_complex', ';'.join(graph)] + maps +
             ['-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-profile:v', 'high', '-pix_fmt', 'yuv420p',
