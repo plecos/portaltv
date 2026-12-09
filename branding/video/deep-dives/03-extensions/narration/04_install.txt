@@ -1,0 +1,1 @@
+Select Install, and enter the parent PIN. Portal downloads the file and checks its size, checksum, signer and what it asks for against the catalog, so an extension can't be reviewed for one thing and ship another. Then Android asks you to confirm. Some extensions, like Scenic Travel, come from Google Play instead, with their price shown. Portal never handles money.

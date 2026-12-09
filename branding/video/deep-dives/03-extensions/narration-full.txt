@@ -1,0 +1,24 @@
+Portal does a lot on its own, but extensions let other people add to it. A tile among your apps, a button in the top bar, a background, even the weather. In this video we'll look at what an extension is, how to find and install one from the catalog, how you decide what it's allowed to do, and Scenic Travel, the best example so far.
+
+An extension is an ordinary Android app that tells Portal what it offers. Portal never runs its code. It reads a short list of what the extension can add, and draws everything itself. An extension can add tiles among your apps, buttons and text in the top bar or under the clock, a settings page, a home screen background, reminders and cards, or be where your weather comes from.
+
+To find one, open Settings, Extensions, and choose Browse extensions. This is the catalog, a list of extensions people have submitted, signed by Portal. Search it by name or tag, and select a card for the details: who made it, its licence, its version and size, a link to its source, and what it asks to do, in plain words.
+
+Select Install, and enter the parent PIN. Portal downloads the file and checks its size, checksum, signer and what it asks for against the catalog, so an extension can't be reviewed for one thing and ship another. Then Android asks you to confirm. Some extensions, like Scenic Travel, come from Google Play instead, with their price shown. Portal never handles money.
+
+A new extension starts with nothing allowed. In Settings, Extensions, a solid amber shield means nothing it asks for is on yet, and a half shield means only some of it is. Open it, turn on only what you're happy with, one thing at a time, and save with the parent PIN. If an update asks for something new, it stays off until you allow it.
+
+Here's the sample extension, which uses almost everything. Its tiles sit among your apps, and you can move them, hide them or find them by search like any app. Its button and text in the top bar, and its line under the clock, each carry a small extension badge, so you always know what isn't Portal's own. An extension can't change Portal's buttons, the weather, alerts or a kid's time left.
+
+Scenic Travel is the best example so far. It draws an animated pixel art journey, through towns and countryside, as your home screen background. Allow it to read the weather, and the sky follows the real sun, moon and weather where you live. Its own settings page, opened from Settings, Extensions, lets you follow the real weather and time of day, choose whether the journey moves on and whether the place changes as you go, follow the seasons, and turn on constellations. It's free to try, with a paid upgrade on Google Play for more places and styles.
+
+Even Portal's own weather is an extension. Portal TV Weather comes with Portal and is listed in the catalog like any other. Another extension can offer to be the weather source, or the weather page, and Settings, Weather lets you choose between them. Portal checks every value a source sends back, and draws it itself, so the source never sees your profiles.
+
+Portal reads the catalog only if it carries a valid signature, and it's a review by a person, not an audit. If the catalog withdraws an extension, Portal switches it off, forgets what it was allowed, and offers to uninstall it. An extension that isn't in the catalog says so, with a stronger warning before you allow anything. And when you uninstall one, everything it was allowed is forgotten.
+
+Kid profiles never see Extensions in Settings, and get no extension buttons or text. With the parent PIN, you can allow an extension's tile for a kid in Manage apps, marked so you know it can open other apps, and choose whether kids may pick an extension's animated background.
+
+Want to make one? You need no SDK and no library. Any Android app, in any language, can be an extension. The guides and a complete sample are on GitHub, and you can submit yours to the catalog.
+
+That's extensions in Portal: other people's ideas on your home screen, with you deciding what each one may do. Portal is free, with no ads, no tracking and no account. Learn more at getportaltv dot net. Thanks for watching.
+

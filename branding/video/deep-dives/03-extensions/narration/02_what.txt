@@ -1,0 +1,1 @@
+An extension is an ordinary Android app that tells Portal what it offers. Portal never runs its code. It reads a short list of what the extension can add, and draws everything itself. An extension can add tiles among your apps, buttons and text in the top bar or under the clock, a settings page, a home screen background, reminders and cards, or be where your weather comes from.

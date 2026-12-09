@@ -1,0 +1,1 @@
+A new extension starts with nothing allowed. In Settings, Extensions, a solid amber shield means nothing it asks for is on yet, and a half shield means only some of it is. Open it, turn on only what you're happy with, one thing at a time, and save with the parent PIN. If an update asks for something new, it stays off until you allow it.

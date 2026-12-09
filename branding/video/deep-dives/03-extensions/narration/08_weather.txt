@@ -1,0 +1,1 @@
+Even Portal's own weather is an extension. Portal TV Weather comes with Portal and is listed in the catalog like any other. Another extension can offer to be the weather source, or the weather page, and Settings, Weather lets you choose between them. Portal checks every value a source sends back, and draws it itself, so the source never sees your profiles.

@@ -23,7 +23,7 @@ Status: **planned**, **script** (narration written), **voice** (audio recorded),
 |---|---|---|---|---|
 | 1 | Parental controls | Kid profiles, allowed apps, daily limits, bedtime, the lock, the parent PIN, hiding apps | `01-parental-controls/` | cut, approved (ready to upload) |
 | 2 | Backgrounds | Live backgrounds, shaders, videos, downloading videos, holidays, Scenic Travel | `02-backgrounds/` | cut, approved (ready to upload) |
-| 3 | Extensions | What extensions are, the catalog, permissions; highlight Scenic Travel | | planned |
+| 3 | Extensions | What extensions are, the catalog, permissions; highlight Scenic Travel | `03-extensions/` | script, recorded (waiting for the voice) |
 | 4 | Screen saver | Shaders, videos; highlight Scenic Travel | | planned |
 | 5 | Search and AI | Searching apps, voice, the AI service and what it can do | | planned |
 | 6 | Apps | Arranging and managing apps | | planned |
