@@ -1,0 +1,13 @@
+01_intro         starts    3.50 s  narration  20.82 s  (audio)
+02_what          starts   25.52 s  narration  23.67 s  (audio)
+03_catalog       starts   50.39 s  narration  19.87 s  (audio)
+04_install       starts   71.46 s  narration  26.83 s  (audio)
+05_allow         starts   99.49 s  narration  21.91 s  (audio)
+06_home          starts  122.60 s  narration  24.12 s  (audio)
+07_scenic        starts  147.92 s  narration  34.80 s  (audio)
+08_weather       starts  183.92 s  narration  21.10 s  (audio)
+09_trust         starts  206.22 s  narration  23.02 s  (audio)
+10_kids          starts  230.44 s  narration  16.42 s  (audio)
+11_write         starts  248.06 s  narration  12.74 s  (audio)
+12_outro         starts  262.00 s  narration  14.56 s  (audio)
+narration ends at 276.56 s
