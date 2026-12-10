@@ -1,5 +1,5 @@
 <!doctype html><meta charset="utf-8"><link rel="stylesheet" href="../../source/common.css">
-<!-- The video's closing card, 1920x1080. -->
+<!-- The video's closing card, 1920x1080. end.html?free=... changes the first line under the name. -->
 <style>
   body { width: 1920px; height: 1080px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
   .row { display: flex; align-items: center; }
@@ -12,6 +12,11 @@
   .fine { position: absolute; bottom: 44px; font-size: 24px; color: #8f8cb8; }
 </style>
 <body class="sky"><div class="row"><img src="../../source/ring.png" alt=""><h1>Portal</h1></div>
-<div class="free">Free on Google Play</div><div class="promise">No ads. No tracking. No account.</div>
+<div class="free" id="free">Free on Google Play</div><div class="promise">No ads. No tracking. No account.</div>
 <div class="url">getportaltv.net</div>
-<div class="fine">For Android TV and Google TV with Android 14 or newer. Shown with demo profiles.</div></body>
+<div class="fine">For Android TV and Google TV with Android 14 or newer. Shown with demo profiles.</div>
+<script>
+  // ?free= replaces the "Free on Google Play" line, for videos made before Portal is on Google Play.
+  const q = new URLSearchParams(location.search);
+  if (q.get('free')) document.getElementById('free').textContent = q.get('free');
+</script></body>

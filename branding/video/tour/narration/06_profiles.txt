@@ -1,0 +1,1 @@
+Everyone in the house can have their own profile, with their own apps, history, background, weather units and search settings. A profile can be a simple Portal profile, or linked to a Google account by scanning a QR code with your phone.

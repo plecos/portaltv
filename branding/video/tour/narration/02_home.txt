@@ -1,0 +1,1 @@
+When Portal starts, a ring draws itself, then grows to reveal the home screen, with its background already playing. Along the top are the time and today's weather, and buttons for profiles, search and settings. Your apps sit below, grouped into Frequently Used and All Apps. Open one, and its icon flies to the middle of the screen as the home screen dims.

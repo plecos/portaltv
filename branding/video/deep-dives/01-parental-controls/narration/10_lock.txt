@@ -1,0 +1,1 @@
+When time is up, or bedtime arrives, Portal brings them back to a full screen lock. The app they were watching is asked to pause, and nothing opens until the next day, or until wake-up time. At bedtime they get a sleepy moon, and the screen says when their apps come back.

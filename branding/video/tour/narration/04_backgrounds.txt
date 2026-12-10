@@ -1,0 +1,1 @@
+The background can be a video, an animated color shader, or nothing at all. There are eleven shader styles in sixteen colors, with an optional mode that slowly cycles through them, and a speed setting for both shaders and video. Pick a favorite video, or choose Random for a different one each day.

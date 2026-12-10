@@ -1,0 +1,1 @@
+Select the time and weather for the full forecast: current conditions, the next twelve hours and seven days, sunrise and sunset, UV, wind, air quality, and the phase of the moon. The page sits on an animated sky that matches the weather outside, with sun, stars, clouds, rain, snow, fog or lightning.

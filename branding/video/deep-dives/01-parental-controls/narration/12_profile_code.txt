@@ -1,0 +1,1 @@
+One more lock worth knowing about. A kid can't leave their profile without the PIN, but what if they pick up the remote while your profile is open? In the profile picker, hold select on your own profile and choose Set profile code. Then Portal asks for that code whenever your profile is opened.

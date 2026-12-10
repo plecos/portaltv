@@ -1,0 +1,1 @@
+Setting things up can mean entering the PIN a lot, so on your own profile Portal can remember it for a while. Ten minutes is the default, and you can choose anywhere from one minute to an hour, or turn it off so it asks every time. It's forgotten when you switch profiles or Portal restarts. A kid's profile never remembers it, and changing or removing the PIN always asks.
