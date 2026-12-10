@@ -1,0 +1,21 @@
+The background is the first thing you see when you turn on the TV, and in Portal it's yours to choose. A calm video, an animated shader that never repeats, or a scene drawn by an extension. In this video we'll go through all of it. Picking a video, or a new one every day, brightness, speed and sound, the shaders, downloading free videos, holidays, and backgrounds from extensions like Scenic Travel.
+
+Open Settings, then Background. There are four kinds to choose from. Off is a plain, dark background. Shader is an animated pattern that Portal draws itself. Video plays a video behind your apps. And Extension shows a background drawn by an extension you've installed and allowed. Whatever you choose is saved for your profile, so everyone in the house can have their own.
+
+Let's start with video. Under Settings, Videos, the middle tile shows the video playing now. Select it to browse every video on the TV, each with a preview, and pick the one you want. Or choose A new video each day, and Portal picks a different one each day, so the home screen never gets stale.
+
+Back under Background, three settings change how it looks. Brightness sets how much the video is dimmed behind your apps, from twenty five percent up to full. Lower keeps the text easy to read. Speed slows the video down, all the way to half speed, which makes almost anything calmer, or speeds it up to double. And Sound sets the video's own sound: off, low or normal.
+
+Shaders are animated patterns drawn live on the TV, so they never loop and never need a download. Choose Shader, then Choose shader, and you get eleven styles, from aurora and nebula to lava, ripples and bokeh, in sixteen colors. They all play at once, in the color you pick, so you see exactly what you'll get. Turn on color cycling and the colors drift slowly from one to the next. The speed setting works here too.
+
+Portal comes with a handful of videos, and you can download as many more as you like, free. In Settings, Videos, choose Search slash Manage Videos. NASA needs nothing at all: search for aurora, earth or moon. Pixabay needs a free key, which you add once and which stays on the TV, stored encrypted. Each video downloads in ten eighty p, and you see its size before you confirm. Every download credits its creator.
+
+When you pick a video, Portal asks what it's for. The everyday background, birthdays, or one of your holidays. Everyday videos join the list you choose from, and the screen saver. Birthday videos play on the birthdays you've added. Holiday videos wait for their days. Changed your mind? The Downloaded tab lets you change what a video is for, or delete it.
+
+Holidays are under Settings, Videos, Holidays. Halloween, Thanksgiving, Christmas and New Year's are there to begin with, and you can add more, like Valentine's Day, Easter or Mother's Day, or make your own: a fixed date, or something like the last Monday of a month. Give a holiday as many videos as you like, and a different one plays each day. By default its videos start the day before, and you can start them up to a week early, or remove a holiday you don't celebrate.
+
+Extensions can draw a background too. The best example is Scenic Travel, an animated pixel art journey, through towns and countryside, that follows the real sky, sun, moon and weather where you live. Install it from Settings, Extensions, Browse extensions, allow it to draw the background, then choose it under Background. There's a free version, and a full one with more places and styles. Brightness works here as well.
+
+Kids get backgrounds too, with a parent in charge. A kid can change their own background type, but they can't search for or download videos. With the parent PIN, you can let a kid pick their own everyday video from the ones already on the TV, and allow an extension's background for them. Holidays and birthdays still play on their profile.
+
+That's backgrounds in Portal: videos, shaders, holidays and extensions, all your own choice, on every profile. Portal is free, with no ads, no tracking and no account. Learn more at getportaltv dot net. Thanks for watching.

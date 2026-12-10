@@ -1,0 +1,359 @@
+1
+00:00:03,500 --> 00:00:07,229
+The background is the first thing
+you see when you turn on the TV,
+
+2
+00:00:07,279 --> 00:00:09,234
+and in Portal it's yours to choose.
+
+3
+00:00:09,284 --> 00:00:12,211
+A calm video, an animated
+shader that never repeats,
+
+4
+00:00:12,261 --> 00:00:14,101
+or a scene drawn by an extension.
+
+5
+00:00:14,151 --> 00:00:16,449
+In this video we'll go through all of it.
+
+6
+00:00:16,499 --> 00:00:21,145
+Picking a video, or a new one every day,
+brightness, speed and sound, the shaders,
+
+7
+00:00:21,195 --> 00:00:23,092
+downloading free videos, holidays,
+
+8
+00:00:23,142 --> 00:00:26,012
+and backgrounds from
+extensions like Scenic Travel.
+
+9
+00:00:27,262 --> 00:00:28,942
+Open Settings, then Background.
+
+10
+00:00:28,992 --> 00:00:30,951
+There are four kinds to choose from.
+
+11
+00:00:31,001 --> 00:00:32,737
+Off is a plain, dark background.
+
+12
+00:00:32,787 --> 00:00:35,807
+Shader is an animated pattern
+that Portal draws itself.
+
+13
+00:00:35,857 --> 00:00:37,872
+Video plays a video behind your apps.
+
+14
+00:00:37,922 --> 00:00:42,560
+And Extension shows a background drawn by
+an extension you've installed and allowed.
+
+15
+00:00:42,610 --> 00:00:45,127
+Whatever you choose is
+saved for your profile,
+
+16
+00:00:45,177 --> 00:00:47,583
+so everyone in the house
+can have their own.
+
+17
+00:00:48,833 --> 00:00:50,053
+Let's start with video.
+
+18
+00:00:50,103 --> 00:00:53,810
+Under Settings, Videos, the middle
+tile shows the video playing now.
+
+19
+00:00:53,860 --> 00:00:57,290
+Select it to browse every video
+on the TV, each with a preview,
+
+20
+00:00:57,340 --> 00:00:58,726
+and pick the one you want.
+
+21
+00:00:58,776 --> 00:01:02,813
+Or choose A new video each day, and
+Portal picks a different one each day,
+
+22
+00:01:02,863 --> 00:01:04,802
+so the home screen never gets stale.
+
+23
+00:01:06,052 --> 00:01:09,449
+Back under Background, three
+settings change how it looks.
+
+24
+00:01:09,499 --> 00:01:13,133
+Brightness sets how much the
+video is dimmed behind your apps,
+
+25
+00:01:13,183 --> 00:01:15,273
+from twenty five percent up to full.
+
+26
+00:01:15,323 --> 00:01:17,293
+Lower keeps the text easy to read.
+
+27
+00:01:17,343 --> 00:01:20,502
+Speed slows the video down,
+all the way to half speed,
+
+28
+00:01:20,552 --> 00:01:24,187
+which makes almost anything
+calmer, or speeds it up to double.
+
+29
+00:01:24,237 --> 00:01:27,574
+And Sound sets the video's
+own sound: off, low or normal.
+
+30
+00:01:28,824 --> 00:01:31,787
+Shaders are animated patterns
+drawn live on the TV,
+
+31
+00:01:31,837 --> 00:01:34,446
+so they never loop and
+never need a download.
+
+32
+00:01:34,496 --> 00:01:38,050
+Choose Shader, then Choose
+shader, and you get eleven styles,
+
+33
+00:01:38,100 --> 00:01:42,127
+from aurora and nebula to lava,
+ripples and bokeh, in sixteen colors.
+
+34
+00:01:42,177 --> 00:01:46,912
+They all play at once, in the color you
+pick, so you see exactly what you'll get.
+
+35
+00:01:46,962 --> 00:01:51,107
+Turn on color cycling and the colors
+drift slowly from one to the next.
+
+36
+00:01:51,157 --> 00:01:53,057
+The speed setting works here too.
+
+37
+00:01:54,307 --> 00:01:56,541
+Portal comes with a handful of videos,
+
+38
+00:01:56,591 --> 00:01:59,667
+and you can download as many
+more as you like, free.
+
+39
+00:01:59,717 --> 00:02:02,973
+In Settings, Videos, choose
+Search slash Manage Videos.
+
+40
+00:02:03,023 --> 00:02:06,580
+NASA needs nothing at all: search
+for aurora, earth or moon.
+
+41
+00:02:06,630 --> 00:02:10,848
+Pixabay needs a free key, which you
+add once and which stays on the TV,
+
+42
+00:02:10,898 --> 00:02:11,869
+stored encrypted.
+
+43
+00:02:11,919 --> 00:02:16,558
+Each video downloads in ten eighty p,
+and you see its size before you confirm.
+
+44
+00:02:16,608 --> 00:02:18,662
+Every download credits its creator.
+
+45
+00:02:19,912 --> 00:02:22,523
+When you pick a video,
+Portal asks what it's for.
+
+46
+00:02:22,573 --> 00:02:25,782
+The everyday background, birthdays,
+or one of your holidays.
+
+47
+00:02:25,832 --> 00:02:29,475
+Everyday videos join the list you
+choose from, and the screen saver.
+
+48
+00:02:29,525 --> 00:02:32,245
+Birthday videos play on
+the birthdays you've added.
+
+49
+00:02:32,295 --> 00:02:34,146
+Holiday videos wait for their days.
+
+50
+00:02:34,196 --> 00:02:35,124
+Changed your mind?
+
+51
+00:02:35,174 --> 00:02:38,871
+The Downloaded tab lets you change
+what a video is for, or delete it.
+
+52
+00:02:40,121 --> 00:02:42,610
+Holidays are under
+Settings, Videos, Holidays.
+
+53
+00:02:42,660 --> 00:02:46,693
+Halloween, Thanksgiving, Christmas and
+New Year's are there to begin with,
+
+54
+00:02:46,743 --> 00:02:50,391
+and you can add more, like Valentine's
+Day, Easter or Mother's Day,
+
+55
+00:02:50,441 --> 00:02:54,640
+or make your own: a fixed date, or
+something like the last Monday of a month.
+
+56
+00:02:54,690 --> 00:02:58,945
+Give a holiday as many videos as you
+like, and a different one plays each day.
+
+57
+00:02:58,995 --> 00:03:01,318
+By default its videos
+start the day before,
+
+58
+00:03:01,368 --> 00:03:05,898
+and you can start them up to a week early,
+or remove a holiday you don't celebrate.
+
+59
+00:03:07,148 --> 00:03:09,217
+Extensions can draw a background too.
+
+60
+00:03:09,267 --> 00:03:12,941
+The best example is Scenic Travel,
+an animated pixel art journey,
+
+61
+00:03:12,991 --> 00:03:16,492
+through towns and countryside,
+that follows the real sky, sun,
+
+62
+00:03:16,542 --> 00:03:18,325
+moon and weather where you live.
+
+63
+00:03:18,375 --> 00:03:21,533
+Install it from Settings,
+Extensions, Browse extensions,
+
+64
+00:03:21,583 --> 00:03:25,256
+allow it to draw the background,
+then choose it under Background.
+
+65
+00:03:25,306 --> 00:03:29,094
+There's a free version, and a full
+one with more places and styles.
+
+66
+00:03:29,144 --> 00:03:30,812
+Brightness works here as well.
+
+67
+00:03:32,062 --> 00:03:34,814
+Kids get backgrounds too,
+with a parent in charge.
+
+68
+00:03:34,864 --> 00:03:37,223
+A kid can change their
+own background type,
+
+69
+00:03:37,273 --> 00:03:39,745
+but they can't search
+for or download videos.
+
+70
+00:03:39,795 --> 00:03:44,340
+With the parent PIN, you can let a kid pick
+their own everyday video from the ones
+
+71
+00:03:44,390 --> 00:03:47,926
+already on the TV, and allow an
+extension's background for them.
+
+72
+00:03:47,976 --> 00:03:50,784
+Holidays and birthdays
+still play on their profile.
+
+73
+00:03:52,034 --> 00:03:56,273
+That's backgrounds in Portal: videos,
+shaders, holidays and extensions,
+
+74
+00:03:56,323 --> 00:03:58,569
+all your own choice, on every profile.
+
+75
+00:03:58,619 --> 00:04:01,952
+Portal is free, with no ads,
+no tracking and no account.
+
+76
+00:04:02,002 --> 00:04:03,765
+Learn more at getportaltv.net.
+
+77
+00:04:03,815 --> 00:04:04,973
+Thanks for watching.

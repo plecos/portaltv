@@ -1,0 +1,12 @@
+01_intro         starts    3.50 s  narration  22.56 s  (audio)
+02_types         starts   27.26 s  narration  20.37 s  (audio)
+03_video         starts   48.83 s  narration  16.02 s  (audio)
+04_look          starts   66.05 s  narration  21.57 s  (audio)
+05_shader        starts   88.82 s  narration  24.28 s  (audio)
+06_download      starts  114.31 s  narration  24.41 s  (audio)
+07_purpose       starts  139.91 s  narration  19.01 s  (audio)
+08_holidays      starts  160.12 s  narration  25.83 s  (audio)
+09_extension     starts  187.15 s  narration  23.71 s  (audio)
+10_kids          starts  212.06 s  narration  18.77 s  (audio)
+11_outro         starts  232.03 s  narration  12.99 s  (audio)
+narration ends at 245.02 s
