@@ -1,0 +1,1 @@
+Kid profiles never see Extensions in Settings, and get no extension buttons or text. With the parent PIN, you can allow an extension's tile for a kid in Manage apps, marked so you know it can open other apps, and choose whether kids may pick an extension's animated background.

@@ -1,0 +1,1 @@
+Want to make one? You need no SDK and no library. Any Android app, in any language, can be an extension. The guides and a complete sample are on GitHub, and you can submit yours to the catalog.

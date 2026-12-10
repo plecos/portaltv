@@ -1,0 +1,1 @@
+Portal does a lot on its own, but extensions let other people add to it. A tile among your apps, a button in the top bar, a background, even the weather. In this video we'll look at what an extension is, how to find and install one from the catalog, how you decide what it's allowed to do, and Scenic Travel, the best example so far.

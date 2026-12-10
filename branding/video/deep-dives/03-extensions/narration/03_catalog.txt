@@ -1,0 +1,1 @@
+To find one, open Settings, Extensions, and choose Browse extensions. This is the catalog, a list of extensions people have submitted, signed by Portal. Search it by name or tag, and select a card for the details: who made it, its licence, its version and size, a link to its source, and what it asks to do, in plain words.

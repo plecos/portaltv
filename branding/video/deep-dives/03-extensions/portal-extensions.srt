@@ -1,0 +1,349 @@
+1
+00:00:03,500 --> 00:00:08,006
+Portal does a lot on its own, but
+extensions let other people add to it.
+
+2
+00:00:08,056 --> 00:00:13,069
+A tile among your apps, a button in the
+top bar, a background, even the weather.
+
+3
+00:00:13,119 --> 00:00:16,170
+In this video we'll look
+at what an extension is,
+
+4
+00:00:16,220 --> 00:00:19,018
+how to find and install
+one from the catalog,
+
+5
+00:00:19,068 --> 00:00:24,271
+how you decide what it's allowed to do,
+and Scenic Travel, the best example so far.
+
+6
+00:00:25,521 --> 00:00:30,078
+An extension is an ordinary Android
+app that tells Portal what it offers.
+
+7
+00:00:30,128 --> 00:00:31,783
+Portal never runs its code.
+
+8
+00:00:31,833 --> 00:00:36,895
+It reads a short list of what the extension
+can add, and draws everything itself.
+
+9
+00:00:36,945 --> 00:00:39,610
+An extension can add
+tiles among your apps,
+
+10
+00:00:39,660 --> 00:00:43,902
+buttons and text in the top bar or
+under the clock, a settings page,
+
+11
+00:00:43,952 --> 00:00:49,141
+a home screen background, reminders and
+cards, or be where your weather comes from.
+
+12
+00:00:50,391 --> 00:00:54,639
+To find one, open Settings, Extensions,
+and choose Browse extensions.
+
+13
+00:00:54,689 --> 00:00:59,746
+This is the catalog, a list of extensions
+people have submitted, signed by Portal.
+
+14
+00:00:59,796 --> 00:01:04,293
+Search it by name or tag, and select
+a card for the details: who made it,
+
+15
+00:01:04,343 --> 00:01:09,276
+its licence, its version and size, a link
+to its source, and what it asks to do,
+
+16
+00:01:09,326 --> 00:01:10,211
+in plain words.
+
+17
+00:01:11,461 --> 00:01:14,466
+Select Install, and enter the parent PIN.
+
+18
+00:01:14,516 --> 00:01:18,640
+Portal downloads the file and
+checks its size, checksum,
+
+19
+00:01:18,690 --> 00:01:22,217
+signer and what it asks
+for against the catalog,
+
+20
+00:01:22,267 --> 00:01:27,061
+so an extension can't be reviewed
+for one thing and ship another.
+
+21
+00:01:27,111 --> 00:01:29,521
+Then Android asks you to confirm.
+
+22
+00:01:29,571 --> 00:01:34,514
+Some extensions, like Scenic Travel,
+come from Google Play instead,
+
+23
+00:01:34,564 --> 00:01:36,228
+with their price shown.
+
+24
+00:01:36,278 --> 00:01:38,241
+Portal never handles money.
+
+25
+00:01:39,491 --> 00:01:42,336
+A new extension starts
+with nothing allowed.
+
+26
+00:01:42,386 --> 00:01:47,731
+In Settings, Extensions, a solid amber
+shield means nothing it asks for is on yet,
+
+27
+00:01:47,781 --> 00:01:50,560
+and a half shield means
+only some of it is.
+
+28
+00:01:50,610 --> 00:01:54,903
+Open it, turn on only what you're
+happy with, one thing at a time,
+
+29
+00:01:54,953 --> 00:01:56,811
+and save with the parent PIN.
+
+30
+00:01:56,861 --> 00:02:01,351
+If an update asks for something new,
+it stays off until you allow it.
+
+31
+00:02:02,601 --> 00:02:06,184
+Here's the sample extension,
+which uses almost everything.
+
+32
+00:02:06,234 --> 00:02:09,505
+Its tiles sit among your
+apps, and you can move them,
+
+33
+00:02:09,555 --> 00:02:12,387
+hide them or find them
+by search like any app.
+
+34
+00:02:12,437 --> 00:02:16,459
+Its button and text in the top
+bar, and its line under the clock,
+
+35
+00:02:16,509 --> 00:02:21,408
+each carry a small extension badge, so
+you always know what isn't Portal's own.
+
+36
+00:02:21,458 --> 00:02:24,916
+An extension can't change
+Portal's buttons, the weather,
+
+37
+00:02:24,966 --> 00:02:26,671
+alerts or a kid's time left.
+
+38
+00:02:27,921 --> 00:02:30,489
+Scenic Travel is the best example so far.
+
+39
+00:02:30,539 --> 00:02:34,958
+It draws an animated pixel art journey,
+through towns and countryside,
+
+40
+00:02:35,008 --> 00:02:36,938
+as your home screen background.
+
+41
+00:02:36,988 --> 00:02:40,961
+Allow it to read the weather,
+and the sky follows the real sun,
+
+42
+00:02:41,011 --> 00:02:43,004
+moon and weather where you live.
+
+43
+00:02:43,054 --> 00:02:46,580
+Its own settings page, opened
+from Settings, Extensions,
+
+44
+00:02:46,630 --> 00:02:49,708
+lets you follow the real
+weather and time of day,
+
+45
+00:02:49,758 --> 00:02:54,561
+choose whether the journey moves on and
+whether the place changes as you go,
+
+46
+00:02:54,611 --> 00:02:57,562
+follow the seasons, and
+turn on constellations.
+
+47
+00:02:57,612 --> 00:03:02,671
+It's free to try, with a paid upgrade on
+Google Play for more places and styles.
+
+48
+00:03:03,921 --> 00:03:06,381
+Even Portal's own weather is an extension.
+
+49
+00:03:06,431 --> 00:03:11,163
+Portal TV Weather comes with Portal and
+is listed in the catalog like any other.
+
+50
+00:03:11,213 --> 00:03:15,586
+Another extension can offer to be the
+weather source, or the weather page,
+
+51
+00:03:15,636 --> 00:03:18,635
+and Settings, Weather lets
+you choose between them.
+
+52
+00:03:18,685 --> 00:03:22,639
+Portal checks every value a source
+sends back, and draws it itself,
+
+53
+00:03:22,689 --> 00:03:24,971
+so the source never sees your profiles.
+
+54
+00:03:26,221 --> 00:03:29,849
+Portal reads the catalog only if
+it carries a valid signature,
+
+55
+00:03:29,899 --> 00:03:32,460
+and it's a review by a
+person, not an audit.
+
+56
+00:03:32,510 --> 00:03:36,138
+If the catalog withdraws an
+extension, Portal switches it off,
+
+57
+00:03:36,188 --> 00:03:39,461
+forgets what it was allowed,
+and offers to uninstall it.
+
+58
+00:03:39,511 --> 00:03:42,249
+An extension that isn't
+in the catalog says so,
+
+59
+00:03:42,299 --> 00:03:45,216
+with a stronger warning
+before you allow anything.
+
+60
+00:03:45,266 --> 00:03:49,191
+And when you uninstall one, everything
+it was allowed is forgotten.
+
+61
+00:03:50,441 --> 00:03:55,425
+Kid profiles never see Extensions in Settings,
+and get no extension buttons or text.
+
+62
+00:03:55,475 --> 00:04:00,219
+With the parent PIN, you can allow an
+extension's tile for a kid in Manage apps,
+
+63
+00:04:00,269 --> 00:04:02,736
+marked so you know it can open other apps,
+
+64
+00:04:02,786 --> 00:04:06,811
+and choose whether kids may pick an
+extension's animated background.
+
+65
+00:04:08,061 --> 00:04:09,157
+Want to make one?
+
+66
+00:04:09,207 --> 00:04:11,246
+You need no SDK and no library.
+
+67
+00:04:11,296 --> 00:04:14,886
+Any Android app, in any
+language, can be an extension.
+
+68
+00:04:14,936 --> 00:04:18,054
+The guides and a complete
+sample are on GitHub,
+
+69
+00:04:18,104 --> 00:04:20,751
+and you can submit yours to the catalog.
+
+70
+00:04:22,001 --> 00:04:26,691
+That's extensions in Portal: other
+people's ideas on your home screen,
+
+71
+00:04:26,741 --> 00:04:29,332
+with you deciding what each one may do.
+
+72
+00:04:29,382 --> 00:04:33,125
+Portal is free, with no ads,
+no tracking and no account.
+
+73
+00:04:33,175 --> 00:04:35,156
+Learn more at getportaltv.net.
+
+74
+00:04:35,206 --> 00:04:36,511
+Thanks for watching.
