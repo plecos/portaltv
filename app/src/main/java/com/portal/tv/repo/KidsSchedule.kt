@@ -203,12 +203,13 @@ object KidsSchedule {
         return parts.joinToString(" · ")
     }
 
-    /** "45 min left" / "1 hr 10 min left". */
     /** The last minute as a clock, for example "0:42". */
     fun countdownLabel(ms: Long): String {
         val seconds = ((ms + 999) / 1000).toInt().coerceAtLeast(0)
         return "%d:%02d".format(seconds / 60, seconds % 60)
     }
+
+    /** "45 min left" / "1 hr 10 min left". */
 
     fun remainingLabel(ms: Long): String {
         val minutes = ((ms + 59_999) / 60_000).toInt().coerceAtLeast(1)
