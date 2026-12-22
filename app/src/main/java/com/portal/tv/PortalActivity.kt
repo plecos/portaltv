@@ -1,12 +1,24 @@
 package com.portal.tv
 
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.PackageManager
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
+import android.provider.Settings
 import android.view.KeyEvent
 import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.Lifecycle
+import com.portal.tv.kids.KidsMonitorService
+import com.portal.tv.repo.KidsSchedule
+import com.portal.tv.repo.Onboarding
 import com.portal.tv.repo.ProfileCode
 import com.portal.tv.repo.ProfileManager
+import com.portal.tv.repo.Standby
 import com.portal.tv.screensaver.ScreensaverFragment
 import com.portal.tv.screensaver.ScreensaverSettings
 import com.portal.tv.ui.HomeFragment
@@ -20,36 +32,103 @@ class PortalActivity : FragmentActivity() {
     private val idleHandler = Handler(Looper.getMainLooper())
     private val idleRunnable = Runnable { onIdle() }
 
+    /** Set once and never reset: recreate() replaces this activity with a new one. */
+    private var restartingForStandby = false
+
+    /** Comes back to the profile picker as the TV wakes. [PortalApp] is what notes that it went off. */
+    private val wakeReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (intent.action != Intent.ACTION_SCREEN_ON || !needsStandbyPicker()) return
+            if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) restartForStandby()
+            else returnToPortal()
+        }
+    }
+
+    /**
+     * Brings Portal back over whatever app the TV woke into. Android only allows this with "Display over other apps",
+     * and Portal only does it as the home app. Otherwise the picker appears the next time Portal is on screen.
+     */
+    private fun returnToPortal() {
+        if (!Settings.canDrawOverlays(this)) return
+        val home = packageManager.resolveActivity(
+            Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME),
+            PackageManager.MATCH_DEFAULT_ONLY
+        )?.activityInfo?.packageName
+        if (home != packageName) return
+        runCatching {
+            startActivity(Intent(this, PortalActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP))
+        }.onFailure { android.util.Log.w("Portal", "Couldn't return to Portal on wake", it) }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
+        val afterStandby = Standby.needsPicker(this)
+        // After standby, don't restore the screens that were open: they belong to whoever was using the TV.
+        super.onCreate(if (afterStandby) null else savedInstanceState)
         setContentView(R.layout.activity_portal)
+        registerReceiver(wakeReceiver, IntentFilter(Intent.ACTION_SCREEN_ON), Context.RECEIVER_NOT_EXPORTED)
         // Tidy up after updates that took videos out of the app, without slowing the start.
         kotlin.concurrent.thread(name = "video-tidy") {
             com.portal.tv.background.BackgroundRepository.removeStaleCopies(applicationContext)
             com.portal.tv.video.DownloadedVideos.repairAll(applicationContext)
         }
 
-        if (savedInstanceState == null) {
-            // Portal is starting afresh, so a parent's "skip bedtime tonight" from before no longer applies.
-            com.portal.tv.repo.KidsSchedule.endBedtimeSkips(this)
-            // Nothing works without a profile, so start by picking or creating one. A profile with
-            // a code is asked for it again on a fresh start, so the picker comes first.
-            com.portal.tv.repo.Onboarding.migrate(this)
-            val onboarding = !com.portal.tv.repo.Onboarding.isDone(this)
-            val active = ProfileManager.getActive(this)
-            val toPicker = active == null || ProfileCode.isSet(this, active.id)
-            val first = when {
-                onboarding -> OnboardingFragment.forFirstRun()
-                toPicker -> ProfilePickerFragment.forLaunch()
-                else -> HomeFragment()
-            }
-            supportFragmentManager.beginTransaction()
-                .replace(R.id.container, first)
-                .commit()
-            // A fresh start gets the ring intro, laid over whichever screen comes first. The setup has
-            // no use for it: it is the first thing a new TV shows.
-            if (!onboarding) IntroAnimation.play(findViewById(android.R.id.content), expectHome = !toPicker)
+        if (savedInstanceState == null || afterStandby) startFresh(afterStandby)
+        Standby.handled(this)
+    }
+
+    /** Puts up the first screen of a fresh start, or of the return from standby. */
+    private fun startFresh(afterStandby: Boolean) {
+        // Portal is starting afresh, so a parent's "skip bedtime tonight" from before no longer applies.
+        KidsSchedule.endBedtimeSkips(this)
+        // Nothing works without a profile, so start by picking or creating one. A profile with
+        // a code is asked for it again on a fresh start, so the picker comes first.
+        Onboarding.migrate(this)
+        val onboarding = !Onboarding.isDone(this)
+        val active = ProfileManager.getActive(this)
+        val toPicker = afterStandby || active == null || ProfileCode.isSet(this, active.id)
+        val first = when {
+            onboarding -> OnboardingFragment.forFirstRun()
+            toPicker -> ProfilePickerFragment.forLaunch()
+            else -> HomeFragment()
         }
+        if (afterStandby) {
+            // Whoever had an app open is done with it: stop timing them.
+            KidsMonitorService.stop(this)
+            KidsSchedule.endSession(this)
+        }
+        supportFragmentManager.beginTransaction()
+            .replace(R.id.container, first)
+            .commit()
+        // A fresh start gets the ring intro, laid over whichever screen comes first. The setup has
+        // no use for it (it is the first thing a new TV shows), and nor does waking the TV.
+        if (!onboarding && !afterStandby) IntroAnimation.play(findViewById(android.R.id.content), expectHome = !toPicker)
+    }
+
+    /** True when the screen has been off, is on again, and the picker is due. */
+    private fun needsStandbyPicker(): Boolean {
+        if (!Standby.screenWasOff(this) || !getSystemService(PowerManager::class.java).isInteractive) return false
+        if (Standby.needsPicker(this)) return true
+        // Nothing to protect: forget it, so adding a profile later doesn't act on an old screen-off.
+        Standby.handled(this)
+        return false
+    }
+
+    private fun restartForStandby() {
+        if (restartingForStandby) return
+        restartingForStandby = true
+        IntroAnimation.current?.skip()
+        recreate()
+    }
+
+    override fun onResumeFragments() {
+        super.onResumeFragments()
+        if (needsStandbyPicker()) restartForStandby()
+    }
+
+    override fun onDestroy() {
+        unregisterReceiver(wakeReceiver)
+        super.onDestroy()
     }
 
     // ---------- Screen saver ----------

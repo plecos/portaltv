@@ -21,6 +21,7 @@ import android.widget.ListView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.view.doOnNextLayout
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
@@ -135,6 +136,16 @@ class ProfilePickerFragment : Fragment() {
         // First run: go straight into creating a profile.
         if (savedInstanceState == null && ProfileManager.getAll(requireContext()).isEmpty()) {
             showAddChoice()
+        }
+    }
+
+    override fun onViewStateRestored(savedInstanceState: Bundle?) {
+        super.onViewStateRestored(savedInstanceState)
+        val activeId = ProfileManager.getActiveId(requireContext())
+        val position = ProfileManager.getAll(requireContext()).indexOfFirst { it.id == activeId }.coerceAtLeast(0)
+        profilesRecycler.scrollToPosition(position)
+        profilesRecycler.doOnNextLayout {
+            profilesRecycler.findViewHolderForAdapterPosition(position)?.itemView?.requestFocus()
         }
     }
 
