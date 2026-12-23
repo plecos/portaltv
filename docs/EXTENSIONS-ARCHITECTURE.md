@@ -202,7 +202,7 @@ from the catalog also asks for the PIN, before the download.
 **Remembering the PIN** (`ParentUnlock.kt`, called from `PinDialogs.verify`). Asking for it again after every single change made
 allowing several capabilities tedious, so an adult profile can remember it for a while. The rules are narrow on purpose: it is
 kept **in memory only** (a restart of Portal forgets it) as the profile it was entered on and a deadline on the monotonic clock;
-switching the active profile (`ProfileManager.setActive`) forgets it, as do changing or removing the PIN and turning the setting
+switching the active profile (`ProfileManager.setActive`) forgets it, as do the TV turning off (`PortalApp`), changing or removing the PIN and turning the setting
 off; a **kid profile never skips** the PIN, whatever was entered before, and changing or removing the PIN itself always asks
 (`alwaysAsk`). Setting a new PIN counts as entering it. The time runs from the entry, not from the last use. Whether it is on
 (default) and for how long (default 10 minutes; 1, 5, 10, 15, 30 or 60 in Settings, Family) is a setting of each profile
