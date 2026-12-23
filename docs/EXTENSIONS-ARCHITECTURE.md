@@ -404,7 +404,7 @@ sequenceDiagram
 - **Who owns what.** Portal owns a `SurfaceView` and its `hostToken`. The extension builds a `SurfaceControlViewHost` against that
   token in its own process and returns a `SurfacePackage`; Portal attaches it as a child surface. Portal displays pixels; it never
   receives a class, a view or a drawable from the extension.
-- **Never in the way.** The view is not focusable, not clickable, hidden from accessibility and invisible until the first picture
+- **Never in the way.** The view is not focusable, not clickable, hidden from accessibility and plain black until the first picture
   arrives. It sits behind everything and under the same dark layer Portal puts over its own backgrounds, so text stays readable.
 - **Size and rate are requests.** Portal asks for the screen size capped at 1920 by 1080 (`BackgroundChoice.size`) and passes
   `max_fps = 120`. It cannot count an extension's frames, so the extension must choose a sensible rate itself.

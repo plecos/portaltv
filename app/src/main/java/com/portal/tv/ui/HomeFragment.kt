@@ -566,30 +566,25 @@ class HomeFragment : Fragment() {
                 val profile = com.portal.tv.repo.ProfileManager.getActive(context)
                 // A kid gets it only if a parent turned it on for them (the background view checks again before it draws).
                 val kid = profile?.isKids == true && !(profile != null && BackgroundSettings.kidCanPickExtension(context, profile.id))
-                if (chosen == null || kid || this.view == null) {
-                    // The home screen's view is gone (Settings is open over it): the extension is started when it is back.
+                if (chosen == null || kid) {
                     showShader()
+                } else if (this.view == null) {
+                    // The home screen's view is gone (Settings is open over it): the extension is started when it is back.
+                    IntroAnimation.release(BACKGROUND_READY)
                 } else {
                     val bg = ExtensionBackgroundView(context)
-                    // Until it shows its first picture the screen has Portal's own gradient, so there is never a blank.
-                    showShader()
+                    // The view is black until the extension's first picture arrives, so no other background flashes by first.
                     root.addView(bg, 1, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
-                    bg.onReady = {
-                        // The extension's picture is on, so the gradient under it can stop.
-                        shaderView?.let { it.onPause(); root.removeView(it) }
-                        shaderView = null
-                        dimOverlay.visibility = View.VISIBLE
-                        dimOverlay.alpha = 1f - BackgroundSettings.getBrightness(context)
-                        IntroAnimation.release(BACKGROUND_READY)
-                    }
                     bg.onFailed = { reason ->
                         Log.w("Portal", "Extension background $chosen not used: $reason")
                         extensionBackground?.let { root.removeView(it) }
                         extensionBackground = null
-                        if (shaderView == null) showShader()
+                        showShader()
                     }
                     extensionBackground = bg
                     bg.start(chosen, lifecycleScope)
+                    // Black is a finished background, so a slow extension doesn't keep the intro's ring waiting.
+                    IntroAnimation.release(BACKGROUND_READY)
                 }
             }
             "video", "birthday" -> {
@@ -1286,7 +1281,7 @@ class HomeFragment : Fragment() {
         } else if (activeMode == "shader") {
             shaderView?.onResume()
         } else if (activeMode == com.portal.tv.extensions.BackgroundChoice.MODE) {
-            // Starts the extension again (Portal's gradient shows until its first picture is back).
+            // Starts the extension again (the background is black until its first picture is back).
             applyBackground(view)
         }
     }

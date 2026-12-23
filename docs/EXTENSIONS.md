@@ -394,7 +394,7 @@ What Portal does with it:
 - Your picture sits behind everything on the home screen, under the same dark layer Portal puts over its own backgrounds, so
   text stays readable. It can't take the remote or a touch. It is asked for at most 1920 by 1080, and `max_fps` is the most frames a second Portal allows (120). Pick your own rate (30 is
   plenty for most pictures; Scenic Travel draws at 60 by default and lets the person choose 15 to 120 in its settings); Portal can't count your frames, so draw sparingly.
-- Until your first picture arrives the screen shows Portal's own gradient, so it is never blank.
+- Until your first picture arrives the background is plain black (the rest of the home screen is there and works), so send `MSG_READY` as soon as you have something to show.
 - If you don't answer within 5 seconds, your process stops, you are no longer allowed, or you are signed by someone else now,
   Portal goes back to its own gradient and keeps the choice, trying you again the next time the home screen opens.
 - You are asked to stop whenever the home screen isn't showing (another app, the screen saver), and started again when it is back.

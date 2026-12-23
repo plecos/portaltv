@@ -4,6 +4,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
+import android.graphics.Color
 import android.os.Bundle
 import android.os.Handler
 import android.os.IBinder
@@ -26,7 +27,7 @@ import kotlinx.coroutines.withContext
 /**
  * Shows a background that an extension draws. The extension draws in its own process (it makes a SurfaceControlViewHost
  * and sends Portal the picture), so none of its code runs inside Portal; this view only displays what comes back. It is
- * behind the home screen's other views, can't take the remote or a touch, and stays hidden until the first picture
+ * behind the home screen's other views, can't take the remote or a touch, and is plain black until the first picture
  * arrives. If the extension doesn't answer in time, goes away, or is no longer allowed, [onFailed] runs once and Portal
  * puts its own background back. [followsProfile] is true for the home screen's background, which a kid profile may only use
  * if a parent allowed it; the screen saver belongs to the TV, so it passes false and whoever is signed in makes no difference.
@@ -54,7 +55,9 @@ class ExtensionBackgroundView(context: Context, private val followsProfile: Bool
     private val timeout = Runnable { fail("It didn't answer in time.") }
 
     init {
-        // Never in the way: not focusable, not clickable, and invisible until there is something to show.
+        // Black until there is something to show; the extension's surface then cuts through it.
+        setBackgroundColor(Color.BLACK)
+        // Never in the way: not focusable and not clickable.
         isFocusable = false
         isClickable = false
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
@@ -154,7 +157,7 @@ class ExtensionBackgroundView(context: Context, private val followsProfile: Bool
         onFailed?.invoke(reason)
     }
 
-    /** Lets go of the extension and what it drew. The view stays, hidden, and can be started again. */
+    /** Lets go of the extension and what it drew. The view stays, black, and can be started again. */
     fun stop() {
         running = false
         handler.removeCallbacks(timeout)
