@@ -32,6 +32,14 @@ class PortalActivity : FragmentActivity() {
     private val idleHandler = Handler(Looper.getMainLooper())
     private val idleRunnable = Runnable { onIdle() }
 
+    /** Notes now and then that Portal is on screen, so a crash after hours on the home screen isn't taken for a long time away. */
+    private val inFrontRunnable = object : Runnable {
+        override fun run() {
+            Standby.inFront(this@PortalActivity)
+            idleHandler.postDelayed(this, IN_FRONT_EVERY_MS)
+        }
+    }
+
     /** Set once and never reset: recreate() replaces this activity with a new one. */
     private var restartingForStandby = false
 
@@ -148,11 +156,14 @@ class PortalActivity : FragmentActivity() {
         // profile. Quietly: it only writes if Portal is already allowed to.
         com.portal.tv.adb.SelfSetup.syncStartAfterQuietly(this, ScreensaverSettings.idleMinutes(this))
         scheduleIdle()
+        inFrontRunnable.run()
     }
 
     override fun onPause() {
         super.onPause()
         idleHandler.removeCallbacks(idleRunnable)
+        idleHandler.removeCallbacks(inFrontRunnable)
+        Standby.inFront(this)
     }
 
     /** Any key or touch restarts the idle countdown. */
@@ -248,5 +259,9 @@ class PortalActivity : FragmentActivity() {
             .replace(R.id.container, ScreensaverFragment())
             .addToBackStack("screensaver")
             .commit()
+    }
+
+    private companion object {
+        const val IN_FRONT_EVERY_MS = 15 * 60_000L
     }
 }
