@@ -13,6 +13,8 @@ import com.android.billingclient.api.ProductDetails
 import com.android.billingclient.api.Purchase
 import com.android.billingclient.api.QueryProductDetailsParams
 import com.android.billingclient.api.QueryPurchasesParams
+import com.portal.tv.R
+import com.portal.tv.text.str
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -82,8 +84,8 @@ class TipStore(context: Context) {
 
     /** Shows Google Play's payment sheet for [tip], and finishes the tip once it is paid. Call [prices] first. */
     suspend fun give(activity: Activity, tip: Tip): TipResult {
-        val product = details[tip] ?: return TipResult.Failed("Google Play isn't offering tips right now")
-        if (!connect()) return TipResult.Failed("Couldn't reach Google Play")
+        val product = details[tip] ?: return TipResult.Failed(str(R.string.google_play_isnt_offering_tips_right_now))
+        if (!connect()) return TipResult.Failed(str(R.string.couldnt_reach_google_play))
         val offer = product.oneTimePurchaseOfferDetailsList?.firstOrNull()
         val item = BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(product)
         offer?.offerToken?.let { item.setOfferToken(it) }
@@ -100,7 +102,7 @@ class TipStore(context: Context) {
         flow = null
         return when (result.responseCode) {
             BillingClient.BillingResponseCode.OK -> {
-                val purchase = purchases?.firstOrNull { tip.productId in it.products } ?: return TipResult.Failed("Google Play didn't say")
+                val purchase = purchases?.firstOrNull { tip.productId in it.products } ?: return TipResult.Failed(str(R.string.google_play_didnt_say))
                 finish(purchase) ?: TipResult.Pending
             }
             BillingClient.BillingResponseCode.USER_CANCELED -> TipResult.Cancelled
@@ -146,9 +148,9 @@ class TipStore(context: Context) {
         when (result.responseCode) {
             BillingClient.BillingResponseCode.BILLING_UNAVAILABLE,
             BillingClient.BillingResponseCode.SERVICE_UNAVAILABLE,
-            BillingClient.BillingResponseCode.SERVICE_DISCONNECTED -> "Couldn't reach Google Play"
-            BillingClient.BillingResponseCode.ITEM_UNAVAILABLE -> "Google Play isn't offering tips right now"
-            else -> "Google Play couldn't take the tip"
+            BillingClient.BillingResponseCode.SERVICE_DISCONNECTED -> str(R.string.couldnt_reach_google_play)
+            BillingClient.BillingResponseCode.ITEM_UNAVAILABLE -> str(R.string.google_play_isnt_offering_tips_right_now)
+            else -> str(R.string.google_play_couldnt_take_tip)
         }
     )
 

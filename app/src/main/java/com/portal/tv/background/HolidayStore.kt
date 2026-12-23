@@ -25,14 +25,14 @@ object HolidayStore {
     /** Every video on the TV that a holiday can use: the regular ones, the holiday ones that come with Portal, and downloads. */
     fun allVideos(context: Context): List<VideoRef> {
         val regular = BackgroundRepository.orderVideoNames((context.assets.list("backgrounds") ?: emptyArray()).toList())
-            .map { VideoRef(it, BackgroundRepository.labelFor(it)) }
-        val special = specials(context).map { VideoRef("special/$it", BackgroundRepository.labelFor(it)) }
+            .map { VideoRef(it, BackgroundRepository.nameFor(it)) }
+        val special = specials(context).map { VideoRef("special/$it", BackgroundRepository.nameFor(it)) }
         val downloaded = DownloadedVideos.all(context).map { VideoRef(it.file, it.title.ifEmpty { it.file }) }
         return (regular + special + downloaded).distinctBy { it.path }
     }
 
     fun labelOf(context: Context, path: String): String =
-        allVideos(context).firstOrNull { it.path == path }?.label ?: BackgroundRepository.labelFor(path.substringAfterLast('/'))
+        allVideos(context).firstOrNull { it.path == path }?.label ?: BackgroundRepository.nameFor(path.substringAfterLast('/'))
 
     /** The profile's holidays, each with the videos that are still on the TV. */
     fun load(context: Context): List<Holidays.Holiday> {
@@ -40,7 +40,7 @@ object HolidayStore {
         val tagged = DownloadedVideos.all(context).groupBy({ DownloadedVideos.holidayOf(it) }, { it.file })
         val saved = BackgroundSettings.getHolidaysJson(context)?.let { Holidays.fromJson(it) }
         val base = saved ?: defaults(context)
-        return base.map { h -> h.copy(videos = (h.videos + tagged[h.id].orEmpty()).distinct().filter { it in valid }) }
+        return base.map { h -> Holidays.named(h).copy(videos = (h.videos + tagged[h.id].orEmpty()).distinct().filter { it in valid }) }
     }
 
     fun save(context: Context, holidays: List<Holidays.Holiday>) {
@@ -49,11 +49,11 @@ object HolidayStore {
 
     /** The built-in holidays that aren't in [holidays] now, to offer putting back. */
     fun removedBuiltIns(holidays: List<Holidays.Holiday>): List<Holidays.Holiday> =
-        Holidays.builtIns.filter { b -> holidays.none { it.id == b.id } }
+        Holidays.builtIns.filter { b -> holidays.none { it.id == b.id } }.map { Holidays.named(it) }
 
     /** The name of the holiday [id] for this profile, or null if it has none by that id. */
     fun nameOf(context: Context, id: String): String? =
-        (load(context) + Holidays.builtIns + Holidays.suggestions).firstOrNull { it.id == id }?.name
+        (load(context) + Holidays.builtIns + Holidays.suggestions).firstOrNull { it.id == id }?.let { Holidays.named(it).name }
 
     /** The videos that come with Portal for the holiday [id], found by their file names (halloween1.mp4 and so on). */
     fun bundledVideos(context: Context, id: String): List<String> =

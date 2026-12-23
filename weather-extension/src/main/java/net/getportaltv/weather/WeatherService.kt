@@ -10,6 +10,7 @@ import android.os.Looper
 import android.os.Message
 import android.os.Messenger
 import android.util.Log
+import com.portal.tv.text.str
 import com.portal.tv.weather.WeatherJson
 import com.portal.tv.weather.WeatherPlace
 import com.portal.tv.weather.WeatherProtocol
@@ -34,7 +35,7 @@ class WeatherService : Service() {
             // The network is not touched on the main thread.
             workers.execute {
                 val answer = if (!fromPortal) Fetched.Failed(PortalHost.NOT_PORTAL)
-                    else try { answer(what, data) } catch (e: Exception) { Fetched.Failed("Weather error") }
+                    else try { answer(what, data) } catch (e: Exception) { Fetched.Failed(str(R.string.weather_error)) }
                 val reply = Message.obtain(null, WeatherProtocol.MSG_REPLY).apply {
                     this.data = Bundle().apply {
                         when (answer) {
@@ -68,36 +69,36 @@ class WeatherService : Service() {
                 is Fetched.Ok -> Fetched.Ok(WeatherJson.encode(r.value))
                 is Fetched.Failed -> r
             }
-        } ?: Fetched.Failed("No place")
+        } ?: Fetched.Failed(str(R.string.no_place))
         WeatherProtocol.MSG_ALERTS -> place(data)?.let { p ->
             when (val r = NwsAlertsSource(base("alerts_debug", "base", NwsAlertsSource.DEFAULT_BASE)).fetch(p)) {
                 is Fetched.Ok -> Fetched.Ok(WeatherJson.encodeAlerts(r.value))
                 is Fetched.Failed -> r
             }
-        } ?: Fetched.Failed("No place")
+        } ?: Fetched.Failed(str(R.string.no_place))
         WeatherProtocol.MSG_SEARCH_CITIES -> data?.getString(WeatherProtocol.KEY_QUERY)?.trim()?.takeIf { it.isNotEmpty() && it.length <= 80 }?.let { q ->
             when (val r = Geocoder().search(q)) {
                 is Fetched.Ok -> Fetched.Ok(WeatherJson.encodeCities(r.value))
                 is Fetched.Failed -> r
             }
-        } ?: Fetched.Failed("No search")
+        } ?: Fetched.Failed(str(R.string.no_search))
         WeatherProtocol.MSG_RADAR_INDEX -> place(data)?.let { p ->
             when (val r = radar.index(p.lat, p.lon)) {
                 is Fetched.Ok -> Fetched.Ok(WeatherJson.encodeRadar(r.value))
                 is Fetched.Failed -> r
             }
-        } ?: Fetched.Failed("No place")
+        } ?: Fetched.Failed(str(R.string.no_place))
         WeatherProtocol.MSG_RADAR_IMAGE -> data?.let { d ->
             // Only the named keys are read, each with its own typed getter; a missing or wrong-typed one is refused.
             val ref = d.getString(WeatherProtocol.KEY_REF)
             val x0 = d.getDouble(WeatherProtocol.KEY_X, Double.NaN)
             val y0 = d.getDouble(WeatherProtocol.KEY_Y, Double.NaN)
-            if (ref == null || ref.length > 150) Fetched.Failed("Bad picture")
+            if (ref == null || ref.length > 150) Fetched.Failed(str(R.string.bad_picture))
             else radar.image(ref, d.getInt(WeatherProtocol.KEY_ZOOM, -1), x0, y0, d.getInt(WeatherProtocol.KEY_W, 0), d.getInt(WeatherProtocol.KEY_H, 0)).also {
                 if (BuildConfig.DEBUG) Log.d("PortalWeather", "radar picture $ref: " + (if (it is Fetched.Ok) "${it.value.size} bytes" else (it as Fetched.Failed).reason))
             }
-        } ?: Fetched.Failed("Bad picture")
-        else -> Fetched.Failed("Unknown question")
+        } ?: Fetched.Failed(str(R.string.bad_picture))
+        else -> Fetched.Failed(str(R.string.unknown_question))
     }
 
     /** The place Portal asked about, or null if the question didn't carry a usable one. Only the named keys are read. */

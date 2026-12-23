@@ -1,5 +1,6 @@
 package net.getportaltv.weather
 
+import com.portal.tv.text.str
 import com.portal.tv.weather.WeatherCity
 import org.json.JSONObject
 
@@ -21,12 +22,12 @@ internal class Geocoder(
             // Not a zip anyone has (404) or the service is down: fall through to the name search.
             if (zip.ok) parseZip(zip.body!!)?.let { return Fetched.Ok(listOf(it)) }
         }
-        val response = Http.get("$base/v1/search?count=8&language=en&format=json&name=" + java.net.URLEncoder.encode(query.trim(), "UTF-8"))
-        val body = response.body.takeIf { response.ok } ?: return Fetched.Failed(response.failure ?: "Search failed")
+        val response = Http.get("$base/v1/search?count=8&language=${com.portal.tv.text.Dates.locale().language}&format=json&name=" + java.net.URLEncoder.encode(query.trim(), "UTF-8"))
+        val body = response.body.takeIf { response.ok } ?: return Fetched.Failed(response.failure ?: str(R.string.search_failed))
         return try {
             Fetched.Ok(parse(body))
         } catch (e: Exception) {
-            Fetched.Failed("Search failed")
+            Fetched.Failed(str(R.string.search_failed))
         }
     }
 

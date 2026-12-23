@@ -1,6 +1,8 @@
 package com.portal.tv.update
 
 import android.content.Context
+import com.portal.tv.R
+import com.portal.tv.text.str
 import org.json.JSONObject
 
 /** A release on GitHub that Portal could update to: its version, what's new, and the APK to download. */
@@ -79,7 +81,7 @@ object Updates {
                     // "Title by @someone in https://github.com/…/pull/12" becomes "Title".
                     .replace(Regex("\\s+by @\\S+ in \\S+$"), "")
             }
-            .ifEmpty { "No release notes." }
+            .ifEmpty { str(R.string.no_release_notes) }
 
     // ---------- What the last check found, kept so Settings can say so without asking again ----------
 

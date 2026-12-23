@@ -27,7 +27,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Who's watching?"
+            android:text="@string/whos_watching"
             android:textSize="40sp"
             android:textStyle="bold"
             android:fontFamily="@font/inter"
@@ -39,7 +39,7 @@
             android:id="@+id/tv_empty_hint"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Create a profile to get started"
+            android:text="@string/create_profile_get_started"
             android:textSize="18sp"
             android:fontFamily="@font/inter"
             android:textColor="@color/text_secondary"
@@ -64,7 +64,7 @@
             android:paddingEnd="20dp"
             android:paddingTop="8dp"
             android:paddingBottom="8dp"
-            android:text="Hold OK on a profile to rename it, change its avatar, set a code or delete it"
+            android:text="@string/hold_ok_on_profile_rename_change_its"
             android:textSize="15sp"
             android:fontFamily="@font/inter"
             android:textColor="#D0D3EE" />

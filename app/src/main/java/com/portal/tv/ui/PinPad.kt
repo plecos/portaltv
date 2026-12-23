@@ -9,6 +9,7 @@ import android.widget.TextView
 import com.portal.tv.R
 import com.portal.tv.repo.ParentPin
 import com.portal.tv.repo.PinEntry
+import com.portal.tv.text.str
 
 /**
  * A PIN entry made for a remote with someone watching. Up and Down choose a row of numbers; Left,
@@ -79,8 +80,7 @@ object PinPad {
             addView(dots, LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, px(44)).apply { topMargin = px(4); bottomMargin = px(8) })
             addView(text(13f, R.color.text_secondary).apply {
-                this.text = "Up and Down pick a row. Left, OK or Right pick a number.\n" +
-                    "On the top row, Up picks 2. On the bottom row, Down picks 0."
+                this.text = str(R.string.up_and_down_pick_row_left_ok_or_right)
                 gravity = Gravity.CENTER
                 setLineSpacing(px(2).toFloat(), 1f)
                 setPadding(0, 0, 0, px(12))
@@ -122,7 +122,7 @@ object PinPad {
                         setImageResource(icon)
                         scaleType = android.widget.ImageView.ScaleType.CENTER_INSIDE
                         setPadding(px(10), px(10), px(10), px(10))
-                        contentDescription = if (column == 0) "Delete" else "Cancel"
+                        contentDescription = if (column == 0) str(R.string.delete) else str(R.string.cancel)
                     }
                 } else {
                     text(22f, R.color.text_primary).apply {

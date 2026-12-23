@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The language these words are in, as a two-letter code. Dates are written in the TV's own locale only when it matches. -->
+    <string name="core_language">en</string>
+    <!-- What to call this language when asking the AI to answer in it. Empty for English. -->
+    <string name="core_ai_language"></string>
+    <!-- Date patterns (java.time.format.DateTimeFormatter): "Nov 26" and "Thu, Nov 26". -->
+    <string name="core_date_short">MMM d</string>
+    <string name="core_date_weekday">EEE, MMM d</string>
+    <string name="core_am">AM</string>
+    <string name="core_pm">PM</string>
+    <!-- An hour on its own, "3 PM". -->
+    <string name="core_hour">%1$s %2$s</string>
+    <!-- That hour as it follows "from" or "around"; the first is for one o'clock, which some languages treat differently. -->
+    <string name="core_at_hour_one">%1$s</string>
+    <string name="core_at_hour">%1$s</string>
+
+    <!-- MoonPhase -->
+    <string name="core_new_moon">New Moon</string>
+    <string name="core_waxing_crescent">Waxing Crescent</string>
+    <string name="core_first_quarter">First Quarter</string>
+    <string name="core_waxing_gibbous">Waxing Gibbous</string>
+    <string name="core_full_moon">Full Moon</string>
+    <string name="core_waning_gibbous">Waning Gibbous</string>
+    <string name="core_last_quarter">Last Quarter</string>
+    <string name="core_waning_crescent">Waning Crescent</string>
+
+    <!-- AlertStyle -->
+    <string name="core_until">until %1$s</string>
+
+    <!-- WeatherIcons -->
+    <string name="core_clear">Clear</string>
+    <string name="core_mostly_clear">Mostly clear</string>
+    <string name="core_partly_cloudy">Partly cloudy</string>
+    <string name="core_overcast">Overcast</string>
+    <string name="core_fog">Fog</string>
+    <string name="core_drizzle">Drizzle</string>
+    <string name="core_freezing_drizzle">Freezing drizzle</string>
+    <string name="core_light_rain">Light rain</string>
+    <string name="core_rain">Rain</string>
+    <string name="core_heavy_rain">Heavy rain</string>
+    <string name="core_freezing_rain">Freezing rain</string>
+    <string name="core_light_snow">Light snow</string>
+    <string name="core_snow">Snow</string>
+    <string name="core_heavy_snow">Heavy snow</string>
+    <string name="core_snow_grains">Snow grains</string>
+    <string name="core_showers">Showers</string>
+    <string name="core_snow_showers">Snow showers</string>
+    <string name="core_thunderstorm">Thunderstorm</string>
+    <string name="core_thunderstorm_with_hail">Thunderstorm with hail</string>
+    <string name="core_unknown">Unknown</string>
+
+    <!-- RadarTiles -->
+    <string name="core_dark">Dark</string>
+    <string name="core_light">Light</string>
+    <string name="core_satellite">Satellite</string>
+    <string name="core_streets">Streets</string>
+    <string name="core_topo">Topo</string>
+</resources>

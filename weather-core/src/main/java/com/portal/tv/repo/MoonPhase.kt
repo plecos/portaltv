@@ -1,5 +1,6 @@
 package com.portal.tv.repo
 
+import com.portal.tv.text.str
 import java.time.Instant
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
@@ -9,6 +10,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlin.math.tan
+import net.getportaltv.weather.core.R
 
 /**
  * The moon's phase and rise and set times, worked out on the TV. Open-Meteo has no moon data.
@@ -23,9 +25,9 @@ object MoonPhase {
     const val SYNODIC_DAYS = 29.530588853
 
     /** The eight named phases, in order from new moon. */
-    val NAMES = listOf(
-        "New Moon", "Waxing Crescent", "First Quarter", "Waxing Gibbous",
-        "Full Moon", "Waning Gibbous", "Last Quarter", "Waning Crescent"
+    val NAMES get() = listOf(
+        str(R.string.core_new_moon), str(R.string.core_waxing_crescent), str(R.string.core_first_quarter), str(R.string.core_waxing_gibbous),
+        str(R.string.core_full_moon), str(R.string.core_waning_gibbous), str(R.string.core_last_quarter), str(R.string.core_waning_crescent)
     )
 
     /** What the moon looks like at one moment. */

@@ -26,6 +26,7 @@ import com.portal.tv.R
 import com.portal.tv.repo.KidsSchedule
 import com.portal.tv.repo.ProfileManager
 import com.portal.tv.repo.ScheduleLogic
+import com.portal.tv.text.str
 
 /**
  * Runs while a kid has an app open. It shows the time left in a small pill over whatever app is
@@ -100,8 +101,8 @@ class KidsMonitorService : Service() {
                 if (lastWarned != null && left > lastWarned!!.ms) lastWarned = null
                 ScheduleLogic.nextWarning(left, lastWarned)?.let {
                     lastWarned = it
-                    if (it == ScheduleLogic.Warning.FIVE_MINUTES) showBanner("5 minutes left", ScheduleLogic.Tone.YELLOW)
-                    else showBanner("1 minute left", ScheduleLogic.Tone.RED)
+                    if (it == ScheduleLogic.Warning.FIVE_MINUTES) showBanner(str(R.string.n5_minutes_left), ScheduleLogic.Tone.YELLOW)
+                    else showBanner(str(R.string.n1_minute_left), ScheduleLogic.Tone.RED)
                 }
             }
             else -> lockOut()
@@ -238,9 +239,9 @@ class KidsMonitorService : Service() {
             setBackgroundColor(Color.rgb(15, 15, 26))
             isFocusable = true
             isFocusableInTouchMode = true
-            addView(label(44f, bold = true).apply { text = "Time to take a break"; gravity = Gravity.CENTER })
+            addView(label(44f, bold = true).apply { text = str(R.string.time_take_break); gravity = Gravity.CENTER })
             addView(label(22f).apply {
-                text = "Going back to Portal…"
+                text = str(R.string.going_back_portal)
                 gravity = Gravity.CENTER
                 setPadding(0, dp(12), 0, 0)
             })
@@ -261,12 +262,12 @@ class KidsMonitorService : Service() {
     private fun notification(): Notification {
         val manager = getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL, "Kids schedule", NotificationManager.IMPORTANCE_MIN)
+            NotificationChannel(CHANNEL, str(R.string.kids_schedule), NotificationManager.IMPORTANCE_MIN)
         )
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle("Portal is watching the clock")
-            .setContentText("Reminding about the time left while an app is open")
+            .setContentTitle(str(R.string.portal_watching_clock))
+            .setContentText(str(R.string.reminding_about_time_left_while_app_open))
             .setOngoing(true)
             .build()
     }

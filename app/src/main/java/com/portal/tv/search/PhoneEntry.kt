@@ -1,5 +1,7 @@
 package com.portal.tv.search
 
+import com.portal.tv.R
+import com.portal.tv.text.str
 import java.io.BufferedInputStream
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
@@ -106,16 +108,16 @@ class PhoneEntry(
 
         /** Answers [request]: the form for the right path, its value once sent, and "not found" for anything else. */
         fun respond(request: Request?, token: String, title: String): Response {
-            if (request == null) return Response(400, message("Something went wrong. Scan the code again."))
-            if (request.path.substringBefore('?') != "/$token") return Response(404, message("Not found."))
+            if (request == null) return Response(400, message(str(R.string.something_went_wrong_scan_code_again)))
+            if (request.path.substringBefore('?') != "/$token") return Response(404, message(str(R.string.not_found)))
             return when (request.method) {
                 "GET" -> Response(200, form(title))
                 "POST" -> {
                     val value = formValue(request.body)
-                    if (value.isNullOrEmpty()) Response(200, form(title, "Paste the key first."))
-                    else Response(200, message("Saved. You can close this page and go back to the TV."), value)
+                    if (value.isNullOrEmpty()) Response(200, form(title, str(R.string.paste_key_first)))
+                    else Response(200, message(str(R.string.saved_you_can_close_page_and_go_back_tv)), value)
                 }
-                else -> Response(405, message("Not allowed."))
+                else -> Response(405, message(str(R.string.not_allowed)))
             }
         }
 
@@ -138,9 +140,9 @@ class PhoneEntry(
         private fun form(title: String, problem: String? = null): String =
             "<!DOCTYPE html><html><head><title>Portal</title>$STYLE</head><body>" +
                 "<h1>${escape(title)}</h1>" +
-                (if (problem != null) "<p>${escape(problem)}</p>" else "<p>Paste it below and press Save. It goes straight to your TV.</p>") +
+                (if (problem != null) "<p>${escape(problem)}</p>" else "<p>${escape(str(R.string.paste_below_and_press_save_goes_straight))}</p>") +
                 "<form method=\"post\"><textarea name=\"value\" rows=\"4\" autocomplete=\"off\" autocorrect=\"off\" " +
-                "autocapitalize=\"off\" spellcheck=\"false\" required></textarea><button type=\"submit\">Save</button></form>" +
+                "autocapitalize=\"off\" spellcheck=\"false\" required></textarea><button type=\"submit\">${escape(str(R.string.save))}</button></form>" +
                 "</body></html>"
 
         private fun message(text: String): String =

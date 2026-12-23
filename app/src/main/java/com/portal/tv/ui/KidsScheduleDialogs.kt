@@ -1,9 +1,12 @@
 package com.portal.tv.ui
 
 import android.content.Context
+import com.portal.tv.R
 import com.portal.tv.data.Profile
 import com.portal.tv.repo.KidsSchedule
 import com.portal.tv.repo.ScheduleLogic
+import com.portal.tv.text.str
+import com.portal.tv.text.strCount
 
 /** The dialogs for setting a kid profile's schedule, and for a parent to unlock a locked profile. */
 object KidsScheduleDialogs {
@@ -23,17 +26,17 @@ object KidsScheduleDialogs {
         val c = KidsSchedule.config(context, profile.id)
         val items = mutableListOf<Pair<String, () -> Unit>>()
 
-        items += "Daily limit: ${KidsSchedule.limitLabel(c.limitMinutes)}" to {
-            pick(context, "Daily limit", LIMITS.map { KidsSchedule.limitLabel(it) }, LIMITS.indexOf(c.limitMinutes),
+        items += str(R.string.daily_limit_2, KidsSchedule.limitLabel(c.limitMinutes)) to {
+            pick(context, str(R.string.daily_limit), LIMITS.map { KidsSchedule.limitLabel(it) }, LIMITS.indexOf(c.limitMinutes),
                 onCancel = { edit(context, profile, onChanged) }) {
                 KidsSchedule.setLimit(context, profile.id, LIMITS[it])
                 changed(context, profile, onChanged)
             }
         }
-        items += "Bedtime: ${if (c.hasBedtime) "starts ${KidsSchedule.timeLabel(c.bedStart)}" else "Off"}" to {
-            val labels = listOf("Off") + BEDTIMES.map { KidsSchedule.timeLabel(it) }
+        items += (if (c.hasBedtime) str(R.string.bedtime_starts_2, KidsSchedule.timeLabel(c.bedStart)) else str(R.string.bedtime_off)) to {
+            val labels = listOf(str(R.string.off)) + BEDTIMES.map { KidsSchedule.timeLabel(it) }
             val current = if (c.hasBedtime) BEDTIMES.indexOf(c.bedStart) + 1 else 0
-            pick(context, "Bedtime starts", labels, current,
+            pick(context, str(R.string.bedtime_starts), labels, current,
                 onCancel = { edit(context, profile, onChanged) }) { index ->
                 if (index == 0) KidsSchedule.setBedtime(context, profile.id, ScheduleLogic.OFF, ScheduleLogic.OFF)
                 else KidsSchedule.setBedtime(
@@ -43,8 +46,8 @@ object KidsScheduleDialogs {
             }
         }
         if (c.hasBedtime) {
-            items += "Wake-up time: ${KidsSchedule.timeLabel(c.bedEnd)}" to {
-                pick(context, "Apps come back at", WAKE_TIMES.map { KidsSchedule.timeLabel(it) },
+            items += str(R.string.wake_up_time, KidsSchedule.timeLabel(c.bedEnd)) to {
+                pick(context, str(R.string.apps_come_back_at), WAKE_TIMES.map { KidsSchedule.timeLabel(it) },
                     WAKE_TIMES.indexOf(c.bedEnd), onCancel = { edit(context, profile, onChanged) }) {
                     KidsSchedule.setBedtime(context, profile.id, c.bedStart, WAKE_TIMES[it])
                     changed(context, profile, onChanged)
@@ -52,7 +55,7 @@ object KidsScheduleDialogs {
             }
         }
         if (!c.isEmpty) {
-            items += "Remove all limits" to {
+            items += str(R.string.remove_all_limits) to {
                 KidsSchedule.setLimit(context, profile.id, 0)
                 KidsSchedule.setBedtime(context, profile.id, ScheduleLogic.OFF, ScheduleLogic.OFF)
                 changed(context, profile, onChanged)
@@ -60,9 +63,9 @@ object KidsScheduleDialogs {
         }
 
         PortalDialog.Builder(context)
-            .setTitle("${profile.name}'s schedule")
+            .setTitle(str(R.string.schedule, profile.name))
             .setItems(items.map { it.first }.toTypedArray()) { _, which -> items[which].second() }
-            .setNegativeButton("Done", null)
+            .setNegativeButton(str(R.string.done), null)
             .show()
     }
 
@@ -82,7 +85,7 @@ object KidsScheduleDialogs {
                 dialog.dismiss()
                 onPick(which)
             }
-            .setNegativeButton("Cancel") { _, _ -> onCancel() }
+            .setNegativeButton(str(R.string.cancel)) { _, _ -> onCancel() }
             .show()
     }
 
@@ -90,9 +93,9 @@ object KidsScheduleDialogs {
     private val EXTRA_TIME_STEPS = (1..16).map { it * 15 }
 
     private fun durationLabel(minutes: Int): String = when {
-        minutes < 60 -> "$minutes minutes"
-        minutes % 60 == 0 -> if (minutes == 60) "1 hour" else "${minutes / 60} hours"
-        else -> "${minutes / 60} hr ${minutes % 60} min"
+        minutes < 60 -> strCount(R.plurals.minute, minutes, minutes)
+        minutes % 60 == 0 -> strCount(R.plurals.hour, minutes / 60, minutes / 60)
+        else -> str(R.string.hr_min, minutes / 60, minutes % 60)
     }
 
     /**
@@ -103,33 +106,33 @@ object KidsScheduleDialogs {
         context: Context, profile: Profile, status: ScheduleLogic.Status,
         onSwitchProfile: () -> Unit, onChanged: () -> Unit
     ) {
-        PinDialogs.verify(context, "Parent PIN to unlock") {
+        PinDialogs.verify(context, str(R.string.parent_pin_unlock)) {
             val bedtime = status is ScheduleLogic.Status.Bedtime
             val options = mutableListOf<Pair<String, () -> Unit>>()
-            options += "Add more time" to { pickExtraTime(context, profile, bedtime, onChanged) }
-            if (bedtime) options += "Dismiss lock until morning" to {
+            options += str(R.string.add_more_time) to { pickExtraTime(context, profile, bedtime, onChanged) }
+            if (bedtime) options += str(R.string.dismiss_lock_until_morning) to {
                 KidsSchedule.skipBedtime(context, profile.id)
                 onChanged()
             }
-            options += "Switch profile (keeps the lock)" to onSwitchProfile
+            options += str(R.string.switch_profile_keeps_lock) to onSwitchProfile
             PortalDialog.Builder(context)
-                .setTitle("Unlock ${profile.name}")
+                .setTitle(str(R.string.unlock, profile.name))
                 .setItems(options.map { it.first }.toTypedArray()) { _, which -> options[which].second() }
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(str(R.string.cancel), null)
                 .show()
         }
     }
 
     private fun pickExtraTime(context: Context, profile: Profile, bedtime: Boolean, onChanged: () -> Unit) {
         PortalDialog.Builder(context)
-            .setTitle("Add how much time?")
+            .setTitle(str(R.string.add_how_much_time))
             .setItems(EXTRA_TIME_STEPS.map { durationLabel(it) }.toTypedArray()) { _, which ->
                 val minutes = EXTRA_TIME_STEPS[which]
                 if (bedtime) KidsSchedule.extendBedtime(context, profile.id, minutes)
                 else KidsSchedule.addMinutes(context, profile.id, minutes)
                 onChanged()
             }
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton(str(R.string.cancel), null)
             .show()
     }
 }

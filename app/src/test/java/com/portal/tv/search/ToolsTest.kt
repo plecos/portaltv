@@ -1,5 +1,6 @@
 package com.portal.tv.search
 
+import com.portal.tv.text.TestStrings
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -8,6 +9,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ToolsTest {
+
+    init { TestStrings.use() }
 
     private fun names(tools: org.json.JSONArray) =
         (0 until tools.length()).map { tools.getJSONObject(it).getJSONObject("function").getString("name") }

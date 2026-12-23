@@ -7,11 +7,13 @@ import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.LifecycleCoroutineScope
+import com.portal.tv.R
 import com.portal.tv.support.SupportReminder
 import com.portal.tv.support.Supporters
 import com.portal.tv.support.Tip
 import com.portal.tv.support.TipResult
 import com.portal.tv.support.TipStore
+import com.portal.tv.text.str
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -32,8 +34,8 @@ object SupportDialogs {
             val prices = store.prices()
             if (prices.size < Tip.entries.size) {
                 PortalDialog.Builder(activity)
-                    .setTitle("Tips aren't available")
-                    .setMessage("Google Play isn't offering tips on this TV right now. Thank you for thinking of it.")
+                    .setTitle(str(R.string.tips_arent_available))
+                    .setMessage(str(R.string.google_play_isnt_offering_tips_on_tv))
                     .setPositiveButton("OK", null)
                     .show()
                 onClosed()
@@ -41,11 +43,11 @@ object SupportDialogs {
             }
             var chosen = false
             PortalDialog.Builder(activity)
-                .setTitle("Support Portal")
-                .setMessage("Portal is free and stays free. A tip through Google Play helps keep it going, and unlocks nothing.")
+                .setTitle(str(R.string.support_portal))
+                .setMessage(str(R.string.portal_free_and_stays_free_tip_through))
                 .setItems(arrayOf(
-                    "${prices[Tip.SMALL]}  ·  A thank-you tip",
-                    "${prices[Tip.LISTED]}  ·  A tip, with a name you choose on the thank-you page",
+                    str(R.string.thank_you_tip, prices[Tip.SMALL]),
+                    str(R.string.tip_with_name_you_choose_on_thank_you, prices[Tip.LISTED]),
                 )) { _, which ->
                     val tip = if (which == 0) Tip.SMALL else Tip.LISTED
                     chosen = true
@@ -54,7 +56,7 @@ object SupportDialogs {
                         onClosed()
                     }
                 }
-                .setNegativeButton("Not now", null)
+                .setNegativeButton(str(R.string.not_now), null)
                 .setOnDismissListener { if (!chosen) onClosed() }
                 .show()
         }
@@ -67,8 +69,8 @@ object SupportDialogs {
         // Counted as shown from the start, so leaving Portal with it open doesn't bring it straight back.
         SupportReminder.later(activity)
         return PortalDialog.Builder(activity)
-            .setTitle("Enjoying Portal? Help keep it going")
-            .setItems(arrayOf("Rate it on Google Play", "Leave a tip", "Not now", "Don't ask again")) { _, which ->
+            .setTitle(str(R.string.enjoying_portal_help_keep_going))
+            .setItems(arrayOf(str(R.string.rate_on_google_play), str(R.string.leave_tip), str(R.string.not_now), str(R.string.dont_ask_again))) { _, which ->
                 when (which) {
                     0 -> {
                         SupportReminder.stop(activity)
@@ -92,8 +94,8 @@ object SupportDialogs {
             askName(activity, given.orderId, onNamed)
         } else {
             PortalDialog.Builder(activity)
-                .setTitle("Thank you!")
-                .setMessage("Your tip helps keep Portal going.")
+                .setTitle(str(R.string.thank_you))
+                .setMessage(str(R.string.your_tip_helps_keep_portal_going))
                 .setPositiveButton("OK", null)
                 .show()
         }
@@ -103,8 +105,8 @@ object SupportDialogs {
         when (result) {
             is TipResult.Given -> thank(activity, result, onNamed)
             TipResult.Pending -> PortalDialog.Builder(activity).also { SupportReminder.stop(activity) }
-                .setTitle("Thank you!")
-                .setMessage("Google Play will finish the payment. Portal will say thank you properly when it has gone through.")
+                .setTitle(str(R.string.thank_you))
+                .setMessage(str(R.string.google_play_will_finish_payment_portal))
                 .setPositiveButton("OK", null)
                 .show()
             TipResult.Cancelled -> Unit
@@ -119,14 +121,14 @@ object SupportDialogs {
     fun askName(activity: FragmentActivity, orderId: String, onNamed: () -> Unit = {}) {
         if (!Supporters.canSend()) {
             PortalDialog.Builder(activity)
-                .setTitle("Thank you!")
-                .setMessage("Your tip helps keep Portal going. Adding names to the thank-you page isn't open yet; you can add yours from About later.")
+                .setTitle(str(R.string.thank_you))
+                .setMessage(str(R.string.your_tip_helps_keep_portal_going_adding))
                 .setPositiveButton("OK", null)
                 .show()
             return
         }
         val input = EditText(activity).apply {
-            hint = "Your name, as it should be shown"
+            hint = str(R.string.your_name_as_should_shown)
             setSingleLine(true)
             filters = arrayOf(android.text.InputFilter.LengthFilter(Supporters.MAX_NAME))
             val pad = dp(activity, 16)
@@ -138,16 +140,15 @@ object SupportDialogs {
             addView(input)
         }
         PortalDialog.Builder(activity)
-            .setTitle("Thank you! Add your name?")
+            .setTitle(str(R.string.thank_you_add_your_name))
             .setMessage(
-                "Your name can go on the thank-you page at getportaltv.net/thanks and in Portal's About. Use any name you like, " +
-                    "such as a first name or a nickname: it will be public. Portal's developer reads each one before it is listed."
+                str(R.string.your_name_can_go_on_thank_you_page_at)
             )
             .setView(box)
-            .setPositiveButton("Send") { _, _ ->
+            .setPositiveButton(str(R.string.send)) { _, _ ->
                 val name = Supporters.clean(input.text.toString())
                 if (name == null) {
-                    Toast.makeText(activity, "No name to send. You can add one from About later.", Toast.LENGTH_LONG).show()
+                    Toast.makeText(activity, str(R.string.no_name_send_you_can_add_one_from_about), Toast.LENGTH_LONG).show()
                     return@setPositiveButton
                 }
                 val app = activity.applicationContext
@@ -156,26 +157,26 @@ object SupportDialogs {
                     if (sent) Supporters.forget(app, orderId)
                     Toast.makeText(
                         app,
-                        if (sent) "Thanks, $name! Your name will be listed once it has been checked."
-                        else "Couldn't send your name. You can try again from About.",
+                        if (sent) str(R.string.thanks_your_name_will_listed_once_has, name)
+                        else str(R.string.couldnt_send_your_name_you_can_try_again),
                         Toast.LENGTH_LONG
                     ).show()
                     onNamed()
                 }
             }
-            .setNeutralButton("Don't list me") { _, _ ->
+            .setNeutralButton(str(R.string.dont_list_me)) { _, _ ->
                 Supporters.forget(activity, orderId)
                 onNamed()
             }
-            .setNegativeButton("Not now", null)
+            .setNegativeButton(str(R.string.not_now), null)
             .show()
     }
 
     /** The people who supported Portal and chose to be listed. */
     fun showSupporters(activity: FragmentActivity, names: List<String>) {
         PortalDialog.Builder(activity)
-            .setTitle("Thank you, supporters")
-            .setMessage("These people left a tip to keep Portal going:\n\n" + names.joinToString("\n"))
+            .setTitle(str(R.string.thank_you_supporters))
+            .setMessage(str(R.string.these_people_left_tip_keep_portal_going) + names.joinToString("\n"))
             .setBodyMaxHeightFraction(0.6f)
             .setPositiveButton("OK", null)
             .show()

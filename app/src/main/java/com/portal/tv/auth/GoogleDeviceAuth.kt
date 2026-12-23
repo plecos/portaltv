@@ -3,6 +3,8 @@ package com.portal.tv.auth
 import android.content.Context
 import com.portal.tv.search.SecretStore
 import com.portal.tv.BuildConfig
+import com.portal.tv.R
+import com.portal.tv.text.str
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -111,12 +113,12 @@ object GoogleDeviceAuth {
                 "" -> return fetchProfile(json.getString("access_token"))
                 "authorization_pending" -> Unit
                 "slow_down" -> interval += 5
-                "access_denied" -> throw AuthException("Sign-in was declined")
-                "expired_token" -> throw AuthException("The code expired")
-                else -> throw AuthException(json.optString("error_description", "Sign-in failed"))
+                "access_denied" -> throw AuthException(str(R.string.sign_in_declined))
+                "expired_token" -> throw AuthException(str(R.string.code_expired))
+                else -> throw AuthException(json.optString("error_description", str(R.string.sign_in_failed)))
             }
         }
-        throw AuthException("The code expired")
+        throw AuthException(str(R.string.code_expired))
     }
 
     private suspend fun fetchProfile(accessToken: String): GoogleProfile =
@@ -151,7 +153,7 @@ object GoogleDeviceAuth {
             val stream = if (conn.responseCode in 200..299) conn.inputStream else conn.errorStream
             val text = stream?.bufferedReader()?.readText().orEmpty()
             if (conn.responseCode !in 200..299 && !allowErrors) {
-                throw AuthException("Google returned ${conn.responseCode}")
+                throw AuthException(str(R.string.google_returned, conn.responseCode))
             }
             return JSONObject(text.ifEmpty { "{}" })
         } finally {

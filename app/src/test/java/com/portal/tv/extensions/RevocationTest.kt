@@ -1,5 +1,6 @@
 package com.portal.tv.extensions
 
+import com.portal.tv.text.TestStrings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -7,6 +8,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class RevocationTest {
+
+    init { TestStrings.use() }
 
     private val line = CatalogRevocation("a.b", null, null, "Stole data")
 

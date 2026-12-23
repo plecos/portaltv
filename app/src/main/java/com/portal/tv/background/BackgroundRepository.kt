@@ -4,6 +4,8 @@ import android.content.Context
 import android.graphics.Color
 import android.media.MediaMetadataRetriever
 import android.util.Log
+import com.portal.tv.R
+import com.portal.tv.text.str
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -39,8 +41,8 @@ class BackgroundRepository(
          */
         fun availableVideos(context: Context): List<VideoChoice> {
             val files = (context.assets.list("backgrounds") ?: emptyArray()).toList()
-            val bundled = orderVideoNames(files).map { VideoChoice(it, labelFor(it)) }
-                .ifEmpty { listOf(VideoChoice(DEFAULT_VIDEO, "Default")) }
+            val bundled = orderVideoNames(files).map { VideoChoice(it, nameFor(it)) }
+                .ifEmpty { listOf(VideoChoice(DEFAULT_VIDEO, str(R.string.default_text))) }
             // Videos the user downloaded follow the bundled ones.
             val downloaded = com.portal.tv.video.DownloadedVideos.withUse(context, com.portal.tv.video.DownloadedVideos.USE_BACKGROUND)
                 .map { VideoChoice(it.file, it.title) }
@@ -62,6 +64,23 @@ class BackgroundRepository(
                 .trim()
                 .split(Regex("\\s+"))
                 .joinToString(" ") { w -> w.replaceFirstChar { it.uppercase() } }
+
+        /** What a video is called on screen: [labelFor], with the names of the ones that come with Portal in the TV's language. */
+        internal fun nameFor(asset: String): String {
+            val label = labelFor(asset)
+            val number = label.takeLastWhile { it.isDigit() }
+            val word = when (label.dropLast(number.length).trim().lowercase()) {
+                "aquarium" -> str(R.string.aquarium)
+                "aurora" -> str(R.string.aurora)
+                "space" -> str(R.string.space)
+                "christmas" -> str(R.string.christmas)
+                "halloween" -> str(R.string.halloween)
+                "newyears" -> str(R.string.new_years)
+                "thanksgiving" -> str(R.string.thanksgiving)
+                else -> return label
+            }
+            return "$word $number".trim()
+        }
 
         internal fun naturalCompare(a: String, b: String): Int {
             val parts = Regex("\\d+|\\D+")
@@ -136,7 +155,7 @@ class BackgroundRepository(
          */
         fun birthdayVideos(context: Context): List<VideoChoice> {
             val bundled = (context.assets.list("backgrounds") ?: emptyArray()).contains(BIRTHDAY_VIDEO)
-            return listOfNotNull(if (bundled) VideoChoice(BIRTHDAY_VIDEO, "Birthday") else null) +
+            return listOfNotNull(if (bundled) VideoChoice(BIRTHDAY_VIDEO, str(R.string.birthday)) else null) +
                 com.portal.tv.video.DownloadedVideos.withUse(context, com.portal.tv.video.DownloadedVideos.USE_BIRTHDAY)
                     .map { VideoChoice(it.file, it.title) }
         }

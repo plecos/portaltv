@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Latin American Spanish. Neutral wording for the whole region, speaking to the viewer as "tú". Brand names, commands and web addresses stay as they are. -->
+<resources>
+    <string name="core_language">es</string>
+    <string name="core_ai_language">Latin American Spanish</string>
+    <string name="core_date_short">d \'de\' MMM</string>
+    <string name="core_date_weekday">EEE d \'de\' MMM</string>
+    <string name="core_am">a.m.</string>
+    <string name="core_pm">p.m.</string>
+    <string name="core_hour">%1$s %2$s</string>
+    <string name="core_at_hour_one">la %1$s</string>
+    <string name="core_at_hour">las %1$s</string>
+
+    <!-- MoonPhase -->
+    <string name="core_new_moon">Luna nueva</string>
+    <string name="core_waxing_crescent">Luna creciente</string>
+    <string name="core_first_quarter">Cuarto creciente</string>
+    <string name="core_waxing_gibbous">Gibosa creciente</string>
+    <string name="core_full_moon">Luna llena</string>
+    <string name="core_waning_gibbous">Gibosa menguante</string>
+    <string name="core_last_quarter">Cuarto menguante</string>
+    <string name="core_waning_crescent">Luna menguante</string>
+
+    <!-- AlertStyle -->
+    <string name="core_until">hasta: %1$s</string>
+
+    <!-- WeatherIcons -->
+    <string name="core_clear">Despejado</string>
+    <string name="core_mostly_clear">Mayormente despejado</string>
+    <string name="core_partly_cloudy">Parcialmente nublado</string>
+    <string name="core_overcast">Nublado</string>
+    <string name="core_fog">Niebla</string>
+    <string name="core_drizzle">Llovizna</string>
+    <string name="core_freezing_drizzle">Llovizna helada</string>
+    <string name="core_light_rain">Lluvia ligera</string>
+    <string name="core_rain">Lluvia</string>
+    <string name="core_heavy_rain">Lluvia intensa</string>
+    <string name="core_freezing_rain">Lluvia helada</string>
+    <string name="core_light_snow">Nevada ligera</string>
+    <string name="core_snow">Nieve</string>
+    <string name="core_heavy_snow">Nevada intensa</string>
+    <string name="core_snow_grains">Granos de nieve</string>
+    <string name="core_showers">Chubascos</string>
+    <string name="core_snow_showers">Chubascos de nieve</string>
+    <string name="core_thunderstorm">Tormenta eléctrica</string>
+    <string name="core_thunderstorm_with_hail">Tormenta eléctrica con granizo</string>
+    <string name="core_unknown">Desconocido</string>
+
+    <!-- RadarTiles -->
+    <string name="core_dark">Oscuro</string>
+    <string name="core_light">Claro</string>
+    <string name="core_satellite">Satélite</string>
+    <string name="core_streets">Calles</string>
+    <string name="core_topo">Topográfico</string>
+</resources>

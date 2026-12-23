@@ -5,8 +5,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.time.LocalDate
 import java.time.Month
-import java.time.format.TextStyle
-import java.util.Locale
+import com.portal.tv.text.Dates
 
 /**
  * The household's birthdays. They are shared by every profile, since a birthday
@@ -22,7 +21,7 @@ object BirthdayStore {
     data class Birthday(val id: Int, val name: String, val month: Int, val day: Int) {
         /** "Mar 14" */
         val dateLabel: String
-            get() = "${Month.of(month).getDisplayName(TextStyle.SHORT, Locale.getDefault())} $day"
+            get() = Dates.short(month, day)
     }
 
     private fun prefs(context: Context) =

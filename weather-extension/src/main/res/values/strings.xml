@@ -2,7 +2,180 @@
 <resources>
     <!-- "Portal" is allowed in this name because the package is reserved for Portal's own apps: Portal only uses it
          when Portal's own key signed it. Keep it short: it is a button in Settings, Weather. -->
-    <string name="app_name">Portal TV Weather</string>
-    <string name="ext_name">Portal TV Weather</string>
+    <string name="app_name" translatable="false">Portal TV Weather</string>
+    <string name="ext_name" translatable="false">Portal TV Weather</string>
     <string name="ext_description">The weather that comes with Portal: the weather page, the forecast from Open-Meteo, US alerts from the National Weather Service and radar.</string>
+
+    <!-- Geocoder -->
+    <string name="search_failed">Search failed</string>
+
+    <!-- Http -->
+    <string name="server_error">Server error</string>
+    <string name="timed_out">Timed out</string>
+    <string name="no_connection">No connection</string>
+
+    <!-- InfoActivity -->
+    <string name="portal_tv_installed">Portal TV is installed</string>
+    <string name="open_see_weather_if_isnt_showing_choose">Open it to see the weather. If it isn\'t showing, choose Portal TV Weather in Portal\'s Settings, Weather.</string>
+    <string name="open_portal_tv">Open Portal TV</string>
+    <string name="get_portal_tv">Get Portal TV</string>
+    <string name="free_quieter_home_screen_for_android_tv_2">A free, quieter home screen for Android TV and Google TV. No ads, no tracking.</string>
+    <string name="get_on_google_play">Get it on Google Play</string>
+    <string name="free_quieter_home_screen_for_android_tv">A free, quieter home screen for Android TV and Google TV. Scan a code with your phone to get it.</string>
+
+    <!-- NwsAlertsSource -->
+    <string name="weather_error">Weather error</string>
+    <string name="weather_alert">Weather alert</string>
+
+    <!-- PortalHost -->
+    <string name="isnt_portal_tv_weather_wont_work_with">This isn\'t Portal TV, so the weather won\'t work with it</string>
+
+    <!-- RadarSource -->
+    <string name="no_radar">No radar</string>
+    <string name="bad_window">Bad window</string>
+    <string name="bad_picture">Bad picture</string>
+    <string name="no_picture">No picture</string>
+
+    <!-- WeatherService -->
+    <string name="no_place">No place</string>
+    <string name="no_search">No search</string>
+    <string name="unknown_question">Unknown question</string>
+
+    <!-- DayNote -->
+    <string name="chance">%1$s%% chance of %2$s</string>
+    <string name="around">%1$s around %2$s</string>
+    <string name="about_2">%1$s, about %2$s</string>
+    <string name="in">%.1f in</string>
+    <string name="in_2">%.2f in</string>
+    <string name="midnight">midnight</string>
+    <string name="to">%1$s to %2$s</string>
+    <string name="rain_and_snow">rain and snow</string>
+    <string name="snow_2">snow</string>
+    <string name="rain_2">rain</string>
+    <string name="about">, about %1$s</string>
+    <string name="from_changing_around">%1$s from %2$s, changing to %3$s around %4$s</string>
+    <string name="changing_around">%1$s, changing to %2$s around %3$s</string>
+    <string name="with_brief_around">%1$s, with brief %2$s around %3$s</string>
+    <string name="most_day">%1$s most of the day</string>
+    <string name="on_and_off_mostly">%1$s on and off, mostly %2$s</string>
+    <string name="on_and_off">%1$s on and off</string>
+    <string name="rain">%1$s rain</string>
+    <string name="snow">%1$s snow</string>
+    <string name="and">" and "</string>
+    <string name="wind_km_h">Wind %1$s km/h</string>
+    <string name="wind_mph">Wind %1$s mph</string>
+
+    <!-- HostClient -->
+    <string name="portal_didnt_answer">Portal didn\'t answer</string>
+    <string name="page_isnt_allowed">this page isn\'t allowed</string>
+    <string name="there_no_weather_yet">there is no weather yet</string>
+    <string name="too_many_requests">too many requests</string>
+    <string name="portals_answer_couldnt_read">Portal\'s answer couldn\'t be read</string>
+
+    <!-- RadarView -->
+    <string name="saved_as_your_location">Saved as your location</string>
+    <string name="portal_wouldnt_change_location">Portal wouldn\'t change the location</string>
+    <string name="move_map_first_then_save_spot">Move the map first, then save the spot</string>
+    <string name="map_2">Map: %1$s</string>
+    <string name="radar_unavailable">Radar unavailable</string>
+    <string name="loading_radar">Loading radar…</string>
+    <string name="paused">"  ·  paused"</string>
+    <string name="map">"%1$s  ·  Map: %2$s"</string>
+    <string name="radar">Radar</string>
+    <string name="arrows_move_map_ok_or_back_stop">"Arrows move the map  ·  OK or Back to stop"</string>
+
+    <!-- WeatherPageFragment -->
+    <string name="refresh">Refresh</string>
+    <string name="updated">Updated %1$s</string>
+    <string name="couldnt_refresh">" · couldn't refresh"</string>
+    <string name="refreshing">Refreshing…</string>
+    <string name="loading">Loading…</string>
+    <string name="couldnt_load_weather">Couldn\'t load the weather: %1$s</string>
+    <string name="error">error</string>
+    <string name="updated_couldnt_refresh">Updated %1$s · couldn\'t refresh</string>
+    <string name="just_now">just now</string>
+    <string name="min_ago">%1$s min ago</string>
+    <string name="hr_ago">%1$s hr ago</string>
+    <plurals name="day_ago">
+        <item quantity="one">%1$s day ago</item>
+        <item quantity="other">%1$s days ago</item>
+    </plurals>
+    <string name="weather_2">Weather · %1$s</string>
+    <string name="weather">Weather</string>
+    <string name="feels_like">Feels like %1$s</string>
+    <string name="humidity">Humidity %1$s%%</string>
+    <string name="wind">Wind %1$s %2$s</string>
+    <string name="no_rain_or_snow_expected_today">No rain or snow expected today</string>
+    <string name="now">Now</string>
+    <string name="today_2">Today</string>
+    <string name="what_do">"\n\nWhat to do: "</string>
+    <string name="area">"\n\nArea: "</string>
+    <string name="sunrise">Sunrise</string>
+    <string name="sunset">Sunset</string>
+    <string name="peak">"  ·  peak %1$s"</string>
+    <string name="uv_index">UV index</string>
+    <string name="wind_gusts">Wind gusts</string>
+    <string name="cloud_cover">Cloud cover</string>
+    <string name="pressure">Pressure</string>
+    <string name="visibility">Visibility</string>
+    <string name="rain_today">Rain today</string>
+    <string name="air_quality">Air quality</string>
+    <string name="lit_waxing_day_29">"%1$s%% lit  ·  waxing  ·  day %2$s of 29"</string>
+    <string name="lit_waning_day_29">"%1$s%% lit  ·  waning  ·  day %2$s of 29"</string>
+    <string name="today">today</string>
+    <string name="tomorrow">tomorrow</string>
+    <plurals name="in_day">
+        <item quantity="one">in %1$s day</item>
+        <item quantity="other">in %1$s days</item>
+    </plurals>
+    <string name="next">Next %1$s: %2$s (%3$s)</string>
+    <string name="full_moon">full moon</string>
+    <string name="new_moon">new moon</string>
+    <string name="moonrise">Moonrise %1$s</string>
+    <string name="moonset">Moonset %1$s</string>
+    <string name="low">Low</string>
+    <string name="moderate">Moderate</string>
+    <string name="high">High</string>
+    <string name="very_high">Very high</string>
+    <string name="extreme">Extreme</string>
+    <string name="good">Good</string>
+    <string name="unhealthy_for_sensitive_groups">Unhealthy for sensitive groups</string>
+    <string name="unhealthy">Unhealthy</string>
+    <string name="very_unhealthy">Very unhealthy</string>
+    <string name="hazardous">Hazardous</string>
+    <string name="n">N</string>
+    <string name="ne">NE</string>
+    <string name="e">E</string>
+    <string name="se">SE</string>
+    <string name="s">S</string>
+    <string name="sw">SW</string>
+    <string name="w">W</string>
+    <string name="nw">NW</string>
+
+    <!-- activity_info -->
+    <string name="weather_lives_inside_portal_tv">The weather lives inside Portal TV</string>
+    <string name="app_portal_tvs_weather_has_no_screen_its">This app is Portal TV\'s weather. It has no screen of its own: open Portal TV, and the weather is right there.</string>
+    <string name="today_and_week_ahead_on_portals_home">Today and the week ahead on Portal\'s home screen</string>
+    <string name="full_weather_page_with_radar_press_away">A full weather page with radar, a press away</string>
+    <string name="severe_weather_alerts_over_any_app_us">Severe weather alerts over any app (US)</string>
+    <string name="qr_code_for_portal_tv_on_google_play">QR code for Portal TV on Google Play</string>
+    <string name="qr_code_for_getportaltv_net">QR code for getportaltv.net</string>
+
+    <!-- fragment_radar -->
+    <string name="zoom_in">Zoom in</string>
+    <string name="zoom_out">Zoom out</string>
+    <string name="pause_or_play">Pause or play</string>
+    <string name="change_map">Change map</string>
+    <string name="move_map">Move the map</string>
+    <string name="use_spot_as_my_location">Use this spot as my location</string>
+    <string name="close">Close</string>
+
+    <!-- fragment_weather -->
+    <string name="retry">Retry</string>
+    <string name="todays_temperature">Today\'s temperature</string>
+    <string name="next_12_hours">Next 12 hours</string>
+    <string name="full_screen">Full screen</string>
+    <string name="n10_day_forecast">10-day forecast</string>
+    <string name="details">Details</string>
+    <string name="moon">Moon</string>
 </resources>

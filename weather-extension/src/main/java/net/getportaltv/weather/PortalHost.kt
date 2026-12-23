@@ -2,6 +2,7 @@ package net.getportaltv.weather
 
 import android.content.Context
 import android.content.pm.PackageManager
+import com.portal.tv.text.str
 
 /**
  * Whether the app on the other end is the real Portal. The weather extension is signed with Portal's own key, so the real Portal
@@ -18,7 +19,7 @@ internal object PortalHost {
     const val AUTHORITY = "net.getportaltv.host"
 
     /** What is shown and returned when the other end isn't Portal. */
-    const val NOT_PORTAL = "This isn't Portal TV, so the weather won't work with it"
+    val NOT_PORTAL: String get() = str(R.string.isnt_portal_tv_weather_wont_work_with)
 
     /** The decision itself: one of the packages of the other end is signed like this app. Pure, so it can be tested. */
     internal fun trusted(packages: Collection<String>, signedLikeThisApp: (String) -> Boolean): Boolean =

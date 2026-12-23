@@ -1,5 +1,6 @@
 package com.portal.tv.repo
 
+import com.portal.tv.text.TestStrings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -9,6 +10,8 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 
 class MoonPhaseTest {
+
+    init { TestStrings.use() }
 
     private fun ms(iso: String) = Instant.parse(iso).toEpochMilli()
     private val hour = 3_600_000L

@@ -8,6 +8,8 @@ import android.content.pm.PackageInstaller
 import android.content.pm.PackageManager
 import android.util.Log
 import com.portal.tv.BuildConfig
+import com.portal.tv.R
+import com.portal.tv.text.str
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
@@ -71,7 +73,7 @@ object CatalogInstaller {
     ): File = withContext(Dispatchers.IO) {
         val url = version.apkUrl
         if (!url.startsWith("https://") && !(BuildConfig.DEBUG && url.startsWith("http://"))) {
-            throw IOException("The download isn't offered over a secure connection")
+            throw IOException(str(R.string.download_isnt_offered_over_secure))
         }
         val dir = File(context.cacheDir, "catalog_apks").apply { mkdirs() }
         dir.listFiles()?.forEach { it.delete() }
@@ -84,7 +86,7 @@ object CatalogInstaller {
             c.connectTimeout = 10_000
             c.readTimeout = 30_000
             c.setRequestProperty("User-Agent", USER_AGENT)
-            if (c.responseCode != 200) throw IOException("The download answered ${c.responseCode}")
+            if (c.responseCode != 200) throw IOException(str(R.string.download_answered, c.responseCode))
             var reported = 0L
             c.inputStream.use { input ->
                 file.outputStream().use { out ->
@@ -95,7 +97,7 @@ object CatalogInstaller {
                         if (n < 0) break
                         done += n
                         // The catalog says how big it is, so a file that keeps going is not what was listed.
-                        if (done > version.sizeBytes) throw IOException("The download is bigger than what was listed, so it was stopped.")
+                        if (done > version.sizeBytes) throw IOException(str(R.string.download_bigger_than_what_listed_stopped))
                         out.write(buffer, 0, n)
                         digest.update(buffer, 0, n)
                         if (done - reported >= 256 * 1024) { reported = done; onProgress(done, version.sizeBytes) }
@@ -105,20 +107,20 @@ object CatalogInstaller {
             onProgress(done, version.sizeBytes)
         } catch (e: UnknownHostException) {
             file.delete()
-            throw IOException("No connection")
+            throw IOException(str(R.string.no_connection))
         } catch (e: java.net.ConnectException) {
             file.delete()
-            throw IOException("Couldn't reach the download")
+            throw IOException(str(R.string.couldnt_reach_download))
         } catch (e: java.net.SocketTimeoutException) {
             file.delete()
-            throw IOException("The download took too long")
+            throw IOException(str(R.string.download_took_too_long))
         } catch (e: kotlinx.coroutines.CancellationException) {
             // Cancelled by the person: clean up and let the cancellation through as it is, not as an error.
             file.delete()
             throw e
         } catch (e: Exception) {
             file.delete()
-            throw if (e is IOException) e else IOException(e.message ?: "The download failed")
+            throw if (e is IOException) e else IOException(e.message ?: str(R.string.download_failed))
         } finally {
             c.disconnect()
         }
@@ -137,8 +139,8 @@ object CatalogInstaller {
         val pm = context.packageManager
         val flags = PackageManager.GET_SIGNING_CERTIFICATES or PackageManager.GET_META_DATA
         val info = pm.getPackageArchiveInfo(file.path, PackageManager.PackageInfoFlags.of(flags.toLong()))
-            ?: throw IOException("The download isn't a valid app")
-        val app = info.applicationInfo ?: throw IOException("The download isn't a valid app")
+            ?: throw IOException(str(R.string.download_isnt_valid_app))
+        val app = info.applicationInfo ?: throw IOException(str(R.string.download_isnt_valid_app))
         app.sourceDir = file.path
         app.publicSourceDir = file.path
 
@@ -198,7 +200,7 @@ object CatalogInstaller {
             }
         } catch (e: Exception) {
             runCatching { installer.abandonSession(id) }
-            throw IOException(e.message ?: "Android wouldn't take the file")
+            throw IOException(e.message ?: str(R.string.android_wouldnt_take_file))
         }
     }
 
@@ -227,7 +229,7 @@ class CatalogInstallReceiver : BroadcastReceiver() {
             else -> {
                 val why = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)
                 Log.d("Portal", "extension install failed: status $status, $why")
-                CatalogInstaller.report(context, CatalogInstaller.Outcome.Failed("Android couldn't install it${why?.let { ": $it" } ?: ""}"))
+                CatalogInstaller.report(context, CatalogInstaller.Outcome.Failed(str(R.string.android_couldnt_install, why?.let { ": $it" } ?: "")))
             }
         }
     }

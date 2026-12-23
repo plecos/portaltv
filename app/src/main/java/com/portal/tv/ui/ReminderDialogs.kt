@@ -8,18 +8,18 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import com.portal.tv.R
+import com.portal.tv.text.Dates
 import com.portal.tv.data.Profile
 import com.portal.tv.reminders.Reminder
 import com.portal.tv.reminders.ReminderStore
 import com.portal.tv.reminders.ReminderTones
 import com.portal.tv.reminders.TonePlayer
 import com.portal.tv.settings.BirthdayStore
+import com.portal.tv.text.str
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
-import java.time.format.TextStyle
-import java.util.Locale
 
 /**
  * The dialog for adding or changing a reminder. Month, day, hour, minute and repeat are plain buttons that open a list,
@@ -48,7 +48,7 @@ object ReminderDialogs {
         var snooze = existing?.snoozeMinutes ?: 0
 
         val title = EditText(context).apply {
-            hint = "What to remind you of"
+            hint = str(R.string.what_remind_you)
             setSingleLine(true)
             setText(existing?.title.orEmpty())
             setPadding(px(16), px(16), px(16), px(16))
@@ -76,18 +76,18 @@ object ReminderDialogs {
         val toneChip = chip()
         val dismissChip = chip()
         val snoozeChip = chip()
-        val monthNames = java.time.Month.values().map { it.getDisplayName(TextStyle.FULL, Locale.getDefault()) }
+        val monthNames = (1..12).map { Dates.month(it) }
 
         fun show() {
             monthChip.text = monthNames[month - 1]
             dayChip.text = day.toString()
             hourChip.text = hour12.toString()
             minuteChip.text = "%02d".format(minute)
-            ampmChip.text = if (pm) "PM" else "AM"
+            ampmChip.text = Dates.amPm(if (pm) 12 else 0)
             repeatChip.text = repeat.label
-            toneChip.text = "Tone: " + TonePlayer.label(context, tone)
-            dismissChip.text = if (manual) "Dismiss: manual" else "Dismiss: automatic"
-            snoozeChip.text = "Snooze: " + ReminderTones.snoozeLabel(snooze)
+            toneChip.text = str(R.string.tone_3) + TonePlayer.label(context, tone)
+            dismissChip.text = if (manual) str(R.string.dismiss_manual) else str(R.string.dismiss_automatic)
+            snoozeChip.text = str(R.string.snooze) + ReminderTones.snoozeLabel(snooze)
         }
 
         fun pick(heading: String, labels: List<String>, current: Int, chosen: (Int) -> Unit) {
@@ -101,36 +101,36 @@ object ReminderDialogs {
                 .show()
         }
         monthChip.setOnClickListener {
-            pick("Month", monthNames, month - 1) { month = it + 1; day = minOf(day, BirthdayStore.maxDay(month)) }
+            pick(str(R.string.month), monthNames, month - 1) { month = it + 1; day = minOf(day, BirthdayStore.maxDay(month)) }
         }
         dayChip.setOnClickListener {
-            pick("Day", (1..BirthdayStore.maxDay(month)).map { it.toString() }, day - 1) { day = it + 1 }
+            pick(str(R.string.day), (1..BirthdayStore.maxDay(month)).map { it.toString() }, day - 1) { day = it + 1 }
         }
-        hourChip.setOnClickListener { pick("Hour", (1..12).map { it.toString() }, hour12 - 1) { hour12 = it + 1 } }
+        hourChip.setOnClickListener { pick(str(R.string.hour_2), (1..12).map { it.toString() }, hour12 - 1) { hour12 = it + 1 } }
         minuteChip.setOnClickListener {
             // Steps of five, plus the reminder's own minute if it is off that grid, so changing it doesn't move it.
             val choices = (MINUTES + minute).distinct().sorted()
-            pick("Minute", choices.map { "%02d".format(it) }, choices.indexOf(minute)) { minute = choices[it] }
+            pick(str(R.string.minute_2), choices.map { "%02d".format(it) }, choices.indexOf(minute)) { minute = choices[it] }
         }
-        ampmChip.setOnClickListener { pick("AM or PM", listOf("AM", "PM"), if (pm) 1 else 0) { pm = it == 1 } }
+        ampmChip.setOnClickListener { pick(str(R.string.am_or_pm), listOf(Dates.amPm(0), Dates.amPm(12)), if (pm) 1 else 0) { pm = it == 1 } }
         repeatChip.setOnClickListener {
             val all = Reminder.Repeat.values().toList()
-            pick("Repeat", all.map { it.label }, all.indexOf(repeat)) { repeat = all[it] }
+            pick(str(R.string.repeat), all.map { it.label }, all.indexOf(repeat)) { repeat = all[it] }
         }
         toneChip.setOnClickListener {
             val all = TonePlayer.choices(context)
             val at = all.indexOfFirst { it.key == tone }.coerceAtLeast(0)
             // Choosing one plays it, so you hear what you picked.
-            pick("Tone", all.map { it.label }, at) { tone = all[it].key; TonePlayer.play(context, tone) }
+            pick(str(R.string.tone_2), all.map { it.label }, at) { tone = all[it].key; TonePlayer.play(context, tone) }
         }
         dismissChip.setOnClickListener {
-            pick("The card on the screen", listOf("Goes away by itself after 30 seconds", "Stays until I dismiss it"), if (manual) 1 else 0) {
+            pick(str(R.string.card_on_screen), listOf(str(R.string.goes_away_by_itself_after_30_seconds), str(R.string.stays_until_i_dismiss)), if (manual) 1 else 0) {
                 manual = it == 1
             }
         }
         snoozeChip.setOnClickListener {
             val all = ReminderTones.snoozeChoices
-            pick("Snooze button", all.map { if (it == 0) "No snooze button" else "Snooze for ${it} minutes" }, all.indexOf(snooze).coerceAtLeast(0)) {
+            pick(str(R.string.snooze_button), all.map { if (it == 0) str(R.string.no_snooze_button) else str(R.string.snooze_for_minutes, it) }, all.indexOf(snooze).coerceAtLeast(0)) {
                 snooze = all[it]
             }
         }
@@ -151,14 +151,14 @@ object ReminderDialogs {
         }
 
         val builder = PortalDialog.Builder(context)
-            .setTitle(if (existing == null) "Add reminder" else "Change reminder")
+            .setTitle(if (existing == null) str(R.string.add_reminder) else str(R.string.change_reminder_2))
             .setView(box)
-            .setPositiveButton(if (existing == null) "Add" else "Save") { _, _ ->
+            .setPositiveButton(if (existing == null) str(R.string.add) else str(R.string.save)) { _, _ ->
                 val what = title.text.toString().trim()
                 val at = nextTime(month, day, hour12, minute, pm, zone)
                 when {
-                    what.isEmpty() -> Toast.makeText(context, "Say what to remind you of", Toast.LENGTH_SHORT).show()
-                    at == null -> Toast.makeText(context, "That time has already passed", Toast.LENGTH_SHORT).show()
+                    what.isEmpty() -> Toast.makeText(context, str(R.string.say_what_remind_you), Toast.LENGTH_SHORT).show()
+                    at == null -> Toast.makeText(context, str(R.string.time_has_already_passed), Toast.LENGTH_SHORT).show()
                     existing == null -> {
                         val like = Reminder(0, profile.id, what, at, repeat, tone, manual, snooze)
                         ReminderStore.add(context, profile.id, what, at, repeat, like = like)
@@ -170,8 +170,8 @@ object ReminderDialogs {
                     }
                 }
             }
-            .setNegativeButton("Cancel", null)
-        if (existing != null) builder.setNeutralButton("Delete") { _, _ ->
+            .setNegativeButton(str(R.string.cancel), null)
+        if (existing != null) builder.setNeutralButton(str(R.string.delete)) { _, _ ->
             ReminderStore.remove(context, existing.id)
             onChanged()
         }

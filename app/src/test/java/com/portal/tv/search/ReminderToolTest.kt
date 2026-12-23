@@ -1,6 +1,7 @@
 package com.portal.tv.search
 
 import com.portal.tv.reminders.Reminder
+import com.portal.tv.text.TestStrings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -10,6 +11,8 @@ import java.time.ZoneId
 import java.time.ZonedDateTime
 
 class ReminderToolTest {
+
+    init { TestStrings.use() }
 
     private val zone = ZoneId.of("America/Los_Angeles")
     private val now = ZonedDateTime.of(2026, 11, 5, 11, 0, 0, 0, zone)

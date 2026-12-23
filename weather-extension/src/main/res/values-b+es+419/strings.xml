@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Latin American Spanish. Neutral wording for the whole region, speaking to the viewer as "tú". Brand names, commands and web addresses stay as they are. -->
+<resources>
+    <string name="ext_description">El clima que viene con Portal: la página del clima, el pronóstico de Open-Meteo, las alertas de EE. UU. del Servicio Meteorológico Nacional y el radar.</string>
+
+    <!-- Geocoder -->
+    <string name="search_failed">No se pudo buscar</string>
+
+    <!-- Http -->
+    <string name="server_error">Error del servidor</string>
+    <string name="timed_out">Se agotó el tiempo</string>
+    <string name="no_connection">Sin conexión</string>
+
+    <!-- InfoActivity -->
+    <string name="portal_tv_installed">Portal TV está instalado</string>
+    <string name="open_see_weather_if_isnt_showing_choose">Ábrelo para ver el clima. Si no aparece, elige Portal TV Weather en Portal, en Configuración, Clima.</string>
+    <string name="open_portal_tv">Abrir Portal TV</string>
+    <string name="get_portal_tv">Obtener Portal TV</string>
+    <string name="free_quieter_home_screen_for_android_tv_2">Una pantalla principal gratuita y más tranquila para Android TV y Google TV. Sin anuncios ni rastreo.</string>
+    <string name="get_on_google_play">Obtener en Google Play</string>
+    <string name="free_quieter_home_screen_for_android_tv">Una pantalla principal gratuita y más tranquila para Android TV y Google TV. Escanea un código con tu teléfono para obtenerla.</string>
+
+    <!-- NwsAlertsSource -->
+    <string name="weather_error">Error del clima</string>
+    <string name="weather_alert">Alerta del clima</string>
+
+    <!-- PortalHost -->
+    <string name="isnt_portal_tv_weather_wont_work_with">Esto no es Portal TV; aquí no funcionará</string>
+
+    <!-- RadarSource -->
+    <string name="no_radar">Sin radar</string>
+    <string name="bad_window">Área no válida</string>
+    <string name="bad_picture">Imagen no válida</string>
+    <string name="no_picture">Sin imagen</string>
+
+    <!-- WeatherService -->
+    <string name="no_place">Sin lugar</string>
+    <string name="no_search">Sin búsqueda</string>
+    <string name="unknown_question">Pregunta desconocida</string>
+
+    <!-- DayNote -->
+    <string name="chance">%1$s%% de probabilidad de %2$s</string>
+    <string name="around">%1$s alrededor de %2$s</string>
+    <string name="about_2">%1$s, aprox. %2$s</string>
+    <string name="in">%.1f pulg</string>
+    <string name="in_2">%.2f pulg</string>
+    <string name="midnight">medianoche</string>
+    <string name="to">%1$s a %2$s</string>
+    <string name="rain_and_snow">lluvia y nieve</string>
+    <string name="snow_2">nieve</string>
+    <string name="rain_2">lluvia</string>
+    <string name="about">, aprox. %1$s</string>
+    <string name="from_changing_around">%1$s desde %2$s, que cambia a %3$s alrededor de %4$s</string>
+    <string name="changing_around">%1$s, que cambia a %2$s alrededor de %3$s</string>
+    <string name="with_brief_around">%1$s, con %2$s por poco tiempo alrededor de %3$s</string>
+    <string name="most_day">%1$s la mayor parte del día</string>
+    <string name="on_and_off_mostly">%1$s por momentos, sobre todo de %2$s</string>
+    <string name="on_and_off">%1$s por momentos</string>
+    <string name="rain">%1$s de lluvia</string>
+    <string name="snow">%1$s de nieve</string>
+    <string name="and">" y "</string>
+    <string name="wind_km_h">Viento %1$s km/h</string>
+    <string name="wind_mph">Viento %1$s mph</string>
+
+    <!-- HostClient -->
+    <string name="portal_didnt_answer">Portal no respondió</string>
+    <string name="page_isnt_allowed">esta página no está permitida</string>
+    <string name="there_no_weather_yet">todavía no hay datos del clima</string>
+    <string name="too_many_requests">demasiadas solicitudes</string>
+    <string name="portals_answer_couldnt_read">no se pudo leer la respuesta de Portal</string>
+
+    <!-- RadarView -->
+    <string name="saved_as_your_location">Se guardó como tu ubicación</string>
+    <string name="portal_wouldnt_change_location">Portal no quiso cambiar la ubicación</string>
+    <string name="move_map_first_then_save_spot">Primero mueve el mapa y luego guarda el punto</string>
+    <string name="map_2">Mapa: %1$s</string>
+    <string name="radar_unavailable">Radar no disponible</string>
+    <string name="loading_radar">Cargando el radar…</string>
+    <string name="paused">"  ·  en pausa"</string>
+    <string name="map">"%1$s  ·  Mapa: %2$s"</string>
+    <string name="radar">Radar</string>
+    <string name="arrows_move_map_ok_or_back_stop">"Las flechas mueven el mapa  ·  OK o Atrás para terminar"</string>
+
+    <!-- WeatherPageFragment -->
+    <string name="refresh">Actualizar</string>
+    <string name="updated">Actualizado %1$s</string>
+    <string name="couldnt_refresh">" · no se pudo actualizar"</string>
+    <string name="refreshing">Actualizando…</string>
+    <string name="loading">Cargando…</string>
+    <string name="couldnt_load_weather">No se pudo cargar el clima: %1$s</string>
+    <string name="error">error</string>
+    <string name="updated_couldnt_refresh">Actualizado %1$s · no se pudo actualizar</string>
+    <string name="just_now">recién</string>
+    <string name="min_ago">hace %1$s min</string>
+    <string name="hr_ago">hace %1$s h</string>
+    <plurals name="day_ago">
+        <item quantity="one">hace %1$s día</item>
+        <item quantity="many">hace %1$s días</item>
+        <item quantity="other">hace %1$s días</item>
+    </plurals>
+    <string name="weather_2">Clima · %1$s</string>
+    <string name="weather">Clima</string>
+    <string name="feels_like">Sensación térmica: %1$s</string>
+    <string name="humidity">Humedad: %1$s%%</string>
+    <string name="wind">Viento: %1$s %2$s</string>
+    <string name="no_rain_or_snow_expected_today">Hoy no se espera lluvia ni nieve</string>
+    <string name="now">Ahora</string>
+    <string name="today_2">Hoy</string>
+    <string name="what_do">"\n\nQué hacer: "</string>
+    <string name="area">"\n\nÁrea: "</string>
+    <string name="sunrise">Amanecer</string>
+    <string name="sunset">Atardecer</string>
+    <string name="peak">"  ·  máx. %1$s"</string>
+    <string name="uv_index">Índice UV</string>
+    <string name="wind_gusts">Ráfagas de viento</string>
+    <string name="cloud_cover">Nubosidad</string>
+    <string name="pressure">Presión</string>
+    <string name="visibility">Visibilidad</string>
+    <string name="rain_today">Lluvia hoy</string>
+    <string name="air_quality">Calidad del aire</string>
+    <string name="lit_waxing_day_29">"%1$s%% iluminada  ·  creciente  ·  día %2$s de 29"</string>
+    <string name="lit_waning_day_29">"%1$s%% iluminada  ·  menguante  ·  día %2$s de 29"</string>
+    <string name="today">hoy</string>
+    <string name="tomorrow">mañana</string>
+    <plurals name="in_day">
+        <item quantity="one">en %1$s día</item>
+        <item quantity="many">en %1$s días</item>
+        <item quantity="other">en %1$s días</item>
+    </plurals>
+    <string name="next">Próxima %1$s: %2$s (%3$s)</string>
+    <string name="full_moon">luna llena</string>
+    <string name="new_moon">luna nueva</string>
+    <string name="moonrise">Salida de la luna: %1$s</string>
+    <string name="moonset">Puesta de la luna: %1$s</string>
+    <string name="low">Bajo</string>
+    <string name="moderate">Moderado</string>
+    <string name="high">Alto</string>
+    <string name="very_high">Muy alto</string>
+    <string name="extreme">Extremo</string>
+    <string name="good">Buena</string>
+    <string name="unhealthy_for_sensitive_groups">Dañina para grupos sensibles</string>
+    <string name="unhealthy">Dañina</string>
+    <string name="very_unhealthy">Muy dañina</string>
+    <string name="hazardous">Peligrosa</string>
+    <string name="n">N</string>
+    <string name="ne">NE</string>
+    <string name="e">E</string>
+    <string name="se">SE</string>
+    <string name="s">S</string>
+    <string name="sw">SO</string>
+    <string name="w">O</string>
+    <string name="nw">NO</string>
+
+    <!-- activity_info -->
+    <string name="weather_lives_inside_portal_tv">El clima vive dentro de Portal TV</string>
+    <string name="app_portal_tvs_weather_has_no_screen_its">Esta app es el clima de Portal TV. No tiene una pantalla propia: abre Portal TV y ahí está el clima.</string>
+    <string name="today_and_week_ahead_on_portals_home">Hoy y la próxima semana en la pantalla principal de Portal</string>
+    <string name="full_weather_page_with_radar_press_away">Una página completa del clima con radar, a un botón de distancia</string>
+    <string name="severe_weather_alerts_over_any_app_us">Alertas de clima severo sobre cualquier app (EE. UU.)</string>
+    <string name="qr_code_for_portal_tv_on_google_play">Código QR de Portal TV en Google Play</string>
+    <string name="qr_code_for_getportaltv_net">Código QR de getportaltv.net</string>
+
+    <!-- fragment_radar -->
+    <string name="zoom_in">Acercar</string>
+    <string name="zoom_out">Alejar</string>
+    <string name="pause_or_play">Pausar o reproducir</string>
+    <string name="change_map">Cambiar el mapa</string>
+    <string name="move_map">Mover el mapa</string>
+    <string name="use_spot_as_my_location">Usar este punto como mi ubicación</string>
+    <string name="close">Cerrar</string>
+
+    <!-- fragment_weather -->
+    <string name="retry">Reintentar</string>
+    <string name="todays_temperature">Temperatura de hoy</string>
+    <string name="next_12_hours">Próximas 12 horas</string>
+    <string name="full_screen">Pantalla completa</string>
+    <string name="n10_day_forecast">Pronóstico de 10 días</string>
+    <string name="details">Detalles</string>
+    <string name="moon">Luna</string>
+</resources>

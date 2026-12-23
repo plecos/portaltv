@@ -8,6 +8,8 @@ import android.content.pm.PackageInstaller
 import android.util.Log
 import android.widget.Toast
 import com.portal.tv.PortalActivity
+import com.portal.tv.R
+import com.portal.tv.text.str
 import java.io.File
 import java.io.IOException
 
@@ -60,7 +62,7 @@ object UpdateInstaller {
             }
         } catch (e: Exception) {
             runCatching { installer.abandonSession(id) }
-            throw IOException(e.message ?: "Android wouldn't take the update")
+            throw IOException(e.message ?: str(R.string.android_wouldnt_take_update))
         }
     }
 
@@ -89,8 +91,8 @@ class UpdateInstallReceiver : BroadcastReceiver() {
                 val why = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)
                 Log.d("Portal", "update failed: status $status, $why")
                 context.getSharedPreferences("portal_updates", Context.MODE_PRIVATE).edit().remove("relaunch").apply()
-                val message = if (status == PackageInstaller.STATUS_FAILURE_ABORTED) "The update was cancelled."
-                else "Couldn't install the update${why?.let { ": $it" } ?: ""}"
+                val message = if (status == PackageInstaller.STATUS_FAILURE_ABORTED) str(R.string.update_cancelled)
+                else str(R.string.couldnt_install_update, why?.let { ": $it" } ?: "")
                 val listener = UpdateInstaller.onFailed
                 if (listener != null) listener(message) else Toast.makeText(context, message, Toast.LENGTH_LONG).show()
             }

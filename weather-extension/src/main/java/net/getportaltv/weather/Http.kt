@@ -1,6 +1,7 @@
 package net.getportaltv.weather
 
 import android.util.Log
+import com.portal.tv.text.str
 import java.net.HttpURLConnection
 import java.net.URL
 
@@ -15,7 +16,7 @@ internal object Http {
 
     private const val TAG = "PortalWeather"
 
-    class Response(val code: Int, val body: String?, val failure: String?) {
+    class Response(val code: Int, val body: String?, val failure: String?, val timedOut: Boolean = false) {
         val ok get() = code == 200 && body != null
     }
 
@@ -54,7 +55,7 @@ internal object Http {
      */
     fun get(url: String, userAgent: String = "PortalWeather/1.0", accept: String? = null): Response {
         val first = getOnce(url, userAgent, accept)
-        return if (first.code == -1 && first.failure == "Timed out") getOnce(url, userAgent, accept) else first
+        return if (first.code == -1 && first.timedOut) getOnce(url, userAgent, accept) else first
     }
 
     private fun getOnce(url: String, userAgent: String, accept: String?): Response {
@@ -71,7 +72,7 @@ internal object Http {
                 val code = conn.responseCode
                 val headers = android.os.SystemClock.elapsedRealtime() - started
                 val result = if (code == 200) Response(code, conn.inputStream.bufferedReader().readText(), null)
-                else Response(code, null, "Server error")
+                else Response(code, null, str(R.string.server_error))
                 Log.i(TAG, "GET $host: $code, headers after $headers ms, done after ${android.os.SystemClock.elapsedRealtime() - started} ms")
                 result
             } finally {
@@ -79,7 +80,7 @@ internal object Http {
             }
         } catch (e: Exception) {
             Log.w(TAG, "GET $host failed after ${android.os.SystemClock.elapsedRealtime() - started} ms: ${e.javaClass.simpleName} ${e.message}")
-            Response(-1, null, if (e is java.net.SocketTimeoutException) "Timed out" else "No connection")
+            if (e is java.net.SocketTimeoutException) Response(-1, null, str(R.string.timed_out), timedOut = true) else Response(-1, null, str(R.string.no_connection))
         }
     }
 }

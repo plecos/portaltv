@@ -3,6 +3,8 @@ package com.portal.tv.update
 import android.content.Context
 import android.content.pm.PackageManager
 import com.portal.tv.BuildConfig
+import com.portal.tv.R
+import com.portal.tv.text.str
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
@@ -44,11 +46,11 @@ object UpdateClient {
             return when (val code = c.responseCode) {
                 200 -> Updates.parseLatest(c.inputStream.use { it.readBytes() }.toString(Charsets.UTF_8))
                 404 -> null
-                403, 429 -> throw IOException("GitHub is busy just now. Try again in a little while")
-                else -> throw IOException("GitHub answered $code")
+                403, 429 -> throw IOException(str(R.string.github_busy_just_now_try_again_in_little))
+                else -> throw IOException(str(R.string.github_answered, code))
             }
         } catch (e: UnknownHostException) {
-            throw IOException("No connection")
+            throw IOException(str(R.string.no_connection))
         } finally {
             c.disconnect()
         }
@@ -60,7 +62,7 @@ object UpdateClient {
      */
     suspend fun download(context: Context, release: ReleaseInfo, onProgress: (Long, Long) -> Unit): File =
         withContext(Dispatchers.IO) {
-            if (!isTrusted(release.apkUrl)) throw IOException("The update isn't offered over a secure connection")
+            if (!isTrusted(release.apkUrl)) throw IOException(str(R.string.update_isnt_offered_over_secure))
             val dir = File(context.cacheDir, "update").apply { mkdirs() }
             dir.listFiles()?.forEach { it.delete() }
             val file = File(dir, "portal-${release.version}.apk")
@@ -71,7 +73,7 @@ object UpdateClient {
                 c.connectTimeout = 10_000
                 c.readTimeout = 30_000
                 c.setRequestProperty("User-Agent", USER_AGENT)
-                if (c.responseCode != 200) throw IOException("The download answered ${c.responseCode}")
+                if (c.responseCode != 200) throw IOException(str(R.string.download_answered, c.responseCode))
                 val total = c.contentLengthLong.takeIf { it > 0 } ?: release.apkBytes
                 var done = 0L
                 var reported = 0L
@@ -92,7 +94,7 @@ object UpdateClient {
                 onProgress(done, total)
             } catch (e: UnknownHostException) {
                 file.delete()
-                throw IOException("No connection")
+                throw IOException(str(R.string.no_connection))
             } catch (e: IOException) {
                 file.delete()
                 throw e
@@ -112,21 +114,21 @@ object UpdateClient {
     /** Throws if the downloaded [file] isn't the update it should be. */
     private fun check(context: Context, release: ReleaseInfo, file: File, sha256: String) {
         if (release.apkBytes > 0 && file.length() != release.apkBytes) {
-            throw IOException("The download was incomplete. Try again")
+            throw IOException(str(R.string.download_incomplete_try_again))
         }
         if (release.sha256 != null && release.sha256 != sha256) {
-            throw IOException("The download didn't match its checksum, so it was thrown away")
+            throw IOException(str(R.string.download_didnt_match_its_checksum_thrown_2))
         }
         val pm = context.packageManager
         val flags = PackageManager.GET_SIGNING_CERTIFICATES
-        val archive = pm.getPackageArchiveInfo(file.path, flags) ?: throw IOException("The download isn't a valid app")
-        if (archive.packageName != context.packageName) throw IOException("The download is a different app")
+        val archive = pm.getPackageArchiveInfo(file.path, flags) ?: throw IOException(str(R.string.download_isnt_valid_app))
+        if (archive.packageName != context.packageName) throw IOException(str(R.string.download_different_app))
         val installed = pm.getPackageInfo(context.packageName, flags)
-        if (archive.longVersionCode <= installed.longVersionCode) throw IOException("The download isn't newer than this version")
+        if (archive.longVersionCode <= installed.longVersionCode) throw IOException(str(R.string.download_isnt_newer_than_version))
         val theirs = archive.signingInfo?.apkContentsSigners?.toSet()
         val ours = installed.signingInfo?.apkContentsSigners?.toSet()
         if (theirs.isNullOrEmpty() || ours.isNullOrEmpty() || theirs != ours) {
-            throw IOException("The download isn't signed with Portal's key, so it can't replace this app")
+            throw IOException(str(R.string.download_isnt_signed_with_portals_key))
         }
     }
 }

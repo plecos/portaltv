@@ -116,9 +116,9 @@ class TempRangeView @JvmOverloads constructor(context: Context, attrs: Attribute
         // Time marks along the bottom.
         axis.textAlign = Paint.Align.CENTER
         val axisY = height - 4f * d
-        for ((f, label) in listOf(0.0 to "12 AM", 0.25 to "6 AM", 0.5 to "12 PM", 0.75 to "6 PM")) {
+        for ((f, hour) in listOf(0.0 to 0, 0.25 to 6, 0.5 to 12, 0.75 to 18)) {
             axis.textAlign = if (f == 0.0) Paint.Align.LEFT else Paint.Align.CENTER
-            canvas.drawText(label, if (f == 0.0) 0f else px(f), axisY, axis)
+            canvas.drawText(com.portal.tv.text.Dates.hour(hour), if (f == 0.0) 0f else px(f), axisY, axis)
         }
 
         // Low and high, written beside their points on the line (the high above it, the low below it).

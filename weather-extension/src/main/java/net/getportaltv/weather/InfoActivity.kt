@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.view.View
 import android.widget.TextView
 import com.portal.tv.background.WeatherBackground
+import com.portal.tv.text.str
 import net.getportaltv.weather.page.WeatherEffectView
 
 /**
@@ -38,25 +39,25 @@ class InfoActivity : Activity() {
         val store = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$PORTAL"))
         when {
             open != null -> {
-                title.text = "Portal TV is installed"
-                text.text = "Open it to see the weather. If it isn't showing, choose Portal TV Weather in Portal's Settings, Weather."
-                action.text = "Open Portal TV"
+                title.text = str(R.string.portal_tv_installed)
+                text.text = str(R.string.open_see_weather_if_isnt_showing_choose)
+                action.text = str(R.string.open_portal_tv)
                 action.visibility = View.VISIBLE
                 action.setOnClickListener { runCatching { startActivity(open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); finish() } }
                 qrs.visibility = View.GONE
             }
             store.resolveActivity(packageManager) != null -> {
-                title.text = "Get Portal TV"
-                text.text = "A free, quieter home screen for Android TV and Google TV. No ads, no tracking."
-                action.text = "Get it on Google Play"
+                title.text = str(R.string.get_portal_tv)
+                text.text = str(R.string.free_quieter_home_screen_for_android_tv_2)
+                action.text = str(R.string.get_on_google_play)
                 action.visibility = View.VISIBLE
                 action.setOnClickListener { runCatching { startActivity(store.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
                 qrs.visibility = View.VISIBLE
             }
             else -> {
                 // No Google Play on this TV: the codes are the way, from a phone.
-                title.text = "Get Portal TV"
-                text.text = "A free, quieter home screen for Android TV and Google TV. Scan a code with your phone to get it."
+                title.text = str(R.string.get_portal_tv)
+                text.text = str(R.string.free_quieter_home_screen_for_android_tv)
                 action.visibility = View.GONE
                 qrs.visibility = View.VISIBLE
             }

@@ -1,7 +1,9 @@
 package com.portal.tv.search
 
+import com.portal.tv.R
 import org.json.JSONArray
 import com.portal.tv.search.Sse.text
+import com.portal.tv.text.str
 import org.json.JSONObject
 
 /** A request from the model to run one of Portal's tools. [arguments] is the JSON text the model wrote. */
@@ -88,30 +90,30 @@ object Tools {
         fun item(enabled: Boolean, line: String, why: String?) {
             if (enabled) on += "- $line" else if (why != null) off += "- $line: $why"
         }
-        val noTools = "this AI model can't use tools".takeIf { !toolsSupported }
-        item(openApp, "**Open an app.** \"Open YouTube\", \"Put on Netflix\"", noTools)
+        val noTools = str(R.string.ai_model_cant_use_tools).takeIf { !toolsSupported }
+        item(openApp, str(R.string.open_app_open_youtube_put_on_netflix), noTools)
         item(
-            listApps, "**See your app names** to suggest or find one. \"What apps do I have for music?\"",
-            noTools ?: if (!appNamesAllowed) "turned off in Settings, Search" else null
+            listApps, str(R.string.see_your_app_names_suggest_or_find_one),
+            noTools ?: if (!appNamesAllowed) str(R.string.turned_off_in_settings_search) else null
         )
         item(
-            webSearch, "**Search the web** for news and current facts. \"What's the weather in Denver this weekend?\"",
+            webSearch, str(R.string.search_web_for_news_and_current_facts),
             noTools ?: when {
-                isKids -> "not on a kid's profile"
-                !webSetUp -> "set up a web search service in Settings, Search"
+                isKids -> str(R.string.not_on_kids_profile)
+                !webSetUp -> str(R.string.set_up_web_search_service_in_settings)
                 else -> null
             }
         )
         item(
-            reminders, "**Reminders:** add, list, change and delete them. \"Remind me at 7 to take the pizza out\"",
-            noTools ?: if (isKids) "not on a kid's profile" else null
+            reminders, str(R.string.reminders_add_list_change_and_delete_them),
+            noTools ?: if (isKids) str(R.string.not_on_kids_profile) else null
         )
-        val using = "Using **$service**" + (if (model.isNotBlank()) " with **$model**" else "") + "."
-        val parts = mutableListOf("**What the AI can do**", using)
-        parts += if (on.isEmpty()) "It can answer questions, but can't use any tools right now." else
-            "Besides answering questions, it can:\n" + on.joinToString("\n")
-        if (off.isNotEmpty()) parts += "Not available now:\n" + off.joinToString("\n")
-        if (on.any { it.contains("Reminders") }) parts += "Portal always asks before it adds, changes or deletes a reminder."
+        val using = if (model.isNotBlank()) str(R.string.using_with, service, model) else str(R.string.using, service)
+        val parts = mutableListOf(str(R.string.what_ai_can_do), using)
+        parts += if (on.isEmpty()) str(R.string.can_answer_questions_but_cant_use_any) else
+            str(R.string.besides_answering_questions_can) + on.joinToString("\n")
+        if (off.isNotEmpty()) parts += str(R.string.not_available_now) + off.joinToString("\n")
+        if (reminders) parts += str(R.string.portal_always_asks_before_adds_changes_or)
         return parts.joinToString("\n\n")
     }
 

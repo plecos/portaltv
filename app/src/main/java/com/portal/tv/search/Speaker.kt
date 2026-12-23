@@ -6,6 +6,8 @@ import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.speech.tts.Voice
 import android.util.Log
+import com.portal.tv.R
+import com.portal.tv.text.str
 import java.util.Locale
 
 /**
@@ -132,8 +134,8 @@ object Speaker {
 
     /** A short name for [voice] in a list: a number, its country, and whether it needs the network. */
     fun label(voice: Voice, number: Int): String =
-        "Voice $number (" + voice.locale.country.ifEmpty { voice.locale.language.uppercase() } + ")" +
-            if (voice.isNetworkConnectionRequired) " · online" else ""
+        str(R.string.voice, number, voice.locale.country.ifEmpty { voice.locale.language.uppercase() }) +
+            if (voice.isNetworkConnectionRequired) str(R.string.online) else ""
 
     private fun say(engine: TextToSpeech, text: String) {
         voiceName?.let { name -> engine.voices?.firstOrNull { it.name == name }?.let { engine.voice = it } }

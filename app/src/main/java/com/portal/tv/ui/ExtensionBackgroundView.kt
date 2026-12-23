@@ -16,9 +16,11 @@ import android.view.SurfaceControlViewHost
 import android.view.SurfaceView
 import android.view.View
 import android.widget.FrameLayout
+import com.portal.tv.R
 import com.portal.tv.extensions.BackgroundChoice
 import com.portal.tv.extensions.BackgroundProtocol
 import com.portal.tv.extensions.ExtensionRegistry
+import com.portal.tv.text.str
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -52,7 +54,7 @@ class ExtensionBackgroundView(context: Context, private val followsProfile: Bool
     /** Runs, once per [start], when the extension can't be used. */
     var onFailed: ((String) -> Unit)? = null
 
-    private val timeout = Runnable { fail("It didn't answer in time.") }
+    private val timeout = Runnable { fail(str(R.string.didnt_answer_in_time)) }
 
     init {
         // Black until there is something to show; the extension's surface then cuts through it.
@@ -83,7 +85,7 @@ class ExtensionBackgroundView(context: Context, private val followsProfile: Bool
             val serviceName = ext?.backgroundService
             acceptsKeys = ext?.backgroundKeys == true
             if (!running) return@launch
-            if (use !is BackgroundChoice.Use.Extension || serviceName == null) { fail((use as? BackgroundChoice.Use.Own)?.reason ?: "It can't be used."); return@launch }
+            if (use !is BackgroundChoice.Use.Extension || serviceName == null) { fail((use as? BackgroundChoice.Use.Own)?.reason ?: str(R.string.cant_used_2)); return@launch }
             bind(packageName, serviceName)
         }
     }
@@ -94,15 +96,15 @@ class ExtensionBackgroundView(context: Context, private val followsProfile: Bool
                 service = Messenger(binder)
                 begin()
             }
-            override fun onServiceDisconnected(name: ComponentName) = fail("It stopped.")
-            override fun onBindingDied(name: ComponentName) = fail("It stopped.")
-            override fun onNullBinding(name: ComponentName) = fail("It didn't offer a background.")
+            override fun onServiceDisconnected(name: ComponentName) = fail(str(R.string.stopped))
+            override fun onBindingDied(name: ComponentName) = fail(str(R.string.stopped))
+            override fun onNullBinding(name: ComponentName) = fail(str(R.string.didnt_offer_background))
         }
         connection = conn
         val bound = runCatching {
             context.bindService(Intent(BackgroundProtocol.ACTION).setComponent(ComponentName(packageName, serviceName)), conn, Context.BIND_AUTO_CREATE)
         }.getOrDefault(false)
-        if (!bound) fail("Portal couldn't connect to it.")
+        if (!bound) fail(str(R.string.portal_couldnt_connect))
     }
 
     /** Sends the size, the display and the token the extension needs to draw into this view's surface. */
@@ -115,7 +117,7 @@ class ExtensionBackgroundView(context: Context, private val followsProfile: Bool
             override fun handleMessage(msg: Message) {
                 if (msg.what != BackgroundProtocol.MSG_READY || !running || shown != null) return
                 val pkg = msg.data?.getParcelable(BackgroundProtocol.KEY_PACKAGE, SurfaceControlViewHost.SurfacePackage::class.java)
-                    ?: return fail("It sent nothing to show.")
+                    ?: return fail(str(R.string.sent_nothing_show))
                 shown = pkg
                 hasOwnClock = !followsProfile && msg.data.getBoolean(BackgroundProtocol.KEY_OWN_CLOCK, false)
                 surface.setChildSurfacePackage(pkg)
@@ -136,7 +138,7 @@ class ExtensionBackgroundView(context: Context, private val followsProfile: Bool
                 putBoolean(BackgroundProtocol.KEY_SCREEN_SAVER, !followsProfile)
             }
         }
-        runCatching { messenger.send(message) }.onFailure { fail("Portal couldn't reach it.") }
+        runCatching { messenger.send(message) }.onFailure { fail(str(R.string.portal_couldnt_reach)) }
     }
 
     /**

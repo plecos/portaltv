@@ -1,5 +1,6 @@
 package com.portal.tv.extensions
 
+import com.portal.tv.text.TestStrings
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -13,6 +14,8 @@ import java.security.Signature
 import java.util.Base64
 
 class CatalogTrustTest {
+
+    init { TestStrings.use() }
 
     private val pair = KeyPairGenerator.getInstance("Ed25519").generateKeyPair()
     private val publicRaw = pair.public.encoded.takeLast(32).toByteArray()

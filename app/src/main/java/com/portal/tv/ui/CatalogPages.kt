@@ -32,6 +32,7 @@ import com.portal.tv.extensions.CatalogSearch
 import com.portal.tv.extensions.CatalogRules
 import com.portal.tv.extensions.CatalogState
 import com.portal.tv.extensions.ExtensionAccess
+import com.portal.tv.text.str
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -92,11 +93,11 @@ class CatalogPages(
             addView(text(entry.description, 16f, soft).apply { layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f) })
         })
         if (entry.tags.isNotEmpty()) box.addView(text(entry.tags.joinToString("   ") { "#$it" }, 14f, soft).apply { setPadding(0, px(6), 0, 0) })
-        box.addView(text("by ${entry.author}" + if (entry.license.isNotEmpty()) "  ·  ${entry.license}" else "", 14f, soft).apply { setPadding(0, px(6), 0, px(6)) })
+        box.addView(text(str(R.string.by, entry.author) + if (entry.license.isNotEmpty()) "  ·  ${entry.license}" else "", 14f, soft).apply { setPadding(0, px(6), 0, px(6)) })
 
         if (entry.isPlay) {
-            box.addView(text((if (entry.price.isNotEmpty()) "${entry.price}  ·  " else "") + "From Google Play", 16f, Color.rgb(255, 214, 120)))
-            box.addView(text("Google Play sells it and delivers it. Portal doesn't take payment, can't see what you buy, and doesn't check the file.", 13f, soft).apply { setPadding(0, px(2), 0, px(6)) })
+            box.addView(text((if (entry.price.isNotEmpty()) "${entry.price}  ·  " else "") + str(R.string.from_google_play), 16f, Color.rgb(255, 214, 120)))
+            box.addView(text(str(R.string.google_play_sells_and_delivers_portal), 13f, soft).apply { setPadding(0, px(2), 0, px(6)) })
         }
         val installed = CatalogInstaller.installedFacts(context, entry.packageName)
         val state = CatalogLabels.state(catalog, entry, installed?.versionCode, installed?.signer)
@@ -106,30 +107,33 @@ class CatalogPages(
             box.addView(text(stateLine, 17f, color))
         }
         if (state == CatalogState.SIGNED_BY_OTHER) {
-            box.addView(text("The app on this TV isn't signed by the person the catalog lists, so it isn't the listed extension.", 14f, Color.rgb(255, 200, 100)))
+            box.addView(text(str(R.string.app_on_tv_isnt_signed_by_person_catalog), 14f, Color.rgb(255, 200, 100)))
         }
 
-        box.addView(text("\nIt asks to be allowed to:", 16f, soft))
-        if (entry.capabilities.isEmpty()) box.addView(text("•  nothing (you would still choose what it may do)", 15f))
+        box.addView(text(str(R.string.asks_allowed), 16f, soft))
+        if (entry.capabilities.isEmpty()) box.addView(text(str(R.string.nothing_you_would_still_choose_what_may), 15f))
         entry.capabilities.forEach { box.addView(text("•  " + Capability.describe(it), 15f).apply { setPadding(px(8), 0, 0, px(2)) }) }
-        box.addView(text("Nothing is allowed until you allow it, after it is installed.", 13f, soft).apply { setPadding(0, px(4), 0, 0) })
+        box.addView(text(str(R.string.nothing_allowed_until_you_allow_after), 13f, soft).apply { setPadding(0, px(4), 0, 0) })
 
         box.addView(text(
-            "\n${entry.packageName}\nSigned by ${ExtensionAccess.shortFingerprint(entry.signer)}  ·  ${if (version != null) "version ${version.versionName}  ·  ${CatalogLabels.sizeText(version.sizeBytes)}" else "from Google Play"}",
+            "\n${entry.packageName}\n" + ExtensionAccess.shortFingerprint(entry.signer).let { signer ->
+                if (version != null) str(R.string.signed_by_version, signer, version.versionName, CatalogLabels.sizeText(version.sizeBytes))
+                else str(R.string.signed_by_from_google_play, signer)
+            },
             13f, soft
         ))
-        box.addView(text("Source: ${entry.sourceUrl}", 13f, soft).apply { setPadding(0, px(8), 0, 0); isFocusable = true })
+        box.addView(text(str(R.string.source, entry.sourceUrl), 13f, soft).apply { setPadding(0, px(8), 0, 0); isFocusable = true })
 
         val builder = PortalDialog.Builder(context)
             .setTitle(entry.name)
             .setView(box)
             .setBodyMaxHeightFraction(0.58f)
-            .setNegativeButton("Close", null)
+            .setNegativeButton(str(R.string.close), null)
         when {
-            entry.isPlay && state == CatalogState.NOT_INSTALLED -> builder.setPositiveButton("Get it on Google Play") { _, _ -> openPlay(entry) }
+            entry.isPlay && state == CatalogState.NOT_INSTALLED -> builder.setPositiveButton(str(R.string.get_on_google_play)) { _, _ -> openPlay(entry) }
             entry.isPlay -> {}
-            state == CatalogState.NOT_INSTALLED -> builder.setPositiveButton("Install") { _, _ -> startInstall(catalog, entry) }
-            state == CatalogState.UPDATE_AVAILABLE -> builder.setPositiveButton("Update") { _, _ -> startInstall(catalog, entry) }
+            state == CatalogState.NOT_INSTALLED -> builder.setPositiveButton(str(R.string.install)) { _, _ -> startInstall(catalog, entry) }
+            state == CatalogState.UPDATE_AVAILABLE -> builder.setPositiveButton(str(R.string.update_2)) { _, _ -> startInstall(catalog, entry) }
         }
         builder.show()
     }
@@ -140,48 +144,48 @@ class CatalogPages(
     // ---------- Installing ----------
 
     private fun notice(title: String, message: String) {
-        PortalDialog.Builder(context).setTitle(title).setMessage(message).setNegativeButton("Close", null).show()
+        PortalDialog.Builder(context).setTitle(title).setMessage(message).setNegativeButton(str(R.string.close), null).show()
     }
 
     /** Checks there is something to install, then the PIN, then goes on. */
     private fun startInstall(catalog: Catalog, entry: CatalogEntry) {
         val (version, refusal) = CatalogInstallChecks.start(catalog, entry, CatalogInstaller.installedFacts(context, entry.packageName), CatalogClient.trustedNow(context))
-        if (version == null) { notice("Can't install ${entry.name}", refusal.orEmpty()); return }
+        if (version == null) { notice(str(R.string.cant_install, entry.name), refusal.orEmpty()); return }
         if (!CatalogInstaller.canInstall(context)) {
             PortalDialog.Builder(context)
-                .setTitle("Allow Portal to install apps")
-                .setMessage("Android needs you to allow Portal to install apps before it can install an extension. Open the setting, turn it on for Portal, then come back.")
-                .setPositiveButton("Open the setting") { _, _ ->
+                .setTitle(str(R.string.allow_portal_install_apps))
+                .setMessage(str(R.string.android_needs_you_allow_portal_install))
+                .setPositiveButton(str(R.string.open_setting)) { _, _ ->
                     context.startActivity(
                         Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + context.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     )
                 }
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(str(R.string.cancel), null)
                 .show()
             return
         }
-        if (ParentPin.isSet(context)) PinDialogs.verify(context, "Parent PIN to install an extension") { download(catalog, entry, version) }
+        if (ParentPin.isSet(context)) PinDialogs.verify(context, str(R.string.parent_pin_install_extension)) { download(catalog, entry, version) }
         // With no PIN, anyone using an adult profile could install. Like a kid's settings, a PIN is set first.
         else PinDialogs.create(
             context,
-            message = "A parent PIN is needed to install extensions. ${ParentPin.MIN_LENGTH} digits.",
+            message = str(R.string.parent_pin_needed_install_extensions, ParentPin.MIN_LENGTH),
             onSet = { download(catalog, entry, version) }
         )
     }
 
     private fun download(catalog: Catalog, entry: CatalogEntry, version: CatalogVersion) {
-        val line = text("Starting…", 16f).apply { setPadding(px(24), px(8), px(24), px(8)) }
+        val line = text(str(R.string.starting), 16f).apply { setPadding(px(24), px(8), px(24), px(8)) }
         var job: Job? = null
         val progress = PortalDialog.Builder(context)
-            .setTitle("Installing ${entry.name}")
+            .setTitle(str(R.string.installing, entry.name))
             .setView(line)
             .setCancelable(false)
-            .setNegativeButton("Cancel") { _, _ -> job?.cancel() }
+            .setNegativeButton(str(R.string.cancel)) { _, _ -> job?.cancel() }
             .show()
         job = scope.launch {
             try {
                 val file = CatalogInstaller.download(context, catalog, entry, version) { done, total ->
-                    line.post { line.text = "Downloading…  ${if (total > 0) (done * 100 / total).toInt() else 0}%" }
+                    line.post { line.text = str(R.string.downloading, if (total > 0) (done * 100 / total).toInt() else 0) }
                 }
                 CatalogInstaller.onOutcome = { outcome ->
                     CatalogInstaller.onOutcome = null
@@ -194,7 +198,7 @@ class CatalogPages(
                 progress.dismiss()
             } catch (e: Exception) {
                 progress.dismiss()
-                notice("Couldn't install ${entry.name}", e.message ?: "Something went wrong.")
+                notice(str(R.string.couldnt_install, entry.name), e.message ?: str(R.string.something_went_wrong))
             }
         }
     }
@@ -202,13 +206,13 @@ class CatalogPages(
     private fun finished(entry: CatalogEntry, outcome: CatalogInstaller.Outcome) {
         when (outcome) {
             is CatalogInstaller.Outcome.Installed -> PortalDialog.Builder(context)
-                .setTitle("${entry.name} is installed")
-                .setMessage("Nothing is allowed yet. Review what it asks for, and turn on only what you want.")
-                .setPositiveButton("Review") { _, _ -> onReview(outcome.packageName.ifEmpty { entry.packageName }) }
-                .setNegativeButton("Later", null)
+                .setTitle(str(R.string.installed_2, entry.name))
+                .setMessage(str(R.string.nothing_allowed_yet_review_what_asks_for))
+                .setPositiveButton(str(R.string.review)) { _, _ -> onReview(outcome.packageName.ifEmpty { entry.packageName }) }
+                .setNegativeButton(str(R.string.later), null)
                 .show()
-            CatalogInstaller.Outcome.Cancelled -> Toast.makeText(context, "The install was cancelled", Toast.LENGTH_SHORT).show()
-            is CatalogInstaller.Outcome.Failed -> notice("Couldn't install ${entry.name}", outcome.message)
+            CatalogInstaller.Outcome.Cancelled -> Toast.makeText(context, str(R.string.install_cancelled), Toast.LENGTH_SHORT).show()
+            is CatalogInstaller.Outcome.Failed -> notice(str(R.string.couldnt_install, entry.name), outcome.message)
         }
     }
 }

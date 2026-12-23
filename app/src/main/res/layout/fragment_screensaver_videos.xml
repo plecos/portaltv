@@ -26,7 +26,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/inter"
-                android:text="Screen saver videos"
+                android:text="@string/screen_saver_videos"
                 android:textColor="@color/text_primary"
                 android:textSize="30sp"
                 android:textStyle="bold" />
@@ -51,7 +51,7 @@
             android:gravity="center"
             android:paddingStart="24dp"
             android:paddingEnd="24dp"
-            android:text="Include all"
+            android:text="@string/include_all"
             android:textColor="@color/text_secondary"
             android:textSize="18sp" />
     </LinearLayout>
@@ -138,7 +138,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
                 android:fontFamily="@font/inter"
-                android:text="Press OK to include or remove a video. The screen saver plays the included ones, in a random order."
+                android:text="@string/press_ok_include_or_remove_video_screen"
                 android:textColor="@color/text_secondary"
                 android:textSize="14sp" />
         </LinearLayout>

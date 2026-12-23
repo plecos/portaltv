@@ -1,5 +1,9 @@
 package com.portal.tv.extensions
 
+import com.portal.tv.R
+import com.portal.tv.text.str
+import com.portal.tv.text.strCount
+
 /** Where a catalog extension stands on this TV. */
 enum class CatalogState {
     NOT_INSTALLED,
@@ -31,7 +35,7 @@ object CatalogLabels {
     fun byLine(entry: CatalogEntry): String = entry.author
 
     /** The card's last line for an entry that isn't installed: what it costs, for a Google Play one. Empty otherwise. */
-    fun priceLine(entry: CatalogEntry): String = if (entry.isPlay) entry.price.ifEmpty { "On Google Play" } else ""
+    fun priceLine(entry: CatalogEntry): String = if (entry.isPlay) entry.price.ifEmpty { str(R.string.on_google_play) } else ""
 
     fun state(catalog: Catalog, entry: CatalogEntry, installedVersionCode: Long?, installedSigner: String?): CatalogState = when {
         installedVersionCode == null -> CatalogState.NOT_INSTALLED
@@ -42,9 +46,9 @@ object CatalogLabels {
 
     fun stateText(state: CatalogState): String = when (state) {
         CatalogState.NOT_INSTALLED -> ""
-        CatalogState.INSTALLED -> "Installed"
-        CatalogState.UPDATE_AVAILABLE -> "Update available"
-        CatalogState.SIGNED_BY_OTHER -> "Installed, signed by someone else"
+        CatalogState.INSTALLED -> str(R.string.installed)
+        CatalogState.UPDATE_AVAILABLE -> str(R.string.update_available)
+        CatalogState.SIGNED_BY_OTHER -> str(R.string.installed_signed_by_someone_else)
     }
 
     /** Whether an installed extension is the one the catalog lists: the same package and the same signer. */
@@ -54,9 +58,9 @@ object CatalogLabels {
     }
 
     fun listingText(listing: Listing): String = when (listing) {
-        Listing.LISTED -> "Listed in the catalog"
-        Listing.LISTED_BUT_SIGNED_BY_OTHER -> "In the catalog, but signed by someone else. This isn't the one listed"
-        Listing.NOT_LISTED -> "Not in the catalog"
+        Listing.LISTED -> str(R.string.listed_in_catalog)
+        Listing.LISTED_BUT_SIGNED_BY_OTHER -> str(R.string.in_catalog_but_signed_by_someone_else)
+        Listing.NOT_LISTED -> str(R.string.not_in_catalog)
     }
 
     fun sizeText(bytes: Long): String = when {
@@ -65,7 +69,7 @@ object CatalogLabels {
     }
 
     /** "3 of the extensions in the catalog", for the top of the list. */
-    fun count(n: Int): String = if (n == 1) "1 extension" else "$n extensions"
+    fun count(n: Int): String = strCount(R.plurals.extension, n, n)
 }
 
 /** Finding extensions in the list: by words in the title, the description or the tags, and by one tag. */

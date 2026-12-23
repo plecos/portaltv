@@ -2,6 +2,7 @@ package com.portal.tv.screensaver
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.portal.tv.R
 import com.portal.tv.background.BackgroundRepository
 import com.portal.tv.repo.ProfileManager
 import com.portal.tv.settings.BackgroundSettings
@@ -127,10 +128,12 @@ object ScreensaverSettings {
     }
 
     /** How big the time and weather are on the screen saver. Large is the size it has always been. */
-    enum class ClockSize(val key: String, val label: String, val scale: Float) {
-        SMALL("small", "Small", 0.5f),
-        MEDIUM("medium", "Medium", 0.72f),
-        LARGE("large", "Large", 1f);
+    enum class ClockSize(val key: String, private val labelRes: Int, val scale: Float) {
+        SMALL("small", R.string.small, 0.5f),
+        MEDIUM("medium", R.string.medium, 0.72f),
+        LARGE("large", R.string.large, 1f);
+
+        val label: String get() = str(labelRes)
 
         companion object {
             fun fromKey(key: String?): ClockSize = values().firstOrNull { it.key == key } ?: LARGE

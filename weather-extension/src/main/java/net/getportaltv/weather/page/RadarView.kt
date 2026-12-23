@@ -12,6 +12,7 @@ import android.view.KeyEvent
 import android.view.View
 import android.widget.ImageView
 import android.graphics.BitmapFactory
+import com.portal.tv.text.str
 import com.portal.tv.weather.RadarTiles
 import net.getportaltv.weather.R
 import kotlinx.coroutines.CoroutineScope
@@ -28,7 +29,6 @@ import kotlinx.coroutines.sync.withPermit
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.pow
@@ -138,7 +138,7 @@ class RadarView @JvmOverloads constructor(context: Context, attrs: AttributeSet?
     private val pill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xB0000000.toInt() }
     private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
     private val focusRing = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; style = Paint.Style.STROKE }
-    private val timeFormat = DateTimeFormatter.ofPattern("h:mm a", Locale.getDefault())
+    private val timeFormat = DateTimeFormatter.ofPattern("h:mm a", com.portal.tv.text.Dates.locale())
 
     private val next = object : Runnable {
         override fun run() {
@@ -209,14 +209,14 @@ class RadarView @JvmOverloads constructor(context: Context, attrs: AttributeSet?
                         // The pin moves here too, since this is now the place the radar is for.
                         latitude = lat
                         longitude = lon
-                        showNotice("Saved as your location")
+                        showNotice(str(R.string.saved_as_your_location))
                     } else {
-                        showNotice("Portal wouldn't change the location")
+                        showNotice(str(R.string.portal_wouldnt_change_location))
                     }
                     update()
                 }
             } else {
-                showNotice("Move the map first, then save the spot")
+                showNotice(str(R.string.move_map_first_then_save_spot))
             }
         }
         onPanningChanged = {
@@ -393,7 +393,7 @@ class RadarView @JvmOverloads constructor(context: Context, attrs: AttributeSet?
         mapStyle = style
         RadarPrefs.setMap(context, style.name)
         labels = null
-        showNotice("Map: ${style.label}")
+        showNotice(str(R.string.map_2, style.label))
         loadMap(force = true)
     }
 
@@ -530,8 +530,8 @@ class RadarView @JvmOverloads constructor(context: Context, attrs: AttributeSet?
         text.textSize = 15f * density
         val pad = 10f * density
         val message = when {
-            layers.isEmpty() && failed -> "Radar unavailable"
-            layers.isEmpty() -> "Loading radar…"
+            layers.isEmpty() && failed -> str(R.string.radar_unavailable)
+            layers.isEmpty() -> str(R.string.loading_radar)
             else -> null
         }
         if (message != null) {
@@ -540,7 +540,7 @@ class RadarView @JvmOverloads constructor(context: Context, attrs: AttributeSet?
         } else {
             layers.getOrNull(current)?.let { layer ->
                 var label = Instant.ofEpochSecond(layer.time).atZone(zone).format(timeFormat)
-                if (!playing) label += "  ·  paused"
+                if (!playing) label += str(R.string.paused)
                 drawPill(canvas, label, pad, pad)
             }
             // A row of dots, one per picture, with the one on show lit.
@@ -557,13 +557,13 @@ class RadarView @JvmOverloads constructor(context: Context, attrs: AttributeSet?
         }
 
         text.textSize = 11f * density
-        val credit = "${radarCredit.ifEmpty { "Radar" }}  ·  Map: ${mapStyle.credit}"
+        val credit = str(R.string.map, radarCredit.ifEmpty { str(R.string.radar) }, mapStyle.credit)
         val cw = text.measureText(credit)
         val r = RectF(w - cw - 2 * pad, h - 24f * density, w, h)
         canvas.drawRect(r, pill)
         canvas.drawText(credit, r.left + pad, r.bottom - 7f * density, text)
 
-        val caption = if (panning) "Arrows move the map  ·  OK or Back to stop" else styleNotice
+        val caption = if (panning) str(R.string.arrows_move_map_ok_or_back_stop) else styleNotice
         caption?.let { drawPill(canvas, it, pad, h - 24f * density - 38f * density) }
 
         if (isFocused) {

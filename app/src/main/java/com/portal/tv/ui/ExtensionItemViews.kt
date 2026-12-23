@@ -11,6 +11,7 @@ import android.widget.TextView
 import com.portal.tv.R
 import com.portal.tv.extensions.ExtensionItems
 import com.portal.tv.extensions.ShownItem
+import com.portal.tv.text.str
 
 /**
  * Draws the items extensions put on the home screen. Portal makes every view itself from the words and icon the
@@ -46,7 +47,7 @@ object ExtensionItemViews {
             setBackgroundResource(R.drawable.bg_app_tile)
             isFocusable = true
             isClickable = true
-            contentDescription = "${shown.item.text}, from ${shown.extensionName}"
+            contentDescription = str(R.string.from, shown.item.text, shown.extensionName)
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, px(context, 48))
             setOnClickListener { onOpen(shown) }
         }
@@ -71,7 +72,7 @@ object ExtensionItemViews {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(px(context, 8), 0, px(context, 8), 0)
-            contentDescription = "${shown.item.text}, from ${shown.extensionName}"
+            contentDescription = str(R.string.from, shown.item.text, shown.extensionName)
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, px(context, 48))
             setBackgroundResource(R.drawable.bg_app_tile)
             isFocusable = true

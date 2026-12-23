@@ -1,5 +1,7 @@
 package com.portal.tv.video
 
+import com.portal.tv.R
+import com.portal.tv.text.str
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -70,11 +72,13 @@ object VideoCatalog {
 
     // ---------- Pexels ----------
 
-    fun pexelsUrl(base: String, query: String, page: Int, perPage: Int): String {
+    /** [language] is the two-letter language [query] is in; Pexels takes English unless it is told. */
+    fun pexelsUrl(base: String, query: String, page: Int, perPage: Int, language: String = "en"): String {
+        val locale = if (language == "es") "&locale=es-ES" else ""
         val q = query.trim()
         val enc = java.net.URLEncoder.encode(q, "UTF-8")
         return if (q.isEmpty()) "$base/videos/popular?per_page=$perPage&page=$page"
-        else "$base/videos/search?query=$enc&orientation=landscape&per_page=$perPage&page=$page"
+        else "$base/videos/search?query=$enc&orientation=landscape&per_page=$perPage&page=$page$locale"
     }
 
     fun parsePexels(json: String): List<Hit> = try {
@@ -93,8 +97,8 @@ object VideoCatalog {
             Hit(
                 provider = Provider.PEXELS,
                 id = v.optLong("id").toString(),
-                title = titleFromSlug(page).ifEmpty { "Pexels video" },
-                creator = user?.optString("name").orEmpty().ifEmpty { "Unknown" },
+                title = titleFromSlug(page).ifEmpty { str(R.string.pexels_video) },
+                creator = user?.optString("name").orEmpty().ifEmpty { str(R.string.unknown) },
                 creatorUrl = user?.optString("url").orEmpty().ifEmpty { Provider.PEXELS.siteUrl },
                 pageUrl = page.ifEmpty { Provider.PEXELS.siteUrl },
                 thumbUrl = v.optString("image"),
@@ -114,9 +118,11 @@ object VideoCatalog {
 
     // ---------- Pixabay ----------
 
-    fun pixabayUrl(base: String, key: String, query: String, page: Int, perPage: Int): String {
+    /** [language] is the two-letter language [query] is in; Pixabay takes English unless it is told. */
+    fun pixabayUrl(base: String, key: String, query: String, page: Int, perPage: Int, language: String = "en"): String {
+        val lang = if (language == "en") "" else "&lang=$language"
         val enc = java.net.URLEncoder.encode(query.trim(), "UTF-8")
-        return "$base/api/videos/?key=$key&q=$enc&safesearch=true&per_page=$perPage&page=$page"
+        return "$base/api/videos/?key=$key&q=$enc&safesearch=true&per_page=$perPage&page=$page$lang"
     }
 
     fun parsePixabay(json: String): List<Hit> = try {
@@ -137,8 +143,8 @@ object VideoCatalog {
             Hit(
                 provider = Provider.PIXABAY,
                 id = h.optLong("id").toString(),
-                title = tags.joinToString(", ").replaceFirstChar { it.uppercase() }.ifEmpty { "Pixabay video" },
-                creator = user.ifEmpty { "Unknown" },
+                title = tags.joinToString(", ").replaceFirstChar { it.uppercase() }.ifEmpty { str(R.string.pixabay_video) },
+                creator = user.ifEmpty { str(R.string.unknown) },
                 creatorUrl = "${Provider.PIXABAY.siteUrl}/users/$user-${h.optLong("user_id")}/",
                 pageUrl = h.optString("pageURL").ifEmpty { Provider.PIXABAY.siteUrl },
                 thumbUrl = thumb,
@@ -176,7 +182,7 @@ object VideoCatalog {
                 provider = Provider.NASA,
                 // The id is a file name in the end, so only safe characters are kept.
                 id = id.replace(Regex("[^A-Za-z0-9_-]"), "_"),
-                title = data.optString("title").trim().ifEmpty { "NASA video" },
+                title = data.optString("title").trim().ifEmpty { str(R.string.nasa_video) },
                 creator = if (creator == null) "NASA" else if (creator.startsWith("NASA")) creator else "NASA / $creator",
                 creatorUrl = page, pageUrl = page,
                 thumbUrl = thumb, seconds = 0, width = 0, height = 0,
@@ -205,7 +211,7 @@ object VideoCatalog {
 
     /** "42 MB" or "1.2 GB" for a download's size. */
     fun size(bytes: Long): String = when {
-        bytes <= 0 -> "unknown size"
+        bytes <= 0 -> str(R.string.unknown_size)
         bytes < 1_000_000_000 -> "${(bytes + 500_000) / 1_000_000} MB"
         else -> "%.1f GB".format(bytes / 1e9)
     }

@@ -28,6 +28,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import com.portal.tv.R
 import com.portal.tv.repo.ProfileManager
+import com.portal.tv.text.str
 import com.portal.tv.ui.ProfileAvatar
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -126,7 +127,7 @@ class ReminderService : Service() {
         if (!Settings.canDrawOverlays(this)) {
             // Without permission to draw over apps it is an ordinary notification, like a reminder.
             val manager = getSystemService(NotificationManager::class.java)
-            manager.createNotificationChannel(NotificationChannel(ALERT_CHANNEL, "Reminders", NotificationManager.IMPORTANCE_HIGH))
+            manager.createNotificationChannel(NotificationChannel(ALERT_CHANNEL, str(R.string.reminders_2), NotificationManager.IMPORTANCE_HIGH))
             manager.notify(
                 ALERT_ID_BASE + 500 + (card.title.hashCode() and 0xff),
                 Notification.Builder(this, ALERT_CHANNEL).setSmallIcon(R.mipmap.ic_launcher)
@@ -269,15 +270,15 @@ class ReminderService : Service() {
                     orientation = LinearLayout.HORIZONTAL
                     setPadding(0, px(12), 0, 0)
                 }
-                if (f.reminder.snoozeMinutes > 0) buttons.addView(button("Snooze ${f.reminder.snoozeMinutes} min") { snooze(a) }.also { if (firstButton == null) firstButton = it })
-                buttons.addView(button("Dismiss") { dismiss(a) }.also { if (firstButton == null) firstButton = it })
+                if (f.reminder.snoozeMinutes > 0) buttons.addView(button(str(R.string.snooze_min, f.reminder.snoozeMinutes)) { snooze(a) }.also { if (firstButton == null) firstButton = it })
+                buttons.addView(button(str(R.string.dismiss)) { dismiss(a) }.also { if (firstButton == null) firstButton = it })
                 words.addView(buttons)
             }
             row.addView(words, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             view.addView(row)
         }
         if (active.size > shown.size) view.addView(text(16f, false, Color.rgb(176, 176, 192)).apply {
-            this.text = "+${active.size - shown.size} more"
+            this.text = str(R.string.more, active.size - shown.size)
             setPadding(0, px(10), 0, 0)
         })
         banner = view
@@ -306,14 +307,14 @@ class ReminderService : Service() {
 
     private fun notify(f: Firing) {
         val manager = getSystemService(NotificationManager::class.java)
-        manager.createNotificationChannel(NotificationChannel(ALERT_CHANNEL, "Reminders", NotificationManager.IMPORTANCE_HIGH))
+        manager.createNotificationChannel(NotificationChannel(ALERT_CHANNEL, str(R.string.reminders_2), NotificationManager.IMPORTANCE_HIGH))
         val who = ProfileManager.getById(this, f.reminder.profileId)?.name
         manager.notify(
             ALERT_ID_BASE + f.reminder.id,
             Notification.Builder(this, ALERT_CHANNEL)
                 .setSmallIcon(R.mipmap.ic_launcher)
                 .setContentTitle(f.reminder.title)
-                .setContentText((who ?: "Reminder") + if (f.late) " · missed, was due ${ReminderLogic.whenLabel(f.reminder.atMillis, System.currentTimeMillis())}" else "")
+                .setContentText((who ?: str(R.string.reminder)) + if (f.late) str(R.string.missed_due, ReminderLogic.whenLabel(f.reminder.atMillis, System.currentTimeMillis())) else "")
                 .setAutoCancel(true)
                 .build()
         )
@@ -321,11 +322,11 @@ class ReminderService : Service() {
 
     private fun notification(): Notification {
         val manager = getSystemService(NotificationManager::class.java)
-        manager.createNotificationChannel(NotificationChannel(CHANNEL, "Reminders", NotificationManager.IMPORTANCE_MIN))
+        manager.createNotificationChannel(NotificationChannel(CHANNEL, str(R.string.reminders_2), NotificationManager.IMPORTANCE_MIN))
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle("Portal is waiting for a reminder")
-            .setContentText("A card shows over your app when one is due")
+            .setContentTitle(str(R.string.portal_waiting_for_reminder))
+            .setContentText(str(R.string.card_shows_over_your_app_when_one_due))
             .setOngoing(true)
             .build()
     }
@@ -356,7 +357,7 @@ class ReminderService : Service() {
         fun showCard(context: Context, from: String, title: String, text: String, seconds: Int): Boolean = runCatching {
             context.startForegroundService(
                 Intent(context, ReminderService::class.java).setAction(ACTION_CARD)
-                    .putExtra(EXTRA_FROM, "from extension $from").putExtra(EXTRA_TITLE, title).putExtra(EXTRA_TEXT, text).putExtra(EXTRA_SECONDS, seconds)
+                    .putExtra(EXTRA_FROM, str(R.string.from_extension, from)).putExtra(EXTRA_TITLE, title).putExtra(EXTRA_TEXT, text).putExtra(EXTRA_SECONDS, seconds)
             )
         }.onFailure { Log.w(TAG, "Couldn't show a card: ${it.message}") }.isSuccess
 

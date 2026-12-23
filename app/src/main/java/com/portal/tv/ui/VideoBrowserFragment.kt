@@ -24,6 +24,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.portal.tv.R
 import com.portal.tv.background.VideoThumbnails
 import com.portal.tv.settings.BackgroundSettings
+import com.portal.tv.text.str
 import com.portal.tv.video.DownloadedVideos
 import com.portal.tv.video.VideoCatalog
 import com.portal.tv.video.VideoCatalog.Provider
@@ -42,7 +43,7 @@ class VideoBrowserFragment : Fragment() {
     private class Tab(val label: String, val provider: Provider?) {
         companion object {
             /** One tab for each service that is switched on, then Downloaded. */
-            val all = VideoCatalog.ENABLED_PROVIDERS.map { Tab(it.label, it) } + Tab("Downloaded", null)
+            val all = VideoCatalog.ENABLED_PROVIDERS.map { Tab(it.label, it) } + Tab(str(R.string.downloaded), null)
         }
     }
 
@@ -144,25 +145,25 @@ class VideoBrowserFragment : Fragment() {
         credit.text = when (provider) {
             null -> ""
             VideoCatalog.Provider.NASA ->
-                "Videos from NASA's Image and Video Library, generally in the public domain. NASA doesn't endorse Portal."
-            else -> "Videos from ${provider.label}. Each is free to use; the creator is credited with every download."
+                str(R.string.videos_from_nasas_image_and_video_library)
+            else -> str(R.string.videos_from_each_free_use_creator, provider.label)
         }
-        queryField.hint = if (provider == VideoCatalog.Provider.NASA) "Search NASA, such as aurora, earth or moon (empty shows Earth from space)"
-            else "Search for videos, such as aurora, fireplace or ocean"
+        queryField.hint = if (provider == VideoCatalog.Provider.NASA) str(R.string.search_nasa_such_as_aurora_earth_or_moon)
+            else str(R.string.search_for_videos_such_as_aurora)
         entries.clear()
         adapter.notifyDataSetChanged()
         if (provider == null) showDownloaded() else {
             refreshKey()
             if (VideoCatalogClient.hasKey(requireContext(), provider)) runSearch(reset = true)
-            else showMessage("Add your free ${provider.label} key to search. Get one at ${provider.getKeyUrl}.")
+            else showMessage(str(R.string.add_your_free_key_search_get_one_at, provider.label, provider.getKeyUrl))
         }
     }
 
     private fun refreshKey() {
         val provider = tab.provider ?: return
         val has = VideoCatalogClient.hasKey(requireContext(), provider)
-        keyStatus.text = if (has) "${provider.label} key added" else "No ${provider.label} key yet"
-        keyButton.text = if (has) "Change key" else "Add key"
+        keyStatus.text = if (has) str(R.string.key_added, provider.label) else str(R.string.no_key_yet, provider.label)
+        keyButton.text = if (has) str(R.string.change_key) else str(R.string.add_key_2)
     }
 
     private fun showMessage(text: String?) {
@@ -173,7 +174,7 @@ class VideoBrowserFragment : Fragment() {
     private fun runSearch(reset: Boolean) {
         val provider = tab.provider ?: return
         if (!VideoCatalogClient.hasKey(requireContext(), provider)) {
-            showMessage("Add your free ${provider.label} key to search. Get one at ${provider.getKeyUrl}.")
+            showMessage(str(R.string.add_your_free_key_search_get_one_at, provider.label, provider.getKeyUrl))
             return
         }
         if (reset) {
@@ -185,7 +186,7 @@ class VideoBrowserFragment : Fragment() {
             page++
         }
         searching?.cancel()
-        showMessage("Searching…")
+        showMessage(str(R.string.searching))
         val forTab = tab
         searching = viewLifecycleOwner.lifecycleScope.launch {
             try {
@@ -196,12 +197,12 @@ class VideoBrowserFragment : Fragment() {
                 entries += hits.map { Entry.Result(it) }
                 if (hits.size >= VideoCatalogClient.PER_PAGE / 2) entries += Entry.More
                 adapter.notifyDataSetChanged()
-                showMessage(if (entries.isEmpty()) "No videos found. Try another word." else null)
+                showMessage(if (entries.isEmpty()) str(R.string.no_videos_found_try_another_word) else null)
                 if (reset && hits.isNotEmpty() && start == 0) view?.findViewById<RecyclerView>(R.id.vb_results)?.scrollToPosition(0)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                if (tab == forTab) showMessage("Couldn't search: ${e.message ?: "something went wrong"}")
+                if (tab == forTab) showMessage(str(R.string.couldnt_search, e.message ?: str(R.string.something_went_wrong_2)))
             }
         }
     }
@@ -211,15 +212,15 @@ class VideoBrowserFragment : Fragment() {
         entries.clear()
         entries += saved.map { Entry.Saved(it) }
         adapter.notifyDataSetChanged()
-        showMessage(if (saved.isEmpty()) "Nothing downloaded yet. Find a video on Pexels or Pixabay and select it." else null)
-        credit.text = if (saved.isEmpty()) "" else "Select a video to use it as the background or delete it."
+        showMessage(if (saved.isEmpty()) str(R.string.nothing_downloaded_yet_find_video_on) else null)
+        credit.text = if (saved.isEmpty()) "" else str(R.string.select_video_use_as_background_or_delete)
     }
 
     private fun askForKey() {
         val provider = tab.provider ?: return
         val context = requireContext()
         val field = EditText(context).apply {
-            hint = "${provider.label} key"
+            hint = str(R.string.key, provider.label)
             setSingleLine(true)
             val pad = (16 * resources.displayMetrics.density).toInt()
             setPadding(pad, pad, pad, pad)
@@ -230,18 +231,18 @@ class VideoBrowserFragment : Fragment() {
             addView(field, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
         PortalDialog.Builder(context)
-            .setTitle("${provider.label} key")
-            .setMessage("A free key from ${provider.getKeyUrl}. It stays on this TV, stored encrypted.")
+            .setTitle(str(R.string.key, provider.label))
+            .setMessage(str(R.string.free_key_from_stays_on_tv_stored, provider.getKeyUrl))
             .setView(box)
-            .setPositiveButton("Save") { _, _ ->
+            .setPositiveButton(str(R.string.save)) { _, _ ->
                 VideoCatalogClient.setKey(context, provider, field.text.toString())
                 select(tab)
             }
-            .setNeutralButton("Remove key") { _, _ ->
+            .setNeutralButton(str(R.string.remove_key)) { _, _ ->
                 VideoCatalogClient.setKey(context, provider, null)
                 select(tab)
             }
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton(str(R.string.cancel), null)
             .show()
     }
 
@@ -254,20 +255,20 @@ class VideoBrowserFragment : Fragment() {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                Toast.makeText(requireContext(), e.message ?: "Couldn't get that video", Toast.LENGTH_LONG).show()
+                Toast.makeText(requireContext(), e.message ?: str(R.string.couldnt_get_video), Toast.LENGTH_LONG).show()
                 return@launch
             }
             val bytes = if (hit.bytes > 0) hit.bytes else DownloadedVideos.sizeOf(hit.fileUrl)
             if (bytes > DownloadedVideos.MAX_BYTES) {
-                Toast.makeText(requireContext(), "That one is too big (${VideoCatalog.size(bytes)})", Toast.LENGTH_LONG).show()
+                Toast.makeText(requireContext(), str(R.string.one_too_big, VideoCatalog.size(bytes)), Toast.LENGTH_LONG).show()
                 return@launch
             }
             askUse(
                 title = hit.title,
-                about = "By ${hit.creator} on ${hit.provider.label}\n" +
+                about = str(R.string.by_on_3, hit.creator, hit.provider.label) +
                     listOf(hit.details, VideoCatalog.size(bytes)).filter { it.isNotEmpty() }.joinToString(" · "),
                 current = DownloadedVideos.USE_BACKGROUND,
-                positive = "Download"
+                positive = str(R.string.download)
             ) { use -> download(hit, use) }
         }
     }
@@ -301,9 +302,9 @@ class VideoBrowserFragment : Fragment() {
             }
             val (use, label) = choices[picked]
             blurb.text = when {
-                use == DownloadedVideos.USE_BACKGROUND -> "Plays on the home screen on ordinary days."
-                use == DownloadedVideos.USE_BIRTHDAY -> "Plays on someone's birthday."
-                else -> "Plays on the days around $label."
+                use == DownloadedVideos.USE_BACKGROUND -> str(R.string.plays_on_home_screen_on_ordinary_days)
+                use == DownloadedVideos.USE_BIRTHDAY -> str(R.string.plays_on_someones_birthday)
+                else -> str(R.string.plays_on_days_around, label)
             }
         }
 
@@ -355,9 +356,9 @@ class VideoBrowserFragment : Fragment() {
         val box = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             addView(TextView(context).apply { text = about; textSize = 16f; setTextColor(soft); setLineSpacing(dp(2).toFloat(), 1f) })
-            addView(label("What is it for?", 18))
+            addView(label(str(R.string.what_for), 18))
             addView(tile(0), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-            addView(label("Special days", 14))
+            addView(label(str(R.string.special_days), 14))
             // The special days sit two to a row.
             var i = 1
             while (i < choices.size) {
@@ -379,7 +380,7 @@ class VideoBrowserFragment : Fragment() {
             .setView(box)
             .setWidthDp(660)
             .setPositiveButton(positive) { _, _ -> onPicked(choices[picked].first) }
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton(str(R.string.cancel), null)
             .create()
         refresh()
         dialog.setOnShowListener { tiles[picked].requestFocus() }
@@ -391,7 +392,7 @@ class VideoBrowserFragment : Fragment() {
         val text = requireView().findViewById<TextView>(R.id.vb_progress_text)
         requireView().findViewById<TextView>(R.id.vb_progress_title).text = hit.title
         bar.progress = 0
-        text.text = "Starting…"
+        text.text = str(R.string.starting)
         progress.visibility = View.VISIBLE
         cancelOnBack.isEnabled = true
         requireView().findViewById<View>(R.id.vb_cancel).requestFocus()
@@ -400,25 +401,25 @@ class VideoBrowserFragment : Fragment() {
                 DownloadedVideos.download(requireContext(), hit, use) { done, total ->
                     bar.post {
                         bar.progress = if (total > 0) (done * 1000 / total).toInt() else 0
-                        text.text = "${VideoCatalog.size(done)}" + if (total > 0) " of ${VideoCatalog.size(total)}" else ""
+                        text.text = "${VideoCatalog.size(done)}" + if (total > 0) str(R.string.of_3, VideoCatalog.size(total)) else ""
                     }
                 }
                 progress.visibility = View.GONE
                 cancelOnBack.isEnabled = false
                 val dialog = PortalDialog.Builder(requireContext())
-                    .setTitle("Downloaded")
-                    .setMessage("${hit.title}\nBy ${hit.creator} on ${hit.provider.label}\nFor: ${DownloadedVideos.useLabel(requireContext(), use)}")
+                    .setTitle(str(R.string.downloaded))
+                    .setMessage(str(R.string.by_on_for, hit.title, hit.creator, hit.provider.label, DownloadedVideos.useLabel(requireContext(), use)))
                 if (use == DownloadedVideos.USE_BACKGROUND) {
-                    dialog.setPositiveButton("Use as background") { _, _ -> useAsBackground(hit.fileName) }
-                        .setNegativeButton("Done", null)
+                    dialog.setPositiveButton(str(R.string.use_as_background)) { _, _ -> useAsBackground(hit.fileName) }
+                        .setNegativeButton(str(R.string.done), null)
                 } else {
-                    dialog.setPositiveButton("Done", null)
+                    dialog.setPositiveButton(str(R.string.done), null)
                 }
                 dialog.show()
             } catch (e: CancellationException) {
                 progress.visibility = View.GONE
                 cancelOnBack.isEnabled = false
-                Toast.makeText(requireContext(), "Download cancelled", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), str(R.string.download_cancelled), Toast.LENGTH_SHORT).show()
                 throw e
             } catch (e: Exception) {
                 // Anything that went wrong, including after the file arrived, so a failure always leaves a trace.
@@ -426,7 +427,7 @@ class VideoBrowserFragment : Fragment() {
                 progress.visibility = View.GONE
                 cancelOnBack.isEnabled = false
                 val reason = e.message?.takeIf { it.isNotBlank() } ?: e.javaClass.simpleName
-                Toast.makeText(requireContext(), "Download failed: $reason", Toast.LENGTH_LONG).show()
+                Toast.makeText(requireContext(), str(R.string.download_failed_2, reason), Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -435,27 +436,27 @@ class VideoBrowserFragment : Fragment() {
         val context = requireContext()
         BackgroundSettings.setMode(context, "video")
         BackgroundSettings.setVideo(context, file)
-        Toast.makeText(context, "It will play on the home screen", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, str(R.string.will_play_on_home_screen), Toast.LENGTH_SHORT).show()
     }
 
     private fun onChoose(item: DownloadedVideos.Item) {
         val context = requireContext()
         val actions = buildList {
-            if (item.use == DownloadedVideos.USE_BACKGROUND) add("Use as background" to { useAsBackground(item.file) })
-            add("Change what it's for" to {
-                askUse(item.title, "By ${item.creator} on ${item.provider}", item.use, "Save") { use ->
+            if (item.use == DownloadedVideos.USE_BACKGROUND) add(str(R.string.use_as_background) to { useAsBackground(item.file) })
+            add(str(R.string.change_what_its_for) to {
+                askUse(item.title, str(R.string.by_on, item.creator, item.provider), item.use, str(R.string.save)) { use ->
                     DownloadedVideos.setUse(context, item.file, use)
                     showDownloaded()
                 }
             })
-            add("Delete" to {
+            add(str(R.string.delete) to {
                 DownloadedVideos.remove(context, item.file)
                 showDownloaded()
             })
-            add("Close" to {})
+            add(str(R.string.close) to {})
         }
         PortalDialog.Builder(context)
-            .setTitle("${item.title}\nBy ${item.creator} on ${item.provider} · ${DownloadedVideos.useLabel(requireContext(), item.use)}")
+            .setTitle(str(R.string.by_on_2, item.title, item.creator, item.provider, DownloadedVideos.useLabel(requireContext(), item.use)))
             .setItems(actions.map { it.first }.toTypedArray()) { _, which -> actions[which].second() }
             .show()
     }
@@ -538,8 +539,8 @@ class VideoBrowserFragment : Fragment() {
                     h.root.setOnClickListener { onChoose(e.item) }
                 }
                 Entry.More -> {
-                    h.title.text = "More results"
-                    h.line.text = "Next page"
+                    h.title.text = str(R.string.more_results)
+                    h.line.text = str(R.string.next_page)
                     h.thumb.setImageBitmap(null)
                     h.sound.visibility = View.GONE
                     h.root.setOnClickListener { runSearch(reset = false) }

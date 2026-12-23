@@ -19,43 +19,43 @@
         <ImageView
             android:id="@+id/radar_zoom_in"
             style="@style/RadarButtonOverMap"
-            android:contentDescription="Zoom in"
+            android:contentDescription="@string/zoom_in"
             android:src="@drawable/ic_zoom_in" />
 
         <ImageView
             android:id="@+id/radar_zoom_out"
             style="@style/RadarButtonOverMap"
-            android:contentDescription="Zoom out"
+            android:contentDescription="@string/zoom_out"
             android:src="@drawable/ic_zoom_out" />
 
         <ImageView
             android:id="@+id/radar_play"
             style="@style/RadarButtonOverMap"
-            android:contentDescription="Pause or play"
+            android:contentDescription="@string/pause_or_play"
             android:src="@drawable/ic_pause" />
 
         <ImageView
             android:id="@+id/radar_layers"
             style="@style/RadarButtonOverMap"
-            android:contentDescription="Change map"
+            android:contentDescription="@string/change_map"
             android:src="@drawable/ic_layers" />
 
         <ImageView
             android:id="@+id/radar_move"
             style="@style/RadarButtonOverMap"
-            android:contentDescription="Move the map"
+            android:contentDescription="@string/move_map"
             android:src="@drawable/ic_move" />
 
         <ImageView
             android:id="@+id/radar_pin"
             style="@style/RadarButtonOverMap"
-            android:contentDescription="Use this spot as my location"
+            android:contentDescription="@string/use_spot_as_my_location"
             android:src="@drawable/ic_pin" />
 
         <ImageView
             android:id="@+id/radar_close"
             style="@style/RadarButtonOverMap"
-            android:contentDescription="Close"
+            android:contentDescription="@string/close"
             android:src="@drawable/ic_close" />
     </GridLayout>
 </FrameLayout>

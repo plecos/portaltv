@@ -76,7 +76,7 @@
             android:scaleType="fitCenter"
             android:background="@drawable/bg_unlock_button"
             android:stateListAnimator="@animator/focus_grow"
-            android:contentDescription="Parent unlock"
+            android:contentDescription="@string/parent_unlock"
             android:focusable="true" />
     </LinearLayout>
 

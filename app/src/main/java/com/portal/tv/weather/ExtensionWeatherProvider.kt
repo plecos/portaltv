@@ -12,9 +12,11 @@ import android.os.Message
 import android.os.Messenger
 import android.os.SystemClock
 import android.util.Log
+import com.portal.tv.R
 import com.portal.tv.extensions.Capability
 import com.portal.tv.extensions.ExtensionRegistry
 import com.portal.tv.extensions.TextSafety
+import com.portal.tv.text.str
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -103,12 +105,12 @@ class ExtensionWeatherProvider(
         val ext = withContext(Dispatchers.IO) { ExtensionRegistry.find(context, packageName) }
         val service = ext?.weatherService
         if (ext == null || service == null || Capability.WEATHER_SOURCE !in ext.granted) {
-            return ProviderResult.Failed("It isn't available") to name
+            return ProviderResult.Failed(str(R.string.isnt_available)) to name
         }
         val result = try {
             withTimeout(WeatherProtocol.ANSWER_TIMEOUT_MS) { exchange(service, what, fill) }
         } catch (e: TimeoutCancellationException) {
-            ProviderResult.Failed("It didn't answer")
+            ProviderResult.Failed(str(R.string.didnt_answer))
         }
         return result to ext.name
     }
@@ -136,7 +138,7 @@ class ExtensionWeatherProvider(
                     finish(
                         when {
                             json != null || image != null -> ProviderResult.Ok(Reply(json, image))
-                            else -> ProviderResult.Failed(error?.trim()?.takeIf { it.isNotEmpty() && it.length <= WeatherProtocol.MAX_ERROR && TextSafety.isPlain(it) } ?: "It had no answer")
+                            else -> ProviderResult.Failed(error?.trim()?.takeIf { it.isNotEmpty() && it.length <= WeatherProtocol.MAX_ERROR && TextSafety.isPlain(it) } ?: str(R.string.had_no_answer))
                         }
                     )
                 }
@@ -148,11 +150,11 @@ class ExtensionWeatherProvider(
                         replyTo = replies
                         data = Bundle().apply(fill)
                     }
-                    if (runCatching { Messenger(binder).send(request) }.isFailure) finish(ProviderResult.Failed("Portal couldn't reach it"))
+                    if (runCatching { Messenger(binder).send(request) }.isFailure) finish(ProviderResult.Failed(str(R.string.portal_couldnt_reach_2)))
                 }
-                override fun onServiceDisconnected(name: ComponentName) = finish(ProviderResult.Failed("It stopped"))
-                override fun onBindingDied(name: ComponentName) = finish(ProviderResult.Failed("It stopped"))
-                override fun onNullBinding(name: ComponentName) = finish(ProviderResult.Failed("It didn't offer weather"))
+                override fun onServiceDisconnected(name: ComponentName) = finish(ProviderResult.Failed(str(R.string.stopped_2)))
+                override fun onBindingDied(name: ComponentName) = finish(ProviderResult.Failed(str(R.string.stopped_2)))
+                override fun onNullBinding(name: ComponentName) = finish(ProviderResult.Failed(str(R.string.didnt_offer_weather)))
             }
             connection = conn
             cont.invokeOnCancellation { runCatching { app.unbindService(conn) } }
@@ -160,11 +162,11 @@ class ExtensionWeatherProvider(
             val bound = runCatching {
                 app.bindService(Intent(WeatherProtocol.ACTION).setComponent(ComponentName(packageName, service)), conn, Context.BIND_AUTO_CREATE)
             }.getOrDefault(false)
-            if (!bound) finish(ProviderResult.Failed("Portal couldn't connect to it"))
+            if (!bound) finish(ProviderResult.Failed(str(R.string.portal_couldnt_connect_2)))
         }
 
     private companion object {
-        const val UNUSABLE = "Its weather couldn't be used"
+        val UNUSABLE: String get() = str(R.string.its_weather_couldnt_used)
         const val LOG = "PortalWeatherHost"
     }
 }

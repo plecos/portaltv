@@ -1,10 +1,13 @@
 package net.getportaltv.weather
 
+import com.portal.tv.text.TestStrings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
 class GeocoderTest {
+
+    init { TestStrings.use() }
 
     @Test
     fun resultsBecomeCitiesWithARegionToTellThemApart() {

@@ -1,5 +1,6 @@
 package com.portal.tv.extensions
 
+import com.portal.tv.text.TestStrings
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -9,6 +10,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SignersAndPolicyTest {
+
+    init { TestStrings.use() }
 
     private val k1 = "11".repeat(32)
     private val k2 = "22".repeat(32)

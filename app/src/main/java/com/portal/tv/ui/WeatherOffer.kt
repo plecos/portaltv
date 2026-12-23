@@ -5,9 +5,11 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 import android.widget.Toast
+import com.portal.tv.R
 import com.portal.tv.extensions.BundledExtension
 import com.portal.tv.extensions.CatalogInstaller
 import com.portal.tv.repo.ProfileManager
+import com.portal.tv.text.str
 
 /**
  * For a Portal that was upgraded (setup isn't shown again): the weather now comes from an extension that ships inside Portal,
@@ -41,16 +43,12 @@ object WeatherOffer {
     private fun show(activity: Activity) {
         BundledExtension.markOffered(activity)
         showing = PortalDialog.Builder(activity)
-            .setTitle("Weather is now an extension")
+            .setTitle(str(R.string.weather_now_extension))
             .setMessage(
-                "Portal's weather now comes from an extension that ships with Portal: Portal TV Weather. It gets the forecast from " +
-                    "Open-Meteo and US alerts from the National Weather Service, and is told roughly where your TV is (to within about " +
-                    "1 km). Without it there is no weather on the home screen.\n\nAndroid will ask you to confirm the install, and may " +
-                    "first ask you to let Portal install apps (it calls them \"unknown apps\" because they don't come from the Play Store). " +
-                    "You can install it later from Settings, Weather."
+                str(R.string.portals_weather_now_comes_from_extension)
             )
-            .setPositiveButton("Install") { _, _ -> install(activity) }
-            .setNegativeButton("Not now") { _, _ -> BundledExtension.setDeclined(activity, true) }
+            .setPositiveButton(str(R.string.install)) { _, _ -> install(activity) }
+            .setNegativeButton(str(R.string.not_now)) { _, _ -> BundledExtension.setDeclined(activity, true) }
             .setOnCancelListener { BundledExtension.setDeclined(activity, true) }
             .show()
     }
@@ -61,17 +59,17 @@ object WeatherOffer {
             val result = BundledExtension.installIfNeeded(app, force = true)
             activity.runOnUiThread {
                 val say = when (result) {
-                    BundledExtension.Result.STARTED -> "Confirm the install on the screen Android shows"
-                    BundledExtension.Result.UP_TO_DATE -> "The weather extension is already installed"
+                    BundledExtension.Result.STARTED -> str(R.string.confirm_install_on_screen_android_shows_2)
+                    BundledExtension.Result.UP_TO_DATE -> str(R.string.weather_extension_already_installed)
                     BundledExtension.Result.NOT_ALLOWED -> {
                         waitingForPermission = true
                         runCatching {
                             activity.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${app.packageName}")))
                         }.onFailure { waitingForPermission = false }
-                        "Select Portal's switch to turn it on, then press Back"
+                        str(R.string.select_portals_switch_turn_on_then_press)
                     }
-                    BundledExtension.Result.FOREIGN -> "Another app uses the weather extension's name, so Portal left it alone"
-                    else -> "This copy of Portal doesn't have the weather extension"
+                    BundledExtension.Result.FOREIGN -> str(R.string.another_app_uses_weather_extensions_name)
+                    else -> str(R.string.copy_portal_doesnt_have_weather_extension_2)
                 }
                 Toast.makeText(app, say, Toast.LENGTH_LONG).show()
             }

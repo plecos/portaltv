@@ -1,5 +1,7 @@
 package com.portal.tv.search
 
+import com.portal.tv.R
+import com.portal.tv.text.str
 import java.net.URI
 
 /** Rules for the AI server address. Free of Android types so it can be unit tested. */
@@ -21,15 +23,15 @@ object Endpoint {
     /** Null when [base] is usable, otherwise a short reason to show the user. */
     fun problem(base: String): String? {
         val text = base.trim()
-        if (text.isEmpty()) return "Enter the server address"
-        val uri = try { URI(text) } catch (e: Exception) { return "That address isn't valid" }
+        if (text.isEmpty()) return str(R.string.enter_server_address)
+        val uri = try { URI(text) } catch (e: Exception) { return str(R.string.address_isnt_valid) }
         val scheme = uri.scheme?.lowercase()
         val host = uri.host
         if (host.isNullOrEmpty() || (scheme != "http" && scheme != "https")) {
-            return "Start with https:// (or http:// for a server on your network)"
+            return str(R.string.start_with_https_or_http_for_server_on)
         }
         if (scheme == "http" && !isPrivateHost(host)) {
-            return "Use https:// unless the server is on your own network"
+            return str(R.string.use_https_unless_server_on_your_own)
         }
         return null
     }

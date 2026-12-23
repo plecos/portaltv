@@ -2,6 +2,8 @@ package com.portal.tv.adb
 
 import android.content.Context
 import android.util.Log
+import com.portal.tv.R
+import com.portal.tv.text.str
 import java.util.concurrent.TimeUnit
 
 /**
@@ -59,10 +61,10 @@ object SelfSetup {
         return try {
             adb.setTimeout(45, TimeUnit.SECONDS)
             if (adb.connect("127.0.0.1", PORT)) Result.Ok
-            else Result.Failed("The TV didn't accept the connection.")
+            else Result.Failed(str(R.string.tv_didnt_accept_connection))
         } catch (e: Exception) {
             Log.d(TAG, "selfsetup: connect failed", e)
-            Result.Failed(e.message?.takeIf { it.isNotBlank() } ?: "The TV didn't accept the connection.")
+            Result.Failed(e.message?.takeIf { it.isNotBlank() } ?: str(R.string.tv_didnt_accept_connection))
         }
     }
 
@@ -85,7 +87,7 @@ object SelfSetup {
             Result.Ok
         } catch (e: Exception) {
             Log.d(TAG, "selfsetup: apply failed", e)
-            Result.Failed(e.message ?: "Something went wrong while setting up.")
+            Result.Failed(e.message ?: str(R.string.something_went_wrong_while_setting_up))
         }
     }
 
@@ -104,17 +106,17 @@ object SelfSetup {
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(KEY_DISABLED).apply()
             Result.Ok
         } catch (e: Exception) {
-            Result.Failed(e.message ?: "Something went wrong.")
+            Result.Failed(e.message ?: str(R.string.something_went_wrong))
         }
     }
 
     /** Lets Portal install the updates it downloads. Call after [connect] returned [Result.Ok]. */
-    fun allowInstalls(context: Context): Result = if (com.portal.tv.BuildConfig.PLAY) Result.Failed("This version of Portal installs apps from Google Play.") else try {
+    fun allowInstalls(context: Context): Result = if (com.portal.tv.BuildConfig.PLAY) Result.Failed(str(R.string.version_portal_installs_apps_from_google)) else try {
         run(PortalAdb.get(context), "appops set $PACKAGE REQUEST_INSTALL_PACKAGES allow")
         Result.Ok
     } catch (e: Exception) {
         Log.d(TAG, "selfsetup: allowing installs failed", e)
-        Result.Failed(e.message ?: "Something went wrong.")
+        Result.Failed(e.message ?: str(R.string.something_went_wrong))
     }
 
     /** Whether Portal is the TV's screen saver, so the system starts it over other apps. Readable without adb. */
@@ -172,7 +174,7 @@ object SelfSetup {
                 Result.Ok
             } catch (e: Exception) {
                 Log.d(TAG, "selfsetup: syncing the start time failed", e)
-                Result.Failed(e.message ?: "Something went wrong.")
+                Result.Failed(e.message ?: str(R.string.something_went_wrong))
             }
         }
     }
@@ -210,7 +212,7 @@ object SelfSetup {
         Result.Ok
     } catch (e: Exception) {
         Log.d(TAG, "selfsetup: enabling the screen saver failed", e)
-        Result.Failed(e.message ?: "Something went wrong.")
+        Result.Failed(e.message ?: str(R.string.something_went_wrong))
     }
 
     /** Give the TV's own screen saver back. Call after [connect] returned [Result.Ok]. */
@@ -219,7 +221,7 @@ object SelfSetup {
         Result.Ok
     } catch (e: Exception) {
         Log.d(TAG, "selfsetup: restoring the screen saver failed", e)
-        Result.Failed(e.message ?: "Something went wrong.")
+        Result.Failed(e.message ?: str(R.string.something_went_wrong))
     }
 
     private fun setPortalAsScreensaver(context: Context, adb: PortalAdb) {
@@ -343,7 +345,7 @@ object SelfSetup {
             Log.d(TAG, "selfsetup: no answer to '$command', dropping the connection")
             try { adb.disconnect() } catch (x: Exception) { /* already gone */ }
             job.cancel(true)
-            throw java.io.IOException("The TV stopped answering.")
+            throw java.io.IOException(str(R.string.tv_stopped_answering))
         } catch (e: java.util.concurrent.ExecutionException) {
             throw (e.cause as? Exception) ?: e
         }

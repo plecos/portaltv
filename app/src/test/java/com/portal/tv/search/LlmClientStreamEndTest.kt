@@ -1,5 +1,6 @@
 package com.portal.tv.search
 
+import com.portal.tv.text.TestStrings
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -17,6 +18,8 @@ import kotlin.concurrent.thread
  * that can be asked whether it is busy.
  */
 class LlmClientStreamEndTest {
+
+    init { TestStrings.use() }
 
     private lateinit var server: ServerSocket
     private val release = CountDownLatch(1)

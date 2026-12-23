@@ -1,7 +1,10 @@
 package net.getportaltv.weather.page
 
 import com.portal.tv.weather.WeatherDay
+import com.portal.tv.text.Dates
+import com.portal.tv.text.str
 import java.util.Locale
+import net.getportaltv.weather.R
 
 /**
  * What the 10-day forecast says about a day beyond its icon, in short human sentences. Free of
@@ -27,7 +30,7 @@ object DayNote {
     const val WET_ICON_HOURS = 4
 
     /** An hour of the day as it is said: 0 is "12 AM", 15 is "3 PM". */
-    fun hourLabel(h: Int): String = "${if (h % 12 == 0) 12 else h % 12} ${if (h < 12) "AM" else "PM"}"
+    fun hourLabel(h: Int): String = Dates.hour(h)
 
     /** True for the weather codes of drizzle, rain, snow, showers and thunderstorms: a day with precipitation in it. */
     fun wet(code: Int): Boolean = code in 51..67 || code in 71..77 || code in 80..86 || code in 95..99
@@ -42,11 +45,11 @@ object DayNote {
      */
     fun precipitation(day: WeatherDay, kind: String, metric: Boolean): String? {
         if (!wet(day.code)) return null
-        var chance = if (day.rainChance > 0) "${day.rainChance}% chance of $kind" else kind.replaceFirstChar { it.uppercase() }
+        var chance = if (day.rainChance > 0) str(R.string.chance, day.rainChance, kind) else kind.replaceFirstChar { it.uppercase() }
         // The daily chance is the highest of the day's hours, so say when that is: it may be tonight, not now.
-        day.rainPeakHour?.takeIf { day.rainChance >= WET_CHANCE }?.let { chance += " around ${hourLabel(it)}" }
+        day.rainPeakHour?.takeIf { day.rainChance >= WET_CHANCE }?.let { chance = str(R.string.around, chance, Dates.atHour(it)) }
         val amount = if (snowy(day.code)) snow(day.snowCm, metric) else rain(day.precipMm, metric)
-        return if (amount == null) chance else "$chance, about $amount"
+        return if (amount == null) chance else str(R.string.about_2, chance, amount)
     }
 
     private fun rain(mm: Double?, metric: Boolean): String? {
@@ -55,7 +58,7 @@ object DayNote {
             if (mm >= 10) "${Math.round(mm)} mm" else "%.1f mm".format(Locale.US, mm)
         } else {
             val inches = mm / 25.4
-            if (inches >= 1) "%.1f in".format(Locale.US, inches) else "%.2f in".format(Locale.US, inches)
+            if (inches >= 1) str(R.string.in).format(Locale.US, inches) else str(R.string.in_2).format(Locale.US, inches)
         }
     }
 
@@ -64,7 +67,7 @@ object DayNote {
         return if (metric) {
             if (cm >= 10) "${Math.round(cm)} cm" else "%.1f cm".format(Locale.US, cm)
         } else {
-            "%.1f in".format(Locale.US, cm / 2.54)
+            str(R.string.in).format(Locale.US, cm / 2.54)
         }
     }
 
@@ -88,12 +91,12 @@ object DayNote {
     }
 
     /** A time as said at the end of a span: 24 is "midnight". */
-    private fun clock(h: Int) = if (h % 24 == 0) "midnight" else hourLabel(h)
+    private fun clock(h: Int) = if (h % 24 == 0) str(R.string.midnight) else hourLabel(h)
 
     /** "2 to 8 PM" for hours [first] to [endExclusive] (the first hour in, the hour after the last out), or "11 AM to 3 PM" when they differ in AM and PM. */
     internal fun span(first: Int, endExclusive: Int): String {
         val sameHalf = first % 24 != 0 && endExclusive % 24 != 0 && (first < 12) == (endExclusive < 12)
-        return if (sameHalf) "${if (first % 12 == 0) 12 else first % 12} to ${clock(endExclusive)}" else "${clock(first)} to ${clock(endExclusive)}"
+        return if (sameHalf) str(R.string.to, if (first % 12 == 0) 12 else first % 12, clock(endExclusive)) else str(R.string.to, clock(first), clock(endExclusive))
     }
 
     /**
@@ -113,34 +116,38 @@ object DayNote {
         val rainMask = mask and snowMask.inv()
         val mixed = snowMask != 0 && rainMask != 0
         val word = when {
-            mixed -> "rain and snow"
-            snowMask != 0 -> kind.takeIf { snowy(day.code) } ?: "snow"
-            else -> kind.takeIf { !snowy(day.code) } ?: "rain"
+            mixed -> str(R.string.rain_and_snow)
+            snowMask != 0 -> kind.takeIf { snowy(day.code) } ?: str(R.string.snow_2)
+            else -> kind.takeIf { !snowy(day.code) } ?: str(R.string.rain_2)
         }
         val firstRain = rainMask.countTrailingZeroBits()
         val firstSnow = snowMask.countTrailingZeroBits()
-        val amount = amount(day, snowMask != 0, rainMask != 0, firstSnow < firstRain, metric)?.let { if (mixed) ", $it" else ", about $it" } ?: ""
+        val amount = amount(day, snowMask != 0, rainMask != 0, firstSnow < firstRain, metric)?.let { if (mixed) ", $it" else str(R.string.about, it) } ?: ""
         val runs = runs(mask)
         val inOrder = mixed && (lastHour(rainMask) < firstSnow || lastHour(snowMask) < firstRain)
         val text = when {
             inOrder -> {
-                val (first, then) = if (firstRain < firstSnow) "rain" to "snow" else "snow" to "rain"
-                val from = minOf(firstRain, firstSnow).takeIf { it > 0 }?.let { " from ${hourLabel(it)}" } ?: ""
-                "${first.replaceFirstChar { it.uppercase() }}$from, changing to $then around ${hourLabel(maxOf(firstRain, firstSnow))}"
+                val (first, then) = if (firstRain < firstSnow) str(R.string.rain_2) to str(R.string.snow_2) else str(R.string.snow_2) to str(R.string.rain_2)
+                val start = first.replaceFirstChar { it.uppercase() }
+                val from = minOf(firstRain, firstSnow)
+                val turns = Dates.atHour(maxOf(firstRain, firstSnow))
+                if (from > 0) str(R.string.from_changing_around, start, Dates.atHour(from), then, turns)
+                else str(R.string.changing_around, start, then, turns)
             }
             count <= BRIEF_HOURS -> {
                 val hour = day.rainPeakHour?.takeIf { (mask shr it) and 1 == 1 } ?: runs.first().first
-                "$sky, with brief $word around ${hourLabel(hour)}"
+                str(R.string.with_brief_around, sky, word, Dates.atHour(hour))
             }
-            count >= MOST_OF_DAY_HOURS -> word.replaceFirstChar { it.uppercase() } + " most of the day"
+            count >= MOST_OF_DAY_HOURS -> str(R.string.most_day, word.replaceFirstChar { it.uppercase() })
             runs.size == 1 -> {
-                val chance = if (day.rainChance > 0) "${day.rainChance}% chance of $word" else word.replaceFirstChar { it.uppercase() }
+                val chance = if (day.rainChance > 0) str(R.string.chance, day.rainChance, word) else word.replaceFirstChar { it.uppercase() }
                 "$chance, ${span(runs[0].first, runs[0].last + 1)}"
             }
             else -> {
                 val longest = runs.maxByOrNull { it.last - it.first }!!
-                val mostly = if (longest.last - longest.first + 1 >= 3) ", mostly ${span(longest.first, longest.last + 1)}" else ""
-                word.replaceFirstChar { it.uppercase() } + " on and off" + mostly
+                val start = word.replaceFirstChar { it.uppercase() }
+                if (longest.last - longest.first + 1 >= 3) str(R.string.on_and_off_mostly, start, span(longest.first, longest.last + 1))
+                else str(R.string.on_and_off, start)
             }
         }
         return text + amount
@@ -157,17 +164,17 @@ object DayNote {
         if (!snows) return rain(day.precipMm, metric)
         if (!rains) return snow(day.snowCm, metric)
         val snowWater = day.snowCm?.let { it / 0.7 } ?: 0.0
-        val rainPart = rain(day.precipMm?.minus(snowWater)?.coerceAtLeast(0.0), metric)?.let { "$it rain" }
-        val snowPart = snow(day.snowCm, metric)?.let { "$it snow" }
+        val rainPart = rain(day.precipMm?.minus(snowWater)?.coerceAtLeast(0.0), metric)?.let { str(R.string.rain, it) }
+        val snowPart = snow(day.snowCm, metric)?.let { str(R.string.snow, it) }
         return listOfNotNull(if (snowFirst) snowPart else rainPart, if (snowFirst) rainPart else snowPart)
-            .joinToString(" and ").ifEmpty { null }
+            .joinToString(str(R.string.and)).ifEmpty { null }
     }
 
     /** A short note on a day with strong wind or one with strong sun, else null. (Rain and snow are in [precipitation].) */
     fun of(day: WeatherDay, metric: Boolean): String? {
         val wind = day.windMaxKmh
         if (wind != null && wind >= WIND_KMH) {
-            return "Wind " + if (metric) "${Math.round(wind)} km/h" else "${Math.round(wind * 0.621371)} mph"
+            return if (metric) str(R.string.wind_km_h, Math.round(wind)) else str(R.string.wind_mph, Math.round(wind * 0.621371))
         }
         val uv = day.uvMax
         if (uv != null && uv >= UV) return "UV ${Math.round(uv)}"

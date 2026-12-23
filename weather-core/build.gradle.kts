@@ -15,6 +15,9 @@ android {
         minSdk = 34
     }
 
+    // The words on screen for unit tests, shared by the three modules (TestStrings).
+    sourceSets.getByName("test").kotlin.directories.add("../weather-core/src/testText/java")
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11

@@ -3,12 +3,14 @@ package net.getportaltv.weather.page
 import android.content.Context
 import android.net.Uri
 import android.os.Bundle
+import com.portal.tv.text.str
 import com.portal.tv.weather.RadarIndex
 import com.portal.tv.weather.WeatherAlert
 import com.portal.tv.weather.WeatherJson
 import com.portal.tv.weather.WeatherReport
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import net.getportaltv.weather.R
 
 /**
  * How the weather page gets everything: by asking Portal (`content://net.getportaltv.host`, see docs/EXTENSIONS.md). The page has
@@ -45,10 +47,10 @@ internal object HostClient {
     }
 
     private fun why(b: Bundle?): String = when (b?.getString("error")) {
-        null -> "Portal didn't answer"
-        "not_allowed" -> "this page isn't allowed"
-        "unavailable" -> "there is no weather yet"
-        "rate_limited" -> "too many requests"
+        null -> str(R.string.portal_didnt_answer)
+        "not_allowed" -> str(R.string.page_isnt_allowed)
+        "unavailable" -> str(R.string.there_no_weather_yet)
+        "rate_limited" -> str(R.string.too_many_requests)
         "not_portal" -> net.getportaltv.weather.PortalHost.NOT_PORTAL
         else -> b.getString("error")!!.replace('_', ' ')
     }
@@ -65,7 +67,7 @@ internal object HostClient {
                 )
             )
         } catch (e: Exception) {
-            Answer(null, "Portal's answer couldn't be read")
+            Answer(null, str(R.string.portals_answer_couldnt_read))
         }
     }
 

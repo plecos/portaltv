@@ -1,5 +1,7 @@
 package com.portal.tv.settings
 
+import com.portal.tv.R
+
 /**
  * What a person can change about the home screen: how big the app icons are, whether the clock and weather show, which
  * corner the clock and weather and the profile, search and settings panel sit in, and whether that panel folds down to
@@ -7,11 +9,13 @@ package com.portal.tv.settings
  */
 object HomeLayout {
 
-    enum class Corner(val key: String, val label: String, val top: Boolean, val start: Boolean) {
-        TOP_LEFT("top_left", "Top left", top = true, start = true),
-        TOP_RIGHT("top_right", "Top right", top = true, start = false),
-        BOTTOM_LEFT("bottom_left", "Bottom left", top = false, start = true),
-        BOTTOM_RIGHT("bottom_right", "Bottom right", top = false, start = false);
+    enum class Corner(val key: String, private val labelRes: Int, val top: Boolean, val start: Boolean) {
+        TOP_LEFT("top_left", R.string.top_left, top = true, start = true),
+        TOP_RIGHT("top_right", R.string.top_right, top = true, start = false),
+        BOTTOM_LEFT("bottom_left", R.string.bottom_left, top = false, start = true),
+        BOTTOM_RIGHT("bottom_right", R.string.bottom_right, top = false, start = false);
+
+        val label: String get() = str(labelRes)
 
         companion object {
             fun fromKey(key: String?, default: Corner): Corner = values().firstOrNull { it.key == key } ?: default
@@ -24,10 +28,12 @@ object HomeLayout {
     val DEFAULT_CLOCK_CORNER = Corner.TOP_LEFT
     val DEFAULT_ACTIONS_CORNER = Corner.TOP_RIGHT
 
-    enum class IconSize(val key: String, val label: String, val scale: Float) {
-        SMALL("small", "Small", 0.75f),
-        MEDIUM("medium", "Medium", 1f),
-        LARGE("large", "Large", 1.25f);
+    enum class IconSize(val key: String, private val labelRes: Int, val scale: Float) {
+        SMALL("small", R.string.small, 0.75f),
+        MEDIUM("medium", R.string.medium, 1f),
+        LARGE("large", R.string.large, 1.25f);
+
+        val label: String get() = str(labelRes)
 
         companion object {
             fun fromKey(key: String?): IconSize = values().firstOrNull { it.key == key } ?: MEDIUM

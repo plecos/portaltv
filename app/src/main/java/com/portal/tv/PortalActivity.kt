@@ -21,6 +21,7 @@ import com.portal.tv.repo.ProfileManager
 import com.portal.tv.repo.Standby
 import com.portal.tv.screensaver.ScreensaverFragment
 import com.portal.tv.screensaver.ScreensaverSettings
+import com.portal.tv.text.str
 import com.portal.tv.ui.HomeFragment
 import com.portal.tv.ui.IntroAnimation
 import com.portal.tv.ui.PinPad
@@ -238,14 +239,14 @@ class PortalActivity : FragmentActivity() {
         if (asking) return
         asking = true
         PinPad.ask(
-            this, "Enter ${profile.name}'s code",
+            this, str(R.string.enter_code, profile.name),
             onDone = { pin ->
                 asking = false
                 if (ProfileCode.verify(this, profile.id, pin)) {
                     supportFragmentManager.popBackStack()
                     scheduleIdle()
                 } else {
-                    android.widget.Toast.makeText(this, "Wrong code", android.widget.Toast.LENGTH_SHORT).show()
+                    android.widget.Toast.makeText(this, str(R.string.wrong_code), android.widget.Toast.LENGTH_SHORT).show()
                 }
             },
             onCancel = { asking = false }

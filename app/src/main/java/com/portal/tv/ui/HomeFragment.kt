@@ -17,6 +17,7 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.portal.tv.R
+import com.portal.tv.text.Dates
 import com.portal.tv.background.BackgroundPlayer
 import com.portal.tv.background.BackgroundRepository
 import com.portal.tv.background.HolidayStore
@@ -34,6 +35,7 @@ import com.portal.tv.settings.AppSettings
 import com.portal.tv.settings.BackgroundSettings
 import com.portal.tv.settings.HomeLayout
 import android.util.Log
+import com.portal.tv.text.str
 import com.portal.tv.weather.WeatherAlert
 import com.portal.tv.weather.WeatherReport
 import kotlinx.coroutines.Dispatchers
@@ -140,7 +142,7 @@ class HomeFragment : Fragment() {
         // Profile button
         val activeProfile = com.portal.tv.repo.ProfileManager.getActive(requireContext())
         view.findViewById<android.widget.TextView>(R.id.tv_profile_name).text =
-            activeProfile?.name ?: "Profile"
+            activeProfile?.name ?: str(R.string.profile)
         activeProfile?.let {
             view.findViewById<android.widget.ImageView>(R.id.iv_profile_avatar)
                 .setImageDrawable(ProfileAvatar.drawable(requireContext(), it))
@@ -165,7 +167,7 @@ class HomeFragment : Fragment() {
                 val chosen = withContext(Dispatchers.IO) { com.portal.tv.weather.WeatherPage.intent(requireContext()) }
                 if (chosen == null || runCatching { startActivity(chosen) }.isFailure) {
                     android.widget.Toast.makeText(
-                        requireContext(), "The weather page isn't available. See Settings, Weather.", android.widget.Toast.LENGTH_LONG
+                        requireContext(), str(R.string.weather_page_isnt_available_see_settings), android.widget.Toast.LENGTH_LONG
                     ).show()
                 }
             }
@@ -402,12 +404,12 @@ class HomeFragment : Fragment() {
                 com.portal.tv.extensions.ExtensionItems.resolve(context, shown.packageName, area, shown.item.id)
             }
             if (intent == null) {
-                android.widget.Toast.makeText(context, "${shown.item.text} isn't allowed to open any more", android.widget.Toast.LENGTH_LONG).show()
+                android.widget.Toast.makeText(context, str(R.string.isnt_allowed_open_any_more, shown.item.text), android.widget.Toast.LENGTH_LONG).show()
                 refreshExtensionItems()
                 return@launch
             }
             runCatching { startActivity(intent) }
-                .onFailure { android.widget.Toast.makeText(context, "Couldn't open ${shown.item.text}", android.widget.Toast.LENGTH_SHORT).show() }
+                .onFailure { android.widget.Toast.makeText(context, str(R.string.couldnt_open, shown.item.text), android.widget.Toast.LENGTH_SHORT).show() }
         }
     }
 
@@ -416,7 +418,7 @@ class HomeFragment : Fragment() {
         val context = context ?: return
         PortalDialog.Builder(context)
             .setTitle(shown.item.text)
-            .setMessage("Added by the extension ${shown.extensionName} (${shown.packageName}). It isn't part of Portal. An adult can turn it off in Settings, Extensions.")
+            .setMessage(str(R.string.added_by_extension_isnt_part_portal_adult, shown.extensionName, shown.packageName))
             .setPositiveButton("OK", null)
             .show()
     }
@@ -473,7 +475,7 @@ class HomeFragment : Fragment() {
         if (birthdays.isEmpty()) {
             greeting.visibility = View.GONE
         } else {
-            greeting.text = "Happy Birthday, ${joinNames(birthdays)}!"
+            greeting.text = str(R.string.happy_birthday, joinNames(birthdays))
             greeting.visibility = View.VISIBLE
         }
 
@@ -621,8 +623,8 @@ class HomeFragment : Fragment() {
     /** "A", "A & B", "A, B & C" */
     private fun joinNames(names: List<String>): String = when (names.size) {
         1 -> names[0]
-        2 -> "${names[0]} & ${names[1]}"
-        else -> names.dropLast(1).joinToString(", ") + " & " + names.last()
+        2 -> str(R.string.text_2, names[0], names[1])
+        else -> str(R.string.text_2, names.dropLast(1).joinToString(", "), names.last())
     }
 
     /** The All Apps list as drawn, so the app menu can move an app within it. */
@@ -705,7 +707,7 @@ class HomeFragment : Fragment() {
     private fun showAppMenu(app: AppInfo, inFrequent: Boolean) {
         val context = requireContext()
         val actions = mutableListOf<Pair<String, () -> Unit>>()
-        actions += "Open" to { launchApp(app) }
+        actions += str(R.string.open) to { launchApp(app) }
 
         if (!inFrequent) {
             val shown = shownGrid.map { it.packageName }
@@ -717,18 +719,18 @@ class HomeFragment : Fragment() {
                 loadApps(focusPackage = app.packageName)
             }
             if (index > 0) {
-                actions += "Move to start" to { move(0) }
-                actions += "Move earlier" to { move(index - 1) }
+                actions += str(R.string.move_start) to { move(0) }
+                actions += str(R.string.move_earlier) to { move(index - 1) }
             }
-            if (index in 0 until shown.size - 1) actions += "Move later" to { move(index + 1) }
+            if (index in 0 until shown.size - 1) actions += str(R.string.move_later) to { move(index + 1) }
         }
 
-        actions += "Hide from home screen" to {
+        actions += str(R.string.hide_from_home_screen) to {
             AppSettings.hideApp(context, app.packageName)
             loadApps()
         }
         // An extension's tile isn't an installed app of its own, so it has no app info to show.
-        if (!com.portal.tv.extensions.ExtensionTileKey.isTile(app.packageName)) actions += "App info" to {
+        if (!com.portal.tv.extensions.ExtensionTileKey.isTile(app.packageName)) actions += str(R.string.app_info) to {
             startActivity(
                 Intent(
                     android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
@@ -738,7 +740,7 @@ class HomeFragment : Fragment() {
         }
         // System apps can't be uninstalled, so don't offer it.
         if (!app.isSystem) {
-            actions += "Uninstall" to {
+            actions += str(R.string.uninstall) to {
                 startActivity(
                     Intent(Intent.ACTION_DELETE, android.net.Uri.fromParts("package", app.packageName, null))
                 )
@@ -748,7 +750,7 @@ class HomeFragment : Fragment() {
         PortalDialog.Builder(context)
             .setTitle(app.label)
             .setItems(actions.map { it.first }.toTypedArray()) { _, which -> actions[which].second() }
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton(str(R.string.cancel), null)
             .show()
     }
 
@@ -772,7 +774,7 @@ class HomeFragment : Fragment() {
         val isTile = com.portal.tv.extensions.ExtensionTileKey.isTile(app.packageName)
         val tile = if (isTile) com.portal.tv.extensions.ExtensionTiles.resolve(requireContext(), app.packageName) else null
         if (isTile && tile == null) {
-            android.widget.Toast.makeText(requireContext(), "${app.label} isn't allowed to open any more", android.widget.Toast.LENGTH_LONG).show()
+            android.widget.Toast.makeText(requireContext(), str(R.string.isnt_allowed_open_any_more, app.label), android.widget.Toast.LENGTH_LONG).show()
             loadApps()
             return
         }
@@ -860,12 +862,12 @@ class HomeFragment : Fragment() {
                 label.visibility = if (left == null) View.GONE else View.VISIBLE
             }
             is ScheduleLogic.Status.Bedtime -> {
-                label.text = "Bedtime until ${KidsSchedule.timeLabel(status.wakeMinute)}"
+                label.text = str(R.string.bedtime_until, KidsSchedule.timeLabel(status.wakeMinute))
                 label.visibility = View.VISIBLE
                 showScheduleLock(kid, status)
             }
             ScheduleLogic.Status.LimitReached -> {
-                label.text = "Time's up for today"
+                label.text = str(R.string.times_up_for_today)
                 label.visibility = View.VISIBLE
                 showScheduleLock(kid, status)
             }
@@ -877,15 +879,15 @@ class HomeFragment : Fragment() {
         val context = context ?: return
         val (title, message) = when (status) {
             is ScheduleLogic.Status.Bedtime ->
-                "Bedtime" to "Apps are off until ${KidsSchedule.timeLabel(status.wakeMinute)}."
-            else -> "Time's up" to "You've used all of today's time. Ask a parent if you need more."
+                str(R.string.bedtime) to str(R.string.apps_off_until, KidsSchedule.timeLabel(status.wakeMinute))
+            else -> str(R.string.times_up) to str(R.string.youve_used_all_todays_time_ask_parent_if)
         }
         // Bedtime is a night sky with a sleepy moon; a day's time being used up is a bright sky with a friendly sun.
         KidLockStyle.apply(root.findViewById(R.id.kid_lock), night = status is ScheduleLogic.Status.Bedtime)
         root.findViewById<android.widget.TextView>(R.id.kid_lock_title).text = title
         root.findViewById<android.widget.TextView>(R.id.kid_lock_message).text = message
         root.findViewById<android.widget.TextView>(R.id.kid_lock_time).text =
-            SimpleDateFormat("h:mm a", Locale.getDefault()).format(Date())
+            SimpleDateFormat("h:mm a", Dates.locale()).format(Date())
         root.findViewById<View>(R.id.kid_lock_parent).setOnClickListener {
             KidsScheduleDialogs.parentUnlock(
                 context, kid, status,
@@ -961,7 +963,7 @@ class HomeFragment : Fragment() {
     }
 
     private fun updateClock() {
-        val format = SimpleDateFormat("h:mm a", Locale.getDefault())
+        val format = SimpleDateFormat("h:mm a", Dates.locale())
         timeTextView?.text = format.format(Date())
     }
 
@@ -1026,7 +1028,7 @@ class HomeFragment : Fragment() {
                     // The refresh failed: what is already on screen is from this run, so it stays, dimmed.
                     weatherRow?.alpha = 0.6f
                     weatherNeedsRefresh = true
-                } else showWeatherError(outcome.error ?: "Weather error")
+                } else showWeatherError(outcome.error ?: str(R.string.weather_error))
                 // Just after the TV starts the network (and the weather extension) may not be ready, so a failed
                 // refresh is tried again soon rather than waiting for the next five-minute refresh.
                 if (outcome.error == null) weatherRetryDelayMs = WEATHER_RETRY_FIRST_MS

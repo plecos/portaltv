@@ -1,8 +1,10 @@
 package com.portal.tv.search
 
+import com.portal.tv.R
 import com.portal.tv.reminders.Reminder
 import com.portal.tv.reminders.ReminderLogic
 import com.portal.tv.reminders.ReminderTones
+import com.portal.tv.text.str
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.LocalDateTime
@@ -200,15 +202,15 @@ object ReminderTool {
     // ---------- What is shown and said back ----------
 
     private fun toneLabel(key: String) =
-        ReminderTones.builtIn.firstOrNull { it.first == key }?.second ?: "a sound from the TV"
+        ReminderTones.builtIn.firstOrNull { it.first == key }?.second ?: str(R.string.sound_from_tv)
 
     /** One line for the person to read: what it says, when, and any settings that aren't the usual. */
     fun summary(r: Reminder, now: Long, zone: ZoneId = ZoneId.systemDefault()): String {
         val parts = mutableListOf(ReminderLogic.whenLabel(r.atMillis, now, zone) +
             if (r.repeat == Reminder.Repeat.NONE) "" else ", " + r.repeat.label.lowercase())
-        if (r.tone != ReminderTones.DEFAULT) parts += "tone: " + toneLabel(r.tone).lowercase()
-        if (r.manual) parts += "stays until dismissed"
-        if (r.snoozeMinutes > 0) parts += "snooze ${r.snoozeMinutes} min"
+        if (r.tone != ReminderTones.DEFAULT) parts += str(R.string.tone, toneLabel(r.tone).lowercase())
+        if (r.manual) parts += str(R.string.stays_until_dismissed)
+        if (r.snoozeMinutes > 0) parts += str(R.string.snooze_min_2, r.snoozeMinutes)
         return r.title + "\n" + parts.joinToString("  ·  ")
     }
 

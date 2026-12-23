@@ -16,6 +16,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.portal.tv.R
+import com.portal.tv.text.str
 
 /**
  * A window to choose an animated shader from: every style is shown moving, in the color chosen, so you see what you
@@ -135,9 +136,11 @@ object ShaderPickerDialog {
             }
         }
         val cycleRow = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
-        for ((label, value) in listOf("Off" to false, "On" to true)) {
+        for ((label, value) in listOf(str(R.string.off) to false, str(R.string.on) to true)) {
             val chip = text(label, 18f).apply {
                 gravity = Gravity.CENTER
+                minWidth = px(84)
+                setPadding(px(14), 0, px(14), 0)
                 isFocusable = true
                 isClickable = true
                 setOnClickListener {
@@ -147,7 +150,7 @@ object ShaderPickerDialog {
                 }
             }
             cycleChips += value to chip
-            cycleRow.addView(chip, LinearLayout.LayoutParams(px(84), px(46)).apply { marginEnd = px(8) })
+            cycleRow.addView(chip, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, px(46)).apply { marginEnd = px(8) })
         }
         paintCycle()
 
@@ -161,18 +164,18 @@ object ShaderPickerDialog {
         val buttons = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.END
-            addView(button("Cancel", false) { dialog.dismiss() }, LinearLayout.LayoutParams(px(120), px(48)).apply { marginEnd = px(10) })
-            addView(button("Done", true) { dialog.dismiss(); onDone(chosen) }, LinearLayout.LayoutParams(px(120), px(48)))
+            addView(button(str(R.string.cancel), false) { dialog.dismiss() }, LinearLayout.LayoutParams(px(120), px(48)).apply { marginEnd = px(10) })
+            addView(button(str(R.string.done), true) { dialog.dismiss(); onDone(chosen) }, LinearLayout.LayoutParams(px(120), px(48)))
         }
 
         val side = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            addView(text("Color", 16f, soft).apply { setPadding(px(4), 0, 0, px(6)) })
+            addView(text(str(R.string.color), 16f, soft).apply { setPadding(px(4), 0, 0, px(6)) })
             addView(swatches)
             addView(colorName)
-            addView(text("Color cycling", 16f, soft).apply { setPadding(px(4), px(18), 0, px(6)) })
+            addView(text(str(R.string.color_cycling), 16f, soft).apply { setPadding(px(4), px(18), 0, px(6)) })
             addView(cycleRow)
-            addView(text("Slowly turns the colors round the wheel, starting from the one chosen.", 13f, 0xFF8888A0.toInt())
+            addView(text(str(R.string.slowly_turns_colors_round_wheel_starting), 13f, 0xFF8888A0.toInt())
                 .apply { setPadding(px(4), px(8), 0, 0) })
             addView(View(context), LinearLayout.LayoutParams(1, 0, 1f))
             addView(buttons)
