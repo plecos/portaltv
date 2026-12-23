@@ -482,7 +482,7 @@ their own. The look-alike list is refreshed with `python3 scripts/gen-confusable
   replaced by a generic icon.
 - Changing what an extension may do, or installing one, asks for the parent PIN, and asks you to set one first if there is none.
   An adult profile can remember the PIN for a while after it was entered (10 minutes by default, per profile, forgotten when the
-  profile is switched); a kid profile never does.
+  profile is switched or the TV turns off); a kid profile never does.
 
 ## A withdrawn extension
 
