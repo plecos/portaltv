@@ -2,6 +2,8 @@ package com.portal.tv.repo
 
 import android.content.Context
 import android.util.Log
+import com.portal.tv.R
+import com.portal.tv.text.str
 import com.portal.tv.weather.ProviderResult
 import com.portal.tv.weather.IpLocation
 import com.portal.tv.weather.WeatherHttp
@@ -42,7 +44,7 @@ object WeatherRepository {
     private const val PREFS = "portal_weather"
 
     /** The reason given when no weather provider is installed: the screens then show no weather at all. */
-    const val NO_PROVIDER = "No weather provider"
+    val NO_PROVIDER: String get() = str(R.string.no_weather_provider)
 
     /** Where the saved report is kept, in Portal's own format (the older "body" key held one service's raw answer). */
     private const val REPORT_KEY = "report_json"
@@ -88,7 +90,7 @@ object WeatherRepository {
         val p = prefs(context)
         val city = p.getString("manual_city", null) ?: p.getString("auto_city", null)
         p.edit()
-            .putString("manual_name", if (city != null) "$city (custom spot)" else "Custom spot")
+            .putString("manual_name", if (city != null) str(R.string.custom_spot_2, city) else str(R.string.custom_spot))
             .putString("manual_city", city)
             .putFloat("manual_lat", lat.toFloat())
             .putFloat("manual_lon", lon.toFloat())
@@ -146,7 +148,7 @@ object WeatherRepository {
         fun failed(reason: String) =
             fallback?.copy(error = reason) ?: Outcome(null, reason, 0L, true)
         try {
-            val place = locate(context) ?: return@withContext failed(lastFailure ?: "Location unavailable")
+            val place = locate(context) ?: return@withContext failed(lastFailure ?: str(R.string.location_unavailable))
             when (val result = WeatherProviders.active(context).fetchReport(place)) {
                 is ProviderResult.Failed -> failed(result.reason)
                 is ProviderResult.Ok -> {
@@ -159,7 +161,7 @@ object WeatherRepository {
             }
         } catch (e: Exception) {
             Log.w(TAG, "Weather report failed: ${e.message}")
-            failed("Weather error")
+            failed(str(R.string.weather_error))
         }
     }
 

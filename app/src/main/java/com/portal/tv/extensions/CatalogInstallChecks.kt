@@ -1,5 +1,8 @@
 package com.portal.tv.extensions
 
+import com.portal.tv.R
+import com.portal.tv.text.str
+
 /** What is known about an APK once it has been downloaded, read from the file itself and not from what anyone claims. */
 data class ArchiveFacts(
     val packageName: String,
@@ -29,50 +32,50 @@ object CatalogInstallChecks {
         catalog: Catalog, entry: CatalogEntry, installed: InstalledFacts?, nowMs: Long = System.currentTimeMillis()
     ): Pair<CatalogVersion?, String?> {
         if (CatalogLabels.expired(catalog, nowMs)) {
-            return null to "The catalog hasn't been updated for a while, so installing from it is paused until it is."
+            return null to str(R.string.catalog_hasnt_been_updated_for_while)
         }
         // Withdrawn by package, or by any key the listing or the installed app has ever been signed with.
         val keys = listOf(entry.signer) + installed?.signers.orEmpty() + listOfNotNull(installed?.signer)
         CatalogRules.revocationBySigners(catalog, entry.packageName, null, keys)?.let {
-            return null to "This extension has been withdrawn from the catalog: ${it.reason}"
+            return null to str(R.string.extension_has_been_withdrawn_from_catalog, it.reason)
         }
         val version = CatalogRules.best(catalog, entry)
-            ?: return null to "There isn't a version of it this Portal can install."
+            ?: return null to str(R.string.there_isnt_version_portal_can_install)
         if (installed != null) {
             // An installed app whose signer can't be read can't be shown to be the listed one: refuse rather than assume.
-            if (installed.signer == null) return null to "Portal can't tell who signed the app on this TV, so it can't be replaced from here."
+            if (installed.signer == null) return null to str(R.string.portal_cant_tell_who_signed_app_on_tv_2)
             if (installed.signer != entry.signer) {
-                return null to "The app on this TV is signed by someone else, so it isn't the listed extension and can't be replaced from here."
+                return null to str(R.string.app_on_tv_signed_by_someone_else_isnt)
             }
-            if (installed.versionCode >= version.versionCode) return null to "You already have the newest version."
+            if (installed.versionCode >= version.versionCode) return null to str(R.string.you_already_have_newest_version)
         }
         return version to null
     }
 
     /** The downloaded file is the size and has the checksum the catalog gives. */
     fun file(version: CatalogVersion, actualSize: Long, actualSha256: String): String? = when {
-        actualSize != version.sizeBytes -> "The download was incomplete or isn't the file that was listed, so it was thrown away."
-        !actualSha256.equals(version.sha256, ignoreCase = true) -> "The download didn't match its checksum, so it was thrown away."
+        actualSize != version.sizeBytes -> str(R.string.download_incomplete_or_isnt_file_listed)
+        !actualSha256.equals(version.sha256, ignoreCase = true) -> str(R.string.download_didnt_match_its_checksum_thrown)
         else -> null
     }
 
     /** The file, opened, is the extension the catalog says, signed by who the catalog says, asking for no more than listed. */
     fun archive(catalog: Catalog, entry: CatalogEntry, version: CatalogVersion, archive: ArchiveFacts, installed: InstalledFacts?): String? {
-        if (archive.packageName != entry.packageName) return "The download is a different app from the one listed."
-        if (archive.versionCode != version.versionCode) return "The download is a different version from the one listed."
-        if (archive.signer == null) return "The download isn't signed."
-        if (archive.signer != entry.signer) return "The download isn't signed by the person the catalog lists."
+        if (archive.packageName != entry.packageName) return str(R.string.download_different_app_from_one_listed)
+        if (archive.versionCode != version.versionCode) return str(R.string.download_different_version_from_one)
+        if (archive.signer == null) return str(R.string.download_isnt_signed)
+        if (archive.signer != entry.signer) return str(R.string.download_isnt_signed_by_person_catalog)
         CatalogRules.revocationBySigners(catalog, archive.packageName, archive.versionCode, archive.signers + listOfNotNull(archive.signer))?.let {
-            return "This version has been withdrawn from the catalog: ${it.reason}"
+            return str(R.string.version_has_been_withdrawn_from_catalog, it.reason)
         }
         if (installed != null) {
-            if (installed.signer == null) return "Portal can't tell who signed the app on this TV, so this can't replace it."
-            if (installed.signer != archive.signer) return "The app on this TV is signed by someone else, so this can't replace it."
-            if (archive.versionCode <= installed.versionCode) return "The download isn't newer than what is installed."
+            if (installed.signer == null) return str(R.string.portal_cant_tell_who_signed_app_on_tv)
+            if (installed.signer != archive.signer) return str(R.string.app_on_tv_signed_by_someone_else_cant)
+            if (archive.versionCode <= installed.versionCode) return str(R.string.download_isnt_newer_than_what_installed)
         }
-        val capabilities = archive.capabilities ?: return "The download isn't a Portal extension, or its extension file can't be read."
+        val capabilities = archive.capabilities ?: return str(R.string.download_isnt_portal_extension_or_its)
         val extra = CatalogRules.undeclared(entry, capabilities) + archive.unknownCapabilities
-        if (extra.isNotEmpty()) return "The download asks for more than the catalog lists (${extra.joinToString(", ")}), so it was thrown away."
+        if (extra.isNotEmpty()) return str(R.string.download_asks_for_more_than_catalog_lists, extra.joinToString(", "))
         return null
     }
 }

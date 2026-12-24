@@ -1,5 +1,6 @@
 package net.getportaltv.weather.page
 
+import com.portal.tv.text.TestStrings
 import com.portal.tv.weather.WeatherDay
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -7,6 +8,8 @@ import org.junit.Test
 import java.time.LocalDate
 
 class DayNoteTest {
+
+    init { TestStrings.use() }
 
     private fun day(
         code: Int = 3, rain: Int = 0, mm: Double? = 0.0, wind: Double? = 10.0, snow: Double? = 0.0, uv: Double? = 2.0,
@@ -198,5 +201,13 @@ class DayNoteTest {
     @Test fun `rain on a day whose worst code is snow is still called rain`() {
         val d = wetDay(mask = hours(14, 15, 16, 17), code = 71, rain = 50).copy(snowHours = 0)
         assertEquals("50% chance of rain, 2 to 6 PM", DayNote.summary(d, "Overcast", "light snow", true))
+    }
+
+    @Test fun `Spanish says the same things in its own order`() = TestStrings.inSpanish {
+        assertEquals("64% de probabilidad de lluvia ligera, 2 a 8 p.m., aprox. 7.3 mm",
+            DayNote.summary(wetDay(mask = hours(14, 15, 16, 17, 18, 19), rain = 64, mm = 7.3), "Nublado", "lluvia ligera", true))
+        assertEquals("Nublado, con llovizna hacia la 1 p.m.",
+            DayNote.summary(wetDay(mask = hours(13), mm = 0.1), "Nublado", "llovizna", true))
+        assertEquals("Lluvia a ratos", DayNote.summary(wetDay(mask = hours(2, 9, 15, 21), mm = 0.1), "Nublado", "lluvia", true))
     }
 }

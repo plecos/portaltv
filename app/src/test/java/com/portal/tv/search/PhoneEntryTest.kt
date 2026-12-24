@@ -1,5 +1,6 @@
 package com.portal.tv.search
 
+import com.portal.tv.text.TestStrings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -8,6 +9,8 @@ import org.junit.Test
 import java.io.ByteArrayInputStream
 
 class PhoneEntryTest {
+
+    init { TestStrings.use() }
 
     private val token = "abc123"
     private fun respond(method: String, path: String, body: String = "") =

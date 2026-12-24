@@ -1,6 +1,9 @@
 package com.portal.tv.repo
 
 import android.content.Context
+import com.portal.tv.R
+import com.portal.tv.text.Dates
+import com.portal.tv.text.str
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -186,20 +189,20 @@ object KidsSchedule {
     fun timeLabel(minute: Int): String {
         val hour = minute / 60
         val h12 = if (hour % 12 == 0) 12 else hour % 12
-        return "%d:%02d %s".format(h12, minute % 60, if (hour < 12) "AM" else "PM")
+        return "%d:%02d %s".format(h12, minute % 60, Dates.amPm(hour))
     }
 
     fun limitLabel(minutes: Int): String = when {
-        minutes <= 0 -> "No daily limit"
-        minutes % 60 == 0 -> "${minutes / 60} hr a day"
-        else -> "$minutes min a day"
+        minutes <= 0 -> str(R.string.no_daily_limit)
+        minutes % 60 == 0 -> str(R.string.hr_day, minutes / 60)
+        else -> str(R.string.min_day, minutes)
     }
 
     fun summary(c: Config): String {
-        if (c.isEmpty) return "No limits"
+        if (c.isEmpty) return str(R.string.no_limits)
         val parts = mutableListOf<String>()
         if (c.limitMinutes > 0) parts += limitLabel(c.limitMinutes)
-        if (c.hasBedtime) parts += "bed ${timeLabel(c.bedStart)} to ${timeLabel(c.bedEnd)}"
+        if (c.hasBedtime) parts += str(R.string.bed, timeLabel(c.bedStart), timeLabel(c.bedEnd))
         return parts.joinToString(" · ")
     }
 
@@ -213,7 +216,8 @@ object KidsSchedule {
 
     fun remainingLabel(ms: Long): String {
         val minutes = ((ms + 59_999) / 60_000).toInt().coerceAtLeast(1)
-        return if (minutes >= 60) "${minutes / 60} hr" + (if (minutes % 60 > 0) " ${minutes % 60} min" else "") + " left"
-        else "$minutes min left"
+        return if (minutes % 60 == 0) str(R.string.hr_left, minutes / 60)
+        else if (minutes > 60) str(R.string.hr_min_left, minutes / 60, minutes % 60)
+        else str(R.string.min_left, minutes)
     }
 }

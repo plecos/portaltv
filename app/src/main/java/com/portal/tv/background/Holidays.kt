@@ -1,13 +1,13 @@
 package com.portal.tv.background
 
+import com.portal.tv.R
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.DayOfWeek
 import java.time.LocalDate
-import java.time.Month
-import java.time.format.TextStyle
+import com.portal.tv.text.Dates
+import com.portal.tv.text.str
 import java.time.temporal.TemporalAdjusters
-import java.util.Locale
 
 /**
  * The holidays whose videos play on the home screen (Video background only): each has a name, a rule for its date,
@@ -118,26 +118,41 @@ object Holidays {
 
     // ---------- Words ----------
 
-    private fun monthName(month: Int) = Month.of(month).getDisplayName(TextStyle.FULL, Locale.US)
-    private fun shortMonth(month: Int) = Month.of(month).getDisplayName(TextStyle.SHORT, Locale.US)
+    /** [holiday] with its name in the TV's language, if it is one Portal knows; a home's own holiday keeps the name it was given. */
+    fun named(holiday: Holiday): Holiday = when (holiday.id) {
+        "halloween" -> str(R.string.halloween)
+        "thanksgiving" -> str(R.string.thanksgiving)
+        "christmas" -> str(R.string.christmas)
+        "newyear" -> str(R.string.new_years)
+        "valentines" -> str(R.string.valentines_day)
+        "stpatricks" -> str(R.string.st_patricks_day)
+        "easter" -> str(R.string.easter)
+        "mothers_day" -> str(R.string.mothers_day)
+        "memorial_day" -> str(R.string.memorial_day)
+        "fathers_day" -> str(R.string.fathers_day)
+        "independence_day" -> str(R.string.independence_day)
+        "labor_day" -> str(R.string.labor_day)
+        else -> null
+    }?.let { holiday.copy(name = it) } ?: holiday
 
     /** "Nov 26". */
-    fun shortDate(date: LocalDate) = "${shortMonth(date.monthValue)} ${date.dayOfMonth}"
+    fun shortDate(date: LocalDate) = Dates.short(date.monthValue, date.dayOfMonth)
 
-    private fun ordinal(n: Int) = when (n) { 1 -> "1st"; 2 -> "2nd"; 3 -> "3rd"; 5 -> "last"; else -> "${n}th" }
+    /** "Every 4th Thursday" and so on: which one of a month's weekdays, from 1 to 4, or 5 for the last. */
+    private fun ordinal(n: Int) = when (n) { 1 -> str(R.string.n1st); 2 -> str(R.string.n2nd); 3 -> str(R.string.n3rd); 5 -> str(R.string.last); else -> str(R.string.th, n) }
 
     /** How the date is worked out, in words: "Every Dec 25" or "The 4th Thursday of November". */
     fun ruleText(rule: Rule): String = when (rule) {
-        is Rule.Fixed -> "Every ${shortMonth(rule.month)} ${rule.day}"
-        is Rule.Nth -> "The ${ordinal(rule.n)} ${DayOfWeek.of(rule.weekday).getDisplayName(TextStyle.FULL, Locale.US)} of ${monthName(rule.month)}"
-        Rule.Easter -> "Easter Sunday"
+        is Rule.Fixed -> str(R.string.every, Dates.short(rule.month, rule.day))
+        is Rule.Nth -> str(R.string.the_of, ordinal(rule.n), Dates.weekday(DayOfWeek.of(rule.weekday)), Dates.month(rule.month))
+        Rule.Easter -> str(R.string.easter_sunday)
     }
 
     /** "Plays Nov 25 to Nov 26", or "Plays on Nov 26" when it starts on the day. */
     fun playsText(holiday: Holiday, today: LocalDate): String {
         val date = nextDate(holiday.rule, today)
-        return if (holiday.daysBefore == 0) "Plays on ${shortDate(date)}"
-        else "Plays ${shortDate(date.minusDays(holiday.daysBefore.toLong()))} to ${shortDate(date)}"
+        return if (holiday.daysBefore == 0) str(R.string.plays_on, shortDate(date))
+        else str(R.string.plays, shortDate(date.minusDays(holiday.daysBefore.toLong())), shortDate(date))
     }
 
     // ---------- Saving ----------

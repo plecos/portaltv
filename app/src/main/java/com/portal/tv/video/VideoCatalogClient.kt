@@ -2,7 +2,10 @@ package com.portal.tv.video
 
 import android.content.Context
 import com.portal.tv.BuildConfig
+import com.portal.tv.R
 import com.portal.tv.search.SecretStore
+import com.portal.tv.text.Dates
+import com.portal.tv.text.str
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.IOException
@@ -34,17 +37,18 @@ object VideoCatalogClient {
 
     /** A page of results, or throws an [IOException] whose message can be shown to the user. */
     suspend fun search(context: Context, provider: VideoCatalog.Provider, query: String, page: Int): List<VideoCatalog.Hit> {
-        val key = key(context, provider) ?: throw IOException("Add your ${provider.label} key first")
+        val key = key(context, provider) ?: throw IOException(str(R.string.add_your_key_first, provider.label))
+        val language = Dates.locale().language
         return withContext(Dispatchers.IO) {
             when (provider) {
                 VideoCatalog.Provider.PEXELS -> {
                     // The versioned address is the current one; the older one is tried if it isn't found.
                     val root = base(context, provider, "https://api.pexels.com")
                     val json = try {
-                        get(VideoCatalog.pexelsUrl("$root/v1", query, page, PER_PAGE), authorization = key)
+                        get(VideoCatalog.pexelsUrl("$root/v1", query, page, PER_PAGE, language), authorization = key)
                     } catch (e: IOException) {
                         if (e.message?.contains("404") != true) throw e
-                        get(VideoCatalog.pexelsUrl(root, query, page, PER_PAGE), authorization = key)
+                        get(VideoCatalog.pexelsUrl(root, query, page, PER_PAGE, language), authorization = key)
                     }
                     VideoCatalog.parsePexels(json)
                 }
@@ -53,7 +57,7 @@ object VideoCatalogClient {
                     VideoCatalog.parseNasa(get(url, authorization = null))
                 }
                 VideoCatalog.Provider.PIXABAY -> {
-                    val url = VideoCatalog.pixabayUrl(base(context, provider, "https://pixabay.com"), key, query, page, PER_PAGE)
+                    val url = VideoCatalog.pixabayUrl(base(context, provider, "https://pixabay.com"), key, query, page, PER_PAGE, language)
                     VideoCatalog.parsePixabay(get(url, authorization = null))
                 }
             }
@@ -67,12 +71,12 @@ object VideoCatalogClient {
     suspend fun resolve(hit: VideoCatalog.Hit): VideoCatalog.Hit {
         if (hit.fileUrl.isNotEmpty()) return hit
         val files = withContext(Dispatchers.IO) { VideoCatalog.nasaFiles(get(hit.manifestUrl, authorization = null)) }
-        if (files.isEmpty()) throw IOException("This video has no file that can be downloaded")
+        if (files.isEmpty()) throw IOException(str(R.string.video_has_no_file_can_downloaded))
         for (file in files) {
             val bytes = DownloadedVideos.sizeOf(file)
             if (bytes in 1..DownloadedVideos.MAX_BYTES) return hit.copy(fileUrl = file, bytes = bytes)
         }
-        throw IOException("This video is too big to download")
+        throw IOException(str(R.string.video_too_big_download))
     }
 
     private fun get(address: String, authorization: String?): String {
@@ -84,14 +88,14 @@ object VideoCatalogClient {
             if (authorization != null) c.setRequestProperty("Authorization", authorization)
             when (val code = c.responseCode) {
                 200 -> return c.inputStream.use { it.readBytes() }.toString(Charsets.UTF_8)
-                401, 403 -> throw IOException("The key was refused. Check it and try again")
-                429 -> throw IOException("Too many searches just now. Try again in a little while")
-                400 -> throw IOException("The service didn't like that search (it may have refused the key)")
-                else -> throw IOException("The service answered $code")
+                401, 403 -> throw IOException(str(R.string.key_refused_check_and_try_again))
+                429 -> throw IOException(str(R.string.too_many_searches_just_now_try_again_in))
+                400 -> throw IOException(str(R.string.service_didnt_like_search_may_have))
+                else -> throw IOException(str(R.string.service_answered, code))
             }
         } catch (e: IOException) {
             throw if (e.message?.contains("Unable to resolve") == true || e is java.net.UnknownHostException)
-                IOException("No connection") else e
+                IOException(str(R.string.no_connection)) else e
         } finally {
             c.disconnect()
         }

@@ -1,5 +1,6 @@
 package net.getportaltv.weather
 
+import com.portal.tv.text.TestStrings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -7,6 +8,8 @@ import org.junit.Test
 
 /** A picture's ref comes back by way of the page, so what the source will build an address from has to be strict. */
 class RadarSourceTest {
+
+    init { TestStrings.use() }
 
     private val source = RadarSource()
 

@@ -1,5 +1,6 @@
 package com.portal.tv.update
 
+import com.portal.tv.text.TestStrings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -8,6 +9,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class UpdatesTest {
+
+    init { TestStrings.use() }
 
     private val sha = "a".repeat(64)
 

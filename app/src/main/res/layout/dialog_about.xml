@@ -61,7 +61,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="2dp"
-        android:text="Version"
+        android:text="@string/version_3"
         android:textColor="@color/text_secondary"
         android:textSize="15sp" />
 
@@ -69,7 +69,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="10dp"
-        android:text="A home screen for your TV"
+        android:text="@string/home_screen_for_your_tv"
         android:textColor="@color/text_primary"
         android:textSize="18sp" />
 
@@ -102,7 +102,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:id="@+id/about_qr_title"
-                android:text="Like Portal?"
+                android:text="@string/like_portal"
                 android:textColor="@color/text_primary"
                 android:textSize="18sp"
                 android:textStyle="bold" />
@@ -112,7 +112,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:id="@+id/about_qr_caption"
-                android:text="Scan to buy me a coffee"
+                android:text="@string/scan_buy_me_coffee"
                 android:textColor="@color/text_secondary"
                 android:textSize="15sp" />
 
@@ -127,7 +127,7 @@
                 android:gravity="center"
                 android:paddingStart="24dp"
                 android:paddingEnd="24dp"
-                android:text="Support Portal"
+                android:text="@string/support_portal"
                 android:textColor="@color/text_primary"
                 android:textSize="16sp"
                 android:visibility="gone" />
@@ -143,7 +143,7 @@
                 android:gravity="center"
                 android:paddingStart="24dp"
                 android:paddingEnd="24dp"
-                android:text="Add your name to the thank-you page"
+                android:text="@string/add_your_name_thank_you_page"
                 android:textColor="@color/text_primary"
                 android:textSize="15sp"
                 android:visibility="gone" />
@@ -175,7 +175,7 @@
             android:gravity="center"
             android:paddingStart="28dp"
             android:paddingEnd="28dp"
-            android:text="Our supporters"
+            android:text="@string/our_supporters"
             android:textColor="@color/text_primary"
             android:textSize="17sp"
             android:visibility="gone" />
@@ -189,7 +189,7 @@
             android:gravity="center"
             android:paddingStart="40dp"
             android:paddingEnd="40dp"
-            android:text="OK"
+            android:text="@string/ok"
             android:textColor="@color/text_primary"
             android:textSize="17sp" />
     </LinearLayout>

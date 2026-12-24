@@ -1,5 +1,6 @@
 package com.portal.tv.reminders
 
+import com.portal.tv.text.TestStrings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -8,6 +9,8 @@ import java.time.ZoneId
 import java.util.Locale
 
 class ReminderLogicTest {
+
+    init { TestStrings.use() }
 
     private val zone = ZoneId.of("America/New_York")
     private fun at(y: Int, mo: Int, d: Int, h: Int, mi: Int = 0) =

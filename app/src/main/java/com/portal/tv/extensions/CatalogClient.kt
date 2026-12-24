@@ -2,6 +2,8 @@ package com.portal.tv.extensions
 
 import android.content.Context
 import com.portal.tv.BuildConfig
+import com.portal.tv.R
+import com.portal.tv.text.str
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -122,7 +124,7 @@ object CatalogClient {
         val p = prefs(context)
         p.edit().putLong("attempted_at", System.currentTimeMillis()).apply()
         if (!address.startsWith("https://") && !(BuildConfig.DEBUG && address.startsWith("http://"))) {
-            throw IOException("The catalog isn't offered over a secure connection")
+            throw IOException(str(R.string.catalog_isnt_offered_over_secure))
         }
         val have = cached(context)
         val c = URL(address).openConnection() as HttpURLConnection
@@ -143,22 +145,22 @@ object CatalogClient {
                     modified = c.getHeaderField("Last-Modified")
                     readBytesCapped(c.inputStream, CatalogParser.MAX_FILE_CHARS * 4)
                 }
-                304 -> if (have != null) null else throw IOException("The catalog answered 304 with nothing kept")
+                304 -> if (have != null) null else throw IOException(str(R.string.catalog_answered_304_with_nothing_kept))
                 429, 503 -> {
                     // The host asked for time: stay away for as long as it says (an hour if it doesn't say).
                     val wait = CatalogHttp.retryAfterMs(c.getHeaderField("Retry-After"), System.currentTimeMillis())
                     p.edit().putLong("retry_until", System.currentTimeMillis() + wait).apply()
-                    throw IOException("The catalog is busy just now")
+                    throw IOException(str(R.string.catalog_busy_just_now))
                 }
-                404 -> throw IOException("The catalog isn't online yet")
-                else -> throw IOException("The catalog answered $code")
+                404 -> throw IOException(str(R.string.catalog_isnt_online_yet))
+                else -> throw IOException(str(R.string.catalog_answered, code))
             }
         } catch (e: UnknownHostException) {
-            throw IOException("No connection")
+            throw IOException(str(R.string.no_connection))
         } catch (e: java.net.ConnectException) {
-            throw IOException("Couldn't reach the catalog")
+            throw IOException(str(R.string.couldnt_reach_catalog))
         } catch (e: java.net.SocketTimeoutException) {
-            throw IOException("The catalog took too long to answer")
+            throw IOException(str(R.string.catalog_took_too_long_answer))
         } finally {
             c.disconnect()
         }
@@ -172,12 +174,12 @@ object CatalogClient {
         // Nothing in the file is trusted until its signature checks out against a key built into this Portal.
         val signature = fetchSignature(address)
         when (val trust = CatalogTrust.verify(body, signature, CatalogTrust.keys(BuildConfig.DEBUG))) {
-            is CatalogTrust.Result.Refused -> throw IOException(trust.reason + " It was not used.")
+            is CatalogTrust.Result.Refused -> throw IOException(trust.reason + str(R.string.not_used))
             is CatalogTrust.Result.Ok -> {}
         }
         when (val r = CatalogParser.parse(body.toString(Charsets.UTF_8), BuildConfig.DEBUG)) {
             is CatalogParser.Result.Invalid -> throw IOException(r.reason)
-            is CatalogParser.Result.NeedsNewerPortal -> throw IOException("The catalog needs a newer Portal")
+            is CatalogParser.Result.NeedsNewerPortal -> throw IOException(str(R.string.catalog_needs_newer_portal))
             is CatalogParser.Result.Ok -> {
                 CatalogPolicy.check(r.catalog, trustedNow(context))?.let { throw IOException(it) }
                 // The time floor is raised only now, after the rules above (expiry no more than a year ahead) have passed, so what a
@@ -185,7 +187,7 @@ object CatalogClient {
                 // the catalog's own `updated` day, never from a header: a header isn't signed, and the floor only moves forward.
                 // A signed catalog is still refused if it is older than one already used: that is how a withdrawal
                 // would be undone by putting an old copy back.
-                if (r.catalog.serial < lastSerial(context)) throw IOException("The catalog is older than one Portal already used, so it was not used.")
+                if (r.catalog.serial < lastSerial(context)) throw IOException(str(R.string.catalog_older_than_one_portal_already))
                 // The signature line and the catalog go into one file, written beside the old one and moved into place,
                 // so a power cut can't leave half a file (which would read as "no catalog" and stop withdrawals).
                 val target = File(context.filesDir, FILE)
@@ -211,7 +213,7 @@ object CatalogClient {
                 val n = it.read(buffer)
                 if (n < 0) break
                 out.write(buffer, 0, n)
-                if (out.size() > maxBytes) throw IOException("The catalog is too big")
+                if (out.size() > maxBytes) throw IOException(str(R.string.catalog_too_big))
             }
         }
         return out.toByteArray()

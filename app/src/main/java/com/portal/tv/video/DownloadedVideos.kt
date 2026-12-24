@@ -3,6 +3,8 @@ package com.portal.tv.video
 import android.content.Context
 import android.media.MediaMetadataRetriever
 import android.util.Log
+import com.portal.tv.R
+import com.portal.tv.text.str
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -35,13 +37,13 @@ object DownloadedVideos {
 
     /** The uses to choose from, each with the words shown for it: ordinary days, birthdays, then each of the profile's holidays. */
     fun uses(context: Context): List<Pair<String, String>> =
-        listOf(USE_BACKGROUND to "Regular background", USE_BIRTHDAY to "Birthdays") +
+        listOf(USE_BACKGROUND to str(R.string.regular_background), USE_BIRTHDAY to str(R.string.birthdays)) +
             com.portal.tv.background.HolidayStore.load(context).map { "$USE_HOLIDAY${it.id}" to it.name }
 
     fun useLabel(context: Context, use: String): String =
-        if (use == USE_BIRTHDAY) "Birthdays"
-        else if (use.startsWith(USE_HOLIDAY)) com.portal.tv.background.HolidayStore.nameOf(context, use.removePrefix(USE_HOLIDAY)) ?: "Regular background"
-        else "Regular background"
+        if (use == USE_BIRTHDAY) str(R.string.birthdays)
+        else if (use.startsWith(USE_HOLIDAY)) com.portal.tv.background.HolidayStore.nameOf(context, use.removePrefix(USE_HOLIDAY)) ?: str(R.string.regular_background)
+        else str(R.string.regular_background)
 
     data class Item(
         val file: String,
@@ -165,7 +167,7 @@ object DownloadedVideos {
                     fetch(hit, part, onProgress)
                     if (!playable(part)) {
                         Log.w(TAG, "${hit.fileName}: ${part.length()} bytes that can't be read as a video, starting with: ${head(part)}")
-                        val why = "The downloaded file can't be played (${part.length()} bytes)"
+                        val why = str(R.string.downloaded_file_cant_played_bytes, part.length())
                         // A tiny file is most likely an error page, which another try may fix. A whole video that
                         // still can't be read is a format this TV can't handle, and fetching it again won't help.
                         throw if (part.length() < 1_000_000L) Retryable(why) else IOException(why)
@@ -174,7 +176,7 @@ object DownloadedVideos {
                     if (Mp4Fixer.needsFixing(part)) {
                         val fixed = File(part.path + ".fixed")
                         if (!Mp4Fixer.fix(part, fixed)) {
-                            throw IOException("This video's format can't be played on a loop on this TV")
+                            throw IOException(str(R.string.videos_format_cant_played_on_loop_on_tv))
                         }
                         part.delete()
                         fixed.renameTo(part)
@@ -191,7 +193,7 @@ object DownloadedVideos {
             }
             try {
                 dest.delete()
-                if (!part.renameTo(dest)) throw IOException("Couldn't save the video")
+                if (!part.renameTo(dest)) throw IOException(str(R.string.couldnt_save_video))
                 save(app, all(app).filter { it.file != hit.fileName } + Item(
                     hit.fileName, hit.title, hit.creator, hit.creatorUrl, hit.pageUrl, hit.provider.label, use
                 ))
@@ -212,16 +214,16 @@ object DownloadedVideos {
             c.setRequestProperty("User-Agent", USER_AGENT)
             val code = c.responseCode
             if (code != 200) {
-                val why = "The server answered $code"
+                val why = str(R.string.server_answered, code)
                 throw if (code == 429 || code >= 500) Retryable(why) else IOException(why)
             }
             val type = c.contentType.orEmpty().lowercase()
             val total = c.contentLengthLong.coerceAtLeast(0)
             Log.d(TAG, "Downloading ${hit.fileName}: type=$type, size=$total")
             if (type.startsWith("text/") || type.contains("json") || type.contains("xml")) {
-                throw Retryable("The server sent a web page, not a video ($type)")
+                throw Retryable(str(R.string.server_sent_web_page_not_video, type))
             }
-            if (total > MAX_BYTES) throw IOException("That video is too big (${VideoCatalog.size(total)})")
+            if (total > MAX_BYTES) throw IOException(str(R.string.video_too_big_2, VideoCatalog.size(total)))
             var done = 0L
             var lastReport = 0L
             c.inputStream.use { input ->
@@ -233,13 +235,13 @@ object DownloadedVideos {
                         if (n < 0) break
                         output.write(buffer, 0, n)
                         done += n
-                        if (done > MAX_BYTES) throw IOException("That video is too big")
+                        if (done > MAX_BYTES) throw IOException(str(R.string.video_too_big))
                         val now = System.currentTimeMillis()
                         if (now - lastReport > 150) { lastReport = now; onProgress(done, total) }
                     }
                 }
             }
-            if (total > 0 && done != total) throw Retryable("The download was cut short ($done of $total bytes)")
+            if (total > 0 && done != total) throw Retryable(str(R.string.download_cut_short_bytes, done, total))
             onProgress(done, total.takeIf { it > 0 } ?: done)
             Log.d(TAG, "Downloaded ${hit.fileName}: $done bytes")
         } finally {

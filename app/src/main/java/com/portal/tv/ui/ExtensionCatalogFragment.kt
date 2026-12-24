@@ -31,6 +31,7 @@ import com.portal.tv.extensions.CatalogInstaller
 import com.portal.tv.extensions.CatalogLabels
 import com.portal.tv.extensions.CatalogSearch
 import com.portal.tv.extensions.ExtensionAccess
+import com.portal.tv.text.str
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -98,7 +99,7 @@ class ExtensionCatalogFragment : Fragment() {
         }
         tagChip.setOnClickListener { chooseTag() }
         view.findViewById<View>(R.id.ec_refresh).setOnClickListener {
-            status.text = "Checking for a newer list…"
+            status.text = str(R.string.checking_for_newer_list)
             load(force = true)
         }
         load(force = false)
@@ -134,37 +135,38 @@ class ExtensionCatalogFragment : Fragment() {
         val cached = CatalogClient.cached(requireContext())
         if (cached != null) {
             catalog = cached.catalog
-            note = " · list from ${cached.catalog.updated.ifEmpty { "an earlier visit" }}"
+            val updated = cached.catalog.updated
+            note = if (updated.isEmpty()) str(R.string.list_from_earlier_visit) else str(R.string.list_from, updated)
             refill()
         } else {
-            status.text = "Loading the list…"
+            status.text = str(R.string.loading_list)
         }
         if (!force && cached != null && !CatalogLabels.isStale(cached.fetchedAtMs, System.currentTimeMillis())) return
         viewLifecycleOwner.lifecycleScope.launch {
             try {
                 val fresh = CatalogClient.fetch(requireContext())
                 catalog = fresh.catalog
-                note = " · up to date"
+                note = str(R.string.up_date)
                 refill()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                val why = e.message ?: "It couldn't be loaded"
-                if (cached != null) { note = " · couldn't update ($why), showing the last copy"; refill() }
-                else status.text = "Couldn't load the list: $why"
+                val why = e.message ?: str(R.string.couldnt_loaded)
+                if (cached != null) { note = str(R.string.couldnt_update_showing_last_copy, why); refill() }
+                else status.text = str(R.string.couldnt_load_list, why)
             }
         }
     }
 
     private fun refill() {
         val c = catalog ?: return
-        tagChip.text = "Tag: " + (tag ?: "all")
+        tagChip.text = tag?.let { str(R.string.tag, it) } ?: str(R.string.tag_all)
         val offered = CatalogLabels.shown(c)
         shown = CatalogSearch.filter(offered, query, tag)
-        status.text = (if (query.isNotBlank() || tag != null) "${shown.size} of ${CatalogLabels.count(offered.size)}" else CatalogLabels.count(offered.size)) + note +
-            (if (CatalogLabels.expired(c, CatalogClient.trustedNow(requireContext()))) " · installing is paused, this catalog hasn't been updated for a while" else "") +
-            if (shown.isEmpty() && offered.isNotEmpty()) " · nothing matches, try other words or Tag: all"
-            else if (offered.isEmpty()) "\nNothing is listed yet. An extension you install another way still shows up under Settings, Extensions." else ""
+        status.text = (if (query.isNotBlank() || tag != null) str(R.string.of, shown.size, CatalogLabels.count(offered.size)) else CatalogLabels.count(offered.size)) + note +
+            (if (CatalogLabels.expired(c, CatalogClient.trustedNow(requireContext()))) str(R.string.installing_paused_catalog_hasnt_been) else "") +
+            if (shown.isEmpty() && offered.isNotEmpty()) str(R.string.nothing_matches_try_other_words_or_tag)
+            else if (offered.isEmpty()) str(R.string.nothing_listed_yet_extension_you_install) else ""
         adapter.notifyDataSetChanged()
         if (!installedLoaded) { installedLoaded = true; loadInstalled() }
         if (!focused && shown.isNotEmpty()) {
@@ -176,9 +178,9 @@ class ExtensionCatalogFragment : Fragment() {
     private fun chooseTag() {
         val c = catalog ?: return
         val tags = CatalogSearch.tags(CatalogLabels.shown(c))
-        val labels = (listOf("All tags") + tags).toTypedArray()
+        val labels = (listOf(str(R.string.all_tags)) + tags).toTypedArray()
         PortalDialog.Builder(requireContext())
-            .setTitle("Show only")
+            .setTitle(str(R.string.show_only))
             .setSingleChoiceItems(labels, if (tag == null) 0 else tags.indexOf(tag) + 1) { d, which ->
                 tag = if (which == 0) null else tags[which - 1]
                 refill()
@@ -256,7 +258,7 @@ class ExtensionCatalogFragment : Fragment() {
             h.state.text = stateText.ifEmpty { priceLine }
             h.state.setTextColor(if (priceLine.isNotEmpty()) Color.rgb(255, 214, 120) else Color.rgb(140, 230, 160))
             h.state.visibility = if (stateText.isEmpty() && priceLine.isEmpty()) View.GONE else View.VISIBLE
-            h.card.contentDescription = "${entry.name} by ${entry.author}. ${stateText.ifEmpty { priceLine }} Select for details."
+            h.card.contentDescription = str(R.string.by_select_for_details, entry.name, entry.author, stateText.ifEmpty { priceLine })
             h.card.setOnClickListener { pages.showDetail(c, entry) }
 
             // The icon: the puzzle piece until the catalog's own arrives.

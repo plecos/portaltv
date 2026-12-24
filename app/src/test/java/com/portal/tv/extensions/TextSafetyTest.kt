@@ -31,6 +31,17 @@ class TextSafetyTest {
     }
 
     @Test
+    fun namesThatPassForPortalInSpanishAreRefused() {
+        for (bad in listOf("Configuración", "configuracion", "Mi Configuración", "C o n f i g u r a c i ó n", "Ajustes", "Perfil infantil",
+            "Búsqueda", "Buscar", "Actualizar", "Contraseña", "PIN parental", "Sistema")) {
+            assertNotNull(bad, Impersonation.reason(bad))
+        }
+        for (fine in listOf("Cámaras", "Puerta del garaje", "Recetas para la familia", "Actualizaciones de mis mascotas")) {
+            assertNull(fine, Impersonation.reason(fine))
+        }
+    }
+
+    @Test
     fun namesThatPassForPortalOrAndroidAreRefused() {
         for (bad in listOf("Portal", "portal", "PORTAL", "Settings", "Portal Settings", "Parent PIN", "Android System", "Google TV",
             "Update", "Profile", "Search", "Launcher", "S e t t i n g s", "Portal-TV", "ＰＯＲＴＡＬ", "Pоrtal", "Ѕettings", "p0rtal", "My Settings page", "S\u03b5ttings", "Parental controls", "P\u00f6rtal", "Sett\u0131ngs", "\u0420arent PIN", "\u0397elp Settings", "Sett1ngs", "Settlngs", "P\u0585rtal", "\u13daettings", "P\u1d0f\u0280t\u1d00l", "Settinqs", "Porta|", "Sett|ngs", "Sett!ngs", "Porta\uff5c", "Sett\ufe31ngs", "Pin|Search", "\ua4e2\ua4f0\ua4d4\ua4d4\ua4f2\ua4e0\ua4d6\ua4e2", "\ua4d1\ua4f3\ua4e3\ua4d4\ua4ee\ua4e1", "\u13e2\u13be\u13a1\u13a2\u13aa\u13de", "\u146dortal", "\u1555ettings", "\u01bfortal", "\ua751ortal", "Po\u027ftal")) {

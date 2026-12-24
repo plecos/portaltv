@@ -1,5 +1,6 @@
 package com.portal.tv.extensions
 
+import com.portal.tv.text.TestStrings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -19,6 +20,8 @@ internal fun xml(text: String): XmlNode {
 }
 
 class ExtensionManifestTest {
+
+    init { TestStrings.use() }
 
     private val pkg = "net.example.panel"
 

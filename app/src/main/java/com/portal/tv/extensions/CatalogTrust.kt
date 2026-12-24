@@ -1,5 +1,7 @@
 package com.portal.tv.extensions
 
+import com.portal.tv.R
+import com.portal.tv.text.str
 import org.json.JSONObject
 import java.util.Base64
 
@@ -37,18 +39,18 @@ object CatalogTrust {
 
     /** Checks [catalog] against [signatureFile] (its text) and the [keys] Portal trusts. Never throws. */
     fun verify(catalog: ByteArray, signatureFile: String?, keys: List<Key>): Result {
-        if (keys.isEmpty()) return Result.Refused("This version of Portal has no catalog key, so it can't check the catalog.")
-        if (signatureFile == null || signatureFile.length > MAX_SIGNATURE_BYTES) return Result.Refused("The catalog has no signature.")
+        if (keys.isEmpty()) return Result.Refused(str(R.string.version_portal_has_no_catalog_key_cant))
+        if (signatureFile == null || signatureFile.length > MAX_SIGNATURE_BYTES) return Result.Refused(str(R.string.catalog_has_no_signature))
         return try {
             val json = JSONObject(signatureFile)
             val keyId = json.optString("key_id", "")
             val signature = Base64.getDecoder().decode(json.optString("signature", ""))
             val key = keys.firstOrNull { it.id == keyId }
-                ?: return Result.Refused("The catalog is signed with a key this Portal doesn't know.")
+                ?: return Result.Refused(str(R.string.catalog_signed_with_key_portal_doesnt))
             val raw = Base64.getDecoder().decode(key.publicKey)
-            if (Ed25519Verify.verify(raw, catalog, signature)) Result.Ok(keyId) else Result.Refused("The catalog's signature isn't valid.")
+            if (Ed25519Verify.verify(raw, catalog, signature)) Result.Ok(keyId) else Result.Refused(str(R.string.catalogs_signature_isnt_valid))
         } catch (e: Exception) {
-            Result.Refused("The catalog's signature can't be read.")
+            Result.Refused(str(R.string.catalogs_signature_cant_read))
         }
     }
 }

@@ -1,11 +1,14 @@
 package com.portal.tv.extensions
 
+import com.portal.tv.text.TestStrings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ExtensionItemsParseTest {
+
+    init { TestStrings.use() }
 
     private val pkg = "net.example.panel"
     private fun parse(body: String) = ManifestParser.parse(xml("""<portal-extension contract="1" id="p" label="P">$body</portal-extension>"""), pkg)

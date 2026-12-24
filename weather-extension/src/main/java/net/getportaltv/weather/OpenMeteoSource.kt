@@ -1,5 +1,6 @@
 package net.getportaltv.weather
 
+import com.portal.tv.text.str
 import com.portal.tv.weather.WeatherDay
 import com.portal.tv.weather.WeatherHour
 import com.portal.tv.weather.WeatherPlace
@@ -21,10 +22,10 @@ internal class OpenMeteoSource(private val base: String = DEFAULT_BASE) {
                 "sunrise,sunset,uv_index_max,precipitation_sum,wind_speed_10m_max,snowfall_sum" +
                 "&timezone=auto&forecast_days=10"
             val response = Http.get(url)
-            val body = response.body.takeIf { response.ok } ?: return Fetched.Failed(response.failure ?: "Weather error")
+            val body = response.body.takeIf { response.ok } ?: return Fetched.Failed(response.failure ?: str(R.string.weather_error))
             Fetched.Ok(parse(JSONObject(body), place.city).copy(aqi = airQuality(place)))
         } catch (e: Exception) {
-            Fetched.Failed("Weather error")
+            Fetched.Failed(str(R.string.weather_error))
         }
     }
 

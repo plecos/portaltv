@@ -23,6 +23,7 @@ import com.portal.tv.background.BackgroundRepository
 import com.portal.tv.background.VideoThumbnails
 import com.portal.tv.screensaver.ScreensaverSettings
 import com.portal.tv.settings.VideoSound
+import com.portal.tv.text.str
 import com.portal.tv.video.DownloadedVideos
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -74,7 +75,7 @@ class ScreensaverVideosFragment : Fragment() {
             val item = downloads[choice.asset]
             Entry(
                 choice.asset, choice.label,
-                if (item != null) "By ${item.creator} on ${item.provider}" else "Comes with Portal"
+                if (item != null) str(R.string.by_on, item.creator, item.provider) else str(R.string.comes_with_portal)
             )
         }
         included = ScreensaverSettings.enabledVideos(context).toSet()
@@ -127,7 +128,7 @@ class ScreensaverVideosFragment : Fragment() {
     private fun toggle(entry: Entry) {
         val context = requireContext()
         if (entry.asset in included && included.size <= 1) {
-            Toast.makeText(context, "Keep at least one video", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, str(R.string.keep_at_least_one_video), Toast.LENGTH_SHORT).show()
             return
         }
         ScreensaverSettings.setVideoEnabled(context, entry.asset, entry.asset !in included)
@@ -142,7 +143,7 @@ class ScreensaverVideosFragment : Fragment() {
     }
 
     private fun refreshCount() {
-        count.text = "${included.size} of ${entries.size} included in the screen saver"
+        count.text = str(R.string.included_in_screen_saver_2, included.size, entries.size)
     }
 
     private fun showState(entry: Entry?) {
@@ -150,7 +151,7 @@ class ScreensaverVideosFragment : Fragment() {
         credit.text = entry?.credit.orEmpty()
         val on = entry != null && entry.asset in included
         state.visibility = if (entry == null) View.INVISIBLE else View.VISIBLE
-        state.text = if (on) "Included in the screen saver" else "Not included"
+        state.text = if (on) str(R.string.included_in_screen_saver) else str(R.string.not_included_2)
         state.background = GradientDrawable().apply {
             cornerRadius = 100f * resources.displayMetrics.density
             setColor(if (on) 0xFF2E8B57.toInt() else 0x33FFFFFF)
@@ -284,7 +285,7 @@ class ScreensaverVideosFragment : Fragment() {
             }
             holder.itemView.setOnClickListener { toggle(entry) }
             holder.itemView.setOnFocusChangeListener { _, hasFocus -> if (hasFocus) onFocused(entry) }
-            holder.itemView.contentDescription = entry.label + if (on) ", included" else ", not included"
+            holder.itemView.contentDescription = if (on) str(R.string.included, entry.label) else str(R.string.not_included, entry.label)
         }
     }
 }

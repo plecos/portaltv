@@ -2,6 +2,7 @@ package com.portal.tv.background
 
 import com.portal.tv.background.Holidays.Holiday
 import com.portal.tv.background.Holidays.Rule
+import com.portal.tv.text.TestStrings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -10,6 +11,8 @@ import org.junit.Test
 import java.time.LocalDate
 
 class HolidaysTest {
+
+    init { TestStrings.use() }
 
     private val builtIns = Holidays.builtIns.map { it.copy(videos = listOf("special/${it.id}1.mp4")) }
     private fun active(y: Int, m: Int, d: Int) = Holidays.active(builtIns, LocalDate.of(y, m, d))?.id

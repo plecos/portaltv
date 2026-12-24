@@ -79,7 +79,7 @@
             android:layout_width="112dp"
             android:layout_height="112dp"
             android:layout_marginTop="16dp"
-            android:contentDescription="QR code for buymeacoffee.com/portal.tv"
+            android:contentDescription="@string/qr_code_for_buymeacoffee_com_portal_tv"
             android:visibility="gone" />
 
         <LinearLayout

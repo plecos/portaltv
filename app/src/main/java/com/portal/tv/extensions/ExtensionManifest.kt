@@ -1,5 +1,8 @@
 package com.portal.tv.extensions
 
+import com.portal.tv.R
+import com.portal.tv.text.str
+
 /** An attribute of an XML element: its text (resource references already looked up) and, if it was one, the resource id. */
 data class XmlAttr(val text: String, val resId: Int = 0)
 
@@ -30,17 +33,17 @@ object Capability {
 
     /** What turning it on means, in plain words. */
     fun describe(capability: String): String = when (capability) {
-        TILES -> "Show tiles in your apps"
-        SETTINGS -> "Add a settings page"
-        BAR -> "Add buttons or text to the top bar, beside your profile, search and settings"
-        CLOCK -> "Add buttons or text under the time and weather"
-        BACKGROUND -> "Draw the background of your home screen, if you choose it in Settings, Background. It keeps running, and can use the network, while the home screen shows"
-        REMINDERS -> "Add and change its own reminders"
-        CARDS -> "Show cards over other apps"
-        WEATHER -> "Read the current weather and where this TV roughly is (to within about 10 km)"
-        WEATHER_SOURCE -> "Be where Portal gets its weather and weather alerts, if you choose it in Settings. Portal tells it where this TV roughly is (to within about 1 km), and which part of the map the radar is showing, and shows what it answers, including alerts"
-        WEATHER_PAGE -> "Be the weather page that opens from the home screen, if you choose it in Settings. It can read the full forecast and alerts, and where this TV roughly is (to within about 10 km), including the city name, and which part of the map it looks at for radar"
-        else -> "Something this version of Portal doesn't know ($capability)"
+        TILES -> str(R.string.show_tiles_in_your_apps)
+        SETTINGS -> str(R.string.add_settings_page)
+        BAR -> str(R.string.add_buttons_or_text_top_bar_beside_your)
+        CLOCK -> str(R.string.add_buttons_or_text_under_time_and)
+        BACKGROUND -> str(R.string.draw_background_your_home_screen_if_you)
+        REMINDERS -> str(R.string.add_and_change_its_own_reminders)
+        CARDS -> str(R.string.show_cards_over_other_apps)
+        WEATHER -> str(R.string.read_current_weather_and_where_tv_roughly)
+        WEATHER_SOURCE -> str(R.string.where_portal_gets_its_weather_and_weather)
+        WEATHER_PAGE -> str(R.string.weather_page_opens_from_home_screen_if)
+        else -> str(R.string.something_version_portal_doesnt_know, capability)
     }
 }
 

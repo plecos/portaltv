@@ -26,7 +26,9 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
-import java.time.format.TextStyle
+import com.portal.tv.text.Dates
+import com.portal.tv.text.str
+import com.portal.tv.text.strCount
 import java.util.Locale
 
 /**
@@ -76,25 +78,25 @@ class WeatherPageFragment : Fragment() {
             showing = true
             refreshButton.visibility = View.VISIBLE
             refreshButton.isEnabled = true
-            refreshButton.text = "Refresh"
+            refreshButton.text = str(R.string.refresh)
             bind(view, report)
             applyBackground(view, report)
             loadAlerts(view)
             updated.visibility = View.VISIBLE
-            updated.text = "Updated ${ago(data.asOfMillis)}" + (if (data.stale) " · couldn't refresh" else "")
+            updated.text = str(R.string.updated, ago(data.asOfMillis)) + (if (data.stale) str(R.string.couldnt_refresh) else "")
         }
 
         fun refresh() {
             retry.visibility = View.GONE
             refreshButton.isEnabled = false
-            refreshButton.text = "Refreshing…"
+            refreshButton.text = str(R.string.refreshing)
             viewLifecycleOwner.lifecycleScope.launch {
                 // What Portal has now is shown straight away, then Portal is asked to fetch fresh weather.
                 if (!showing) {
                     HostClient.report(requireContext(), refresh = false).data?.let { show(it) }
                     if (!showing) {
                         status.visibility = View.VISIBLE
-                        status.text = "Loading…"
+                        status.text = str(R.string.loading)
                     }
                 }
                 val result = HostClient.report(requireContext(), refresh = true)
@@ -103,14 +105,14 @@ class WeatherPageFragment : Fragment() {
                     show(data)
                 } else if (!showing) {
                     status.visibility = View.VISIBLE
-                    status.text = "Couldn't load the weather: ${result.error ?: "error"}"
+                    status.text = str(R.string.couldnt_load_weather, result.error ?: str(R.string.error))
                     retry.visibility = View.VISIBLE
                     retry.requestFocus()
                 } else {
                     // Still showing the last report: say the refresh didn't work and let it be tried again.
                     refreshButton.isEnabled = true
-                    refreshButton.text = "Refresh"
-                    updated.text = "Updated ${ago(lastAsOf)} · couldn't refresh"
+                    refreshButton.text = str(R.string.refresh)
+                    updated.text = str(R.string.updated_couldnt_refresh, ago(lastAsOf))
                 }
             }
         }
@@ -124,10 +126,10 @@ class WeatherPageFragment : Fragment() {
     private fun ago(time: Long): String {
         val minutes = (System.currentTimeMillis() - time) / 60_000
         return when {
-            time == 0L || minutes < 1 -> "just now"
-            minutes < 60 -> "$minutes min ago"
-            minutes < 24 * 60 -> "${minutes / 60} hr ago"
-            else -> "${minutes / (24 * 60)} days ago"
+            time == 0L || minutes < 1 -> str(R.string.just_now)
+            minutes < 60 -> str(R.string.min_ago, minutes)
+            minutes < 24 * 60 -> str(R.string.hr_ago, minutes / 60)
+            else -> (minutes / (24 * 60)).toInt().let { strCount(R.plurals.day_ago, it, it) }
         }
     }
 
@@ -135,7 +137,7 @@ class WeatherPageFragment : Fragment() {
         // The moon in the icons and the scene is turned to match the sky here.
         MoonSky.where = if (r.latitude != 0.0 || r.longitude != 0.0) r.latitude to r.longitude else null
         view.findViewById<TextView>(R.id.weather_title).text =
-            if (r.city != null) "Weather · ${r.city}" else "Weather"
+            if (r.city != null) str(R.string.weather_2, r.city) else str(R.string.weather)
 
         view.findViewById<FrameLayout>(R.id.weather_current_icon).apply {
             removeAllViews()
@@ -143,10 +145,10 @@ class WeatherPageFragment : Fragment() {
         }
         view.findViewById<TextView>(R.id.weather_temp).text = temp(r.tempC)
         view.findViewById<TextView>(R.id.weather_condition).text = WeatherIcons.describe(r.code)
-        view.findViewById<TextView>(R.id.weather_detail_feels).text = "Feels like ${temp(r.feelsLikeC)}"
-        view.findViewById<TextView>(R.id.weather_detail_humidity).text = "Humidity ${r.humidity}%"
+        view.findViewById<TextView>(R.id.weather_detail_feels).text = str(R.string.feels_like, temp(r.feelsLikeC))
+        view.findViewById<TextView>(R.id.weather_detail_humidity).text = str(R.string.humidity, r.humidity)
         view.findViewById<TextView>(R.id.weather_detail_wind).text =
-            "Wind ${wind(r.windKmh)} ${compass(r.windDirection)}"
+            str(R.string.wind, wind(r.windKmh), compass(r.windDirection))
         val today = r.days.firstOrNull()
         val middle = view.findViewById<View>(R.id.weather_range_bar).parent as View
         middle.visibility = if (today == null) View.INVISIBLE else View.VISIBLE
@@ -154,7 +156,7 @@ class WeatherPageFragment : Fragment() {
             view.findViewById<TextView>(R.id.weather_today_summary).text =
                 (if (it.wetHours == 0) null else DayNote.precipitation(it, WeatherIcons.describe(it.code).lowercase(), metric))
                     ?: DayNote.of(it, metric)
-                    ?: "No rain or snow expected today"
+                    ?: str(R.string.no_rain_or_snow_expected_today)
             view.findViewById<TempRangeView>(R.id.weather_range_bar)
                 .set(it.hourlyC, dayFraction(r.utcOffsetSeconds), it.lowC, it.highC, r.tempC, temp(it.lowC), temp(it.highC))
         }
@@ -163,7 +165,7 @@ class WeatherPageFragment : Fragment() {
         hourly.removeAllViews()
         r.hours.forEachIndexed { i, h ->
             hourly.addView(column(
-                top = if (i == 0) "Now" else hourLabel(h.hour24),
+                top = if (i == 0) str(R.string.now) else hourLabel(h.hour24),
                 icon = WeatherIcons.layered(requireContext(), 44, h.code, h.isDay),
                 bottom = temp(h.tempC),
                 rain = h.rainChance
@@ -215,13 +217,13 @@ class WeatherPageFragment : Fragment() {
         daily.removeAllViews()
         r.days.forEachIndexed { i, d ->
             daily.addView(dayRow(
-                name = if (i == 0) "Today"
-                else d.date.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault()),
+                name = if (i == 0) str(R.string.today_2)
+                else Dates.weekday(d.date.dayOfWeek).replaceFirstChar { it.uppercase() },
                 code = DayNote.iconCode(d),
                 summary = DayNote.summary(
                     d,
                     sky = WeatherIcons.describe(d.skyCode ?: d.code),
-                    kind = if (DayNote.wet(d.code)) WeatherIcons.describe(d.code).lowercase() else "rain",
+                    kind = if (DayNote.wet(d.code)) WeatherIcons.describe(d.code).lowercase() else str(R.string.rain_2),
                     metric = metric
                 ),
                 note = DayNote.of(d, metric),
@@ -278,9 +280,9 @@ class WeatherPageFragment : Fragment() {
             if (until.isNotEmpty()) append(until.replaceFirstChar { it.uppercase() }).append("\n\n")
             append(alert.description.replace(Regex("(?<!\\n)\\n(?!\\n)"), " ").trim())
             if (alert.instruction.isNotBlank()) {
-                append("\n\nWhat to do: ").append(alert.instruction.replace(Regex("(?<!\\n)\\n(?!\\n)"), " ").trim())
+                append(str(R.string.what_do)).append(alert.instruction.replace(Regex("(?<!\\n)\\n(?!\\n)"), " ").trim())
             }
-            if (alert.area.isNotBlank()) append("\n\nArea: ").append(alert.area)
+            if (alert.area.isNotBlank()) append(str(R.string.area)).append(alert.area)
         }
         android.app.AlertDialog.Builder(requireContext())
             .setTitle(alert.event)
@@ -322,18 +324,18 @@ class WeatherPageFragment : Fragment() {
         box.removeAllViews()
         val today = r.days.firstOrNull()
         val tiles = buildList<Pair<String, String>> {
-            today?.sunrise?.let { add("Sunrise" to clock(it)) }
-            today?.sunset?.let { add("Sunset" to clock(it)) }
+            today?.sunrise?.let { add(str(R.string.sunrise) to clock(it)) }
+            today?.sunset?.let { add(str(R.string.sunset) to clock(it)) }
             r.uvIndex?.let { uv ->
-                val peak = today?.uvMax?.let { "  ·  peak ${Math.round(it)}" } ?: ""
-                add("UV index" to "${Math.round(uv)} ${uvLabel(uv)}$peak")
+                val peak = today?.uvMax?.let { str(R.string.peak, Math.round(it)) } ?: ""
+                add(str(R.string.uv_index) to "${Math.round(uv)} ${uvLabel(uv)}$peak")
             }
-            r.gustKmh?.let { add("Wind gusts" to wind(it)) }
-            r.cloudCover?.let { add("Cloud cover" to "$it%") }
-            r.pressureHpa?.let { add("Pressure" to pressure(it)) }
-            r.visibilityKm?.let { add("Visibility" to distance(it)) }
-            today?.precipMm?.let { add("Rain today" to precip(it)) }
-            r.aqi?.let { add("Air quality" to "$it ${aqiLabel(it)}") }
+            r.gustKmh?.let { add(str(R.string.wind_gusts) to wind(it)) }
+            r.cloudCover?.let { add(str(R.string.cloud_cover) to "$it%") }
+            r.pressureHpa?.let { add(str(R.string.pressure) to pressure(it)) }
+            r.visibilityKm?.let { add(str(R.string.visibility) to distance(it)) }
+            today?.precipMm?.let { add(str(R.string.rain_today) to precip(it)) }
+            r.aqi?.let { add(str(R.string.air_quality) to "$it ${aqiLabel(it)}") }
         }
         tiles.chunked(3).forEach { rowTiles ->
             val row = LinearLayout(requireContext()).apply { orientation = LinearLayout.HORIZONTAL }
@@ -366,8 +368,7 @@ class WeatherPageFragment : Fragment() {
         val moon = MoonPhase.stateAt(now)
         val offset = ZoneOffset.ofTotalSeconds(r.utcOffsetSeconds)
         val zone = if (r.latitude == 0.0 && r.longitude == 0.0) java.time.ZoneId.systemDefault() else offset
-        val dateFmt = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.getDefault())
-        val timeFmt = DateTimeFormatter.ofPattern("h:mm a", Locale.getDefault())
+        val timeFmt = DateTimeFormatter.ofPattern("h:mm a", Dates.locale())
         fun at(t: Long) = Instant.ofEpochMilli(t).atZone(zone)
 
         box.addView(
@@ -380,19 +381,19 @@ class WeatherPageFragment : Fragment() {
         val text = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         text.addView(label(moon.name, 24f))
         text.addView(label(
-            "${Math.round(moon.illumination * 100)}% lit  ·  ${if (moon.waxing) "waxing" else "waning"}  ·  " +
-                "day ${Math.round(moon.ageDays)} of 29", 18f, secondary = true
+            if (moon.waxing) str(R.string.lit_waxing_day_29, Math.round(moon.illumination * 100), Math.round(moon.ageDays))
+            else str(R.string.lit_waning_day_29, Math.round(moon.illumination * 100), Math.round(moon.ageDays)), 18f, secondary = true
         ).apply { setPadding(0, dp(2), 0, dp(10)) })
 
         val nextFull = MoonPhase.nextPhase(now, full = true)
         val nextNew = MoonPhase.nextPhase(now, full = false)
         fun upcoming(name: String, t: Long): String {
             val days = MoonPhase.daysUntil(now, t, zone)
-            val when_ = when (days) { 0 -> "today"; 1 -> "tomorrow"; else -> "in $days days" }
-            return "Next $name: ${at(t).format(dateFmt)} ($when_)"
+            val when_ = when (days) { 0 -> str(R.string.today); 1 -> str(R.string.tomorrow); else -> strCount(R.plurals.in_day, days, days) }
+            return str(R.string.next, name, Dates.withWeekday(at(t).toLocalDate()), when_)
         }
         // The nearer of the two comes first.
-        for ((name, t) in listOf("full moon" to nextFull, "new moon" to nextNew).sortedBy { it.second }) {
+        for ((name, t) in listOf(str(R.string.full_moon) to nextFull, str(R.string.new_moon) to nextNew).sortedBy { it.second }) {
             text.addView(label(upcoming(name, t), 18f))
         }
 
@@ -400,8 +401,8 @@ class WeatherPageFragment : Fragment() {
             val dayStart = LocalDate.now(zone).atStartOfDay(zone).toInstant().toEpochMilli()
             val rs = MoonPhase.riseSet(dayStart, r.latitude, r.longitude)
             val parts = listOfNotNull(
-                rs.rise?.let { "Moonrise ${at(it).format(timeFmt)}" },
-                rs.set?.let { "Moonset ${at(it).format(timeFmt)}" }
+                rs.rise?.let { str(R.string.moonrise, at(it).format(timeFmt)) },
+                rs.set?.let { str(R.string.moonset, at(it).format(timeFmt)) }
             )
             if (parts.isNotEmpty()) {
                 text.addView(label(parts.joinToString("  ·  "), 18f, secondary = true)
@@ -414,26 +415,26 @@ class WeatherPageFragment : Fragment() {
     // ---------- Detail wording ----------
 
     private fun clock(iso: String): String = try {
-        LocalDateTime.parse(iso).format(DateTimeFormatter.ofPattern("h:mm a", Locale.getDefault()))
+        LocalDateTime.parse(iso).format(DateTimeFormatter.ofPattern("h:mm a", Dates.locale()))
     } catch (e: Exception) {
         iso.takeLast(5)
     }
 
     private fun uvLabel(uv: Double) = when {
-        uv < 3 -> "Low"
-        uv < 6 -> "Moderate"
-        uv < 8 -> "High"
-        uv < 11 -> "Very high"
-        else -> "Extreme"
+        uv < 3 -> str(R.string.low)
+        uv < 6 -> str(R.string.moderate)
+        uv < 8 -> str(R.string.high)
+        uv < 11 -> str(R.string.very_high)
+        else -> str(R.string.extreme)
     }
 
     private fun aqiLabel(aqi: Int) = when {
-        aqi <= 50 -> "Good"
-        aqi <= 100 -> "Moderate"
-        aqi <= 150 -> "Unhealthy for sensitive groups"
-        aqi <= 200 -> "Unhealthy"
-        aqi <= 300 -> "Very unhealthy"
-        else -> "Hazardous"
+        aqi <= 50 -> str(R.string.good)
+        aqi <= 100 -> str(R.string.moderate)
+        aqi <= 150 -> str(R.string.unhealthy_for_sensitive_groups)
+        aqi <= 200 -> str(R.string.unhealthy)
+        aqi <= 300 -> str(R.string.very_unhealthy)
+        else -> str(R.string.hazardous)
     }
 
     private fun pressure(hPa: Double) =
@@ -443,7 +444,7 @@ class WeatherPageFragment : Fragment() {
         if (metric) "${Math.round(km)} km" else "${Math.round(km * 0.621371)} mi"
 
     private fun precip(mm: Double) =
-        if (metric) "%.1f mm".format(Locale.US, mm) else "%.2f in".format(Locale.US, mm / 25.4)
+        if (metric) "%.1f mm".format(Locale.US, mm) else str(R.string.inches_hundredths).format(Locale.US, mm / 25.4)
 
     // ---------- Rows ----------
 
@@ -512,14 +513,11 @@ class WeatherPageFragment : Fragment() {
         if (metric) "${Math.round(kmh)} km/h" else "${Math.round(kmh * 0.621371)} mph"
 
     private fun compass(degrees: Int): String {
-        val names = listOf("N", "NE", "E", "SE", "S", "SW", "W", "NW")
+        val names = listOf(str(R.string.n), str(R.string.ne), str(R.string.e), str(R.string.se), str(R.string.s), str(R.string.sw), str(R.string.w), str(R.string.nw))
         return names[Math.floorMod(Math.round(degrees / 45.0).toInt(), 8)]
     }
 
-    private fun hourLabel(h: Int): String {
-        val hour12 = if (h % 12 == 0) 12 else h % 12
-        return "$hour12 ${if (h < 12) "AM" else "PM"}"
-    }
+    private fun hourLabel(h: Int): String = Dates.hour(h)
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 }

@@ -7,6 +7,8 @@ import android.graphics.Path
 import android.graphics.PixelFormat
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
+import com.portal.tv.R
+import com.portal.tv.text.str
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -16,38 +18,40 @@ import kotlin.math.sin
  */
 object AvatarArt {
 
-    data class Avatar(val id: String, val kids: Boolean, val label: String)
+    data class Avatar(val id: String, val kids: Boolean, private val labelRes: Int) {
+        val label: String get() = str(labelRes)
+    }
 
     val adult = listOf(
-        Avatar("sun", false, "Sun"), Avatar("moon", false, "Moon"),
-        Avatar("mountain", false, "Mountain"), Avatar("wave", false, "Wave"),
-        Avatar("leaf", false, "Leaf"), Avatar("star", false, "Star"),
-        Avatar("planet", false, "Planet"), Avatar("bolt", false, "Bolt"),
-        Avatar("cloud", false, "Cloud"), Avatar("flame", false, "Flame"),
-        Avatar("gem", false, "Gem"), Avatar("pine", false, "Pine"),
-        Avatar("rainbow", false, "Rainbow"), Avatar("heart", false, "Heart"),
-        Avatar("rocket", false, "Rocket"), Avatar("sailboat", false, "Sailboat")
+        Avatar("sun", false, R.string.sun), Avatar("moon", false, R.string.moon),
+        Avatar("mountain", false, R.string.mountain), Avatar("wave", false, R.string.wave),
+        Avatar("leaf", false, R.string.leaf), Avatar("star", false, R.string.star),
+        Avatar("planet", false, R.string.planet), Avatar("bolt", false, R.string.bolt),
+        Avatar("cloud", false, R.string.cloud), Avatar("flame", false, R.string.flame),
+        Avatar("gem", false, R.string.gem), Avatar("pine", false, R.string.pine),
+        Avatar("rainbow", false, R.string.rainbow), Avatar("heart", false, R.string.heart),
+        Avatar("rocket", false, R.string.rocket), Avatar("sailboat", false, R.string.sailboat)
     )
 
     val kids = listOf(
-        Avatar("cat", true, "Cat"), Avatar("dog", true, "Dog"),
-        Avatar("bunny", true, "Bunny"), Avatar("bear", true, "Bear"),
-        Avatar("fox", true, "Fox"), Avatar("panda", true, "Panda"),
-        Avatar("owl", true, "Owl"), Avatar("frog", true, "Frog"),
-        Avatar("pig", true, "Pig"), Avatar("lion", true, "Lion"),
-        Avatar("penguin", true, "Penguin"), Avatar("duck", true, "Duck"),
-        Avatar("mouse", true, "Mouse"), Avatar("koala", true, "Koala"),
-        Avatar("turtle", true, "Turtle"), Avatar("monkey", true, "Monkey"),
+        Avatar("cat", true, R.string.cat), Avatar("dog", true, R.string.dog),
+        Avatar("bunny", true, R.string.bunny), Avatar("bear", true, R.string.bear),
+        Avatar("fox", true, R.string.fox), Avatar("panda", true, R.string.panda),
+        Avatar("owl", true, R.string.owl), Avatar("frog", true, R.string.frog),
+        Avatar("pig", true, R.string.pig), Avatar("lion", true, R.string.lion),
+        Avatar("penguin", true, R.string.penguin), Avatar("duck", true, R.string.duck),
+        Avatar("mouse", true, R.string.mouse), Avatar("koala", true, R.string.koala),
+        Avatar("turtle", true, R.string.turtle), Avatar("monkey", true, R.string.monkey),
         // Fantasy
-        Avatar("unicorn", true, "Unicorn"), Avatar("dragon", true, "Dragon"),
-        Avatar("wizard", true, "Wizard"), Avatar("fairy", true, "Fairy"),
-        Avatar("knight", true, "Knight"), Avatar("castle", true, "Castle"),
-        Avatar("crown", true, "Crown"), Avatar("ghost", true, "Ghost"),
+        Avatar("unicorn", true, R.string.unicorn), Avatar("dragon", true, R.string.dragon),
+        Avatar("wizard", true, R.string.wizard), Avatar("fairy", true, R.string.fairy),
+        Avatar("knight", true, R.string.knight), Avatar("castle", true, R.string.castle),
+        Avatar("crown", true, R.string.crown), Avatar("ghost", true, R.string.ghost),
         // Aliens and space
-        Avatar("alien", true, "Alien"), Avatar("antenna", true, "Antenna alien"),
-        Avatar("cyclops", true, "Monster"), Avatar("robot", true, "Robot"),
-        Avatar("astronaut", true, "Astronaut"), Avatar("ufo", true, "UFO"),
-        Avatar("comet", true, "Comet"), Avatar("earth", true, "Earth")
+        Avatar("alien", true, R.string.alien), Avatar("antenna", true, R.string.antenna_alien),
+        Avatar("cyclops", true, R.string.monster), Avatar("robot", true, R.string.robot),
+        Avatar("astronaut", true, R.string.astronaut), Avatar("ufo", true, R.string.ufo),
+        Avatar("comet", true, R.string.comet), Avatar("earth", true, R.string.earth)
     )
 
     /** The avatars a profile of the given type can choose from. */

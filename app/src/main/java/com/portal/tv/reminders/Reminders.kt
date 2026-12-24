@@ -1,10 +1,11 @@
 package com.portal.tv.reminders
 
+import com.portal.tv.R
 import java.time.Instant
-import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.time.format.TextStyle
+import com.portal.tv.text.Dates
+import com.portal.tv.text.str
 import java.util.Locale
 
 /**
@@ -26,8 +27,10 @@ data class Reminder(
     /** The package of the extension that made it, or null for one made in Portal. */
     val source: String? = null
 ) {
-    enum class Repeat(val label: String) {
-        NONE("Once"), DAILY("Every day"), WEEKLY("Every week")
+    enum class Repeat(private val labelRes: Int) {
+        NONE(R.string.once), DAILY(R.string.every_day), WEEKLY(R.string.every_week);
+
+        val label: String get() = str(labelRes)
     }
 
     /** Whether the card for this one has buttons, and so has to take the remote. */
@@ -47,24 +50,27 @@ object ReminderTones {
     const val SYSTEM = "sys:"
 
     /** The built-in tones, in the order they are listed. They are made by the TV's tone generator, so every TV has them. */
-    val builtIn = listOf(
-        NONE to "No sound",
-        BEEPS to "Beeps",
-        CHIRP to "Chirp",
-        PROMPT to "Prompt",
-        ALERT to "Alert"
+    val builtIn get() = listOf(
+        NONE to str(R.string.no_sound),
+        BEEPS to str(R.string.beeps),
+        CHIRP to str(R.string.chirp),
+        PROMPT to str(R.string.prompt),
+        ALERT to str(R.string.alert)
     )
 
     val snoozeChoices = listOf(0, 5, 10, 15, 30)
 
-    fun snoozeLabel(minutes: Int) = if (minutes <= 0) "Off" else "$minutes min"
+    fun snoozeLabel(minutes: Int) = if (minutes <= 0) str(R.string.off) else "$minutes min"
 }
 
 /** What to do with a reminder that came due while the TV was off or Portal wasn't running. */
-enum class MissedPolicy(val key: String, val label: String, val hint: String) {
-    ALWAYS("always", "Show it", "Shown when the TV is next on, however late it is."),
-    HOUR("hour", "Show it if under an hour late", "Shown only if it is less than an hour past the time."),
-    NEVER("never", "Skip it", "Dropped. Repeating reminders carry on with their next time.");
+enum class MissedPolicy(val key: String, private val labelRes: Int, private val hintRes: Int) {
+    ALWAYS("always", R.string.show, R.string.shown_when_tv_next_on_however_late),
+    HOUR("hour", R.string.show_if_under_hour_late, R.string.shown_only_if_less_than_hour_past_time),
+    NEVER("never", R.string.skip, R.string.dropped_repeating_reminders_carry_on_with);
+
+    val label: String get() = str(labelRes)
+    val hint: String get() = str(hintRes)
 
     companion object {
         fun fromKey(key: String?) = values().firstOrNull { it.key == key } ?: ALWAYS
@@ -140,23 +146,18 @@ object ReminderLogic {
      * an extension made, which extension. [extension] is the extension's name and package, or just its package.
      */
     fun cardHeader(profileName: String?, late: Boolean, whenLabel: String, extension: String?): String =
-        ((profileName ?: "Reminder") + "  ·  " + (if (late) "MISSED, WAS DUE $whenLabel" else "REMINDER") +
-            (extension?.let { "  ·  FROM EXTENSION $it" } ?: "")).uppercase()
+        ((profileName ?: str(R.string.reminder)) + "  ·  " + (if (late) str(R.string.missed_due_2, whenLabel) else str(R.string.reminder_2)) +
+            (extension?.let { str(R.string.from_extension_2, it) } ?: "")).uppercase()
 
     /** "Today 8:00 PM", "Tomorrow 8:00 PM", or "Fri, Nov 7 8:00 PM" for a time further off or already gone by. */
-    fun whenLabel(atMillis: Long, now: Long, zone: ZoneId = ZoneId.systemDefault(), locale: Locale = Locale.getDefault()): String {
+    fun whenLabel(atMillis: Long, now: Long, zone: ZoneId = ZoneId.systemDefault(), locale: Locale = Dates.locale()): String {
         val at = Instant.ofEpochMilli(atMillis).atZone(zone)
         val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
         val time = DateTimeFormatter.ofPattern("h:mm a", locale).format(at)
         val day = when (at.toLocalDate()) {
-            today -> "Today"
-            today.plusDays(1) -> "Tomorrow"
-            else -> {
-                val date: LocalDate = at.toLocalDate()
-                val weekday = date.dayOfWeek.getDisplayName(TextStyle.SHORT, locale)
-                val month = date.month.getDisplayName(TextStyle.SHORT, locale)
-                "$weekday, $month ${date.dayOfMonth}"
-            }
+            today -> str(R.string.today)
+            today.plusDays(1) -> str(R.string.tomorrow)
+            else -> Dates.withWeekday(at.toLocalDate(), locale)
         }
         return "$day $time"
     }

@@ -111,4 +111,10 @@ class ChatPromptDateTest {
         assertTrue(system.contains("October 31, 2026"))
         assertTrue(system.contains("The user is a child"))
     }
+
+    @Test
+    fun theAnswerLanguageIsAskedForOnlyWhenItIsntEnglish() {
+        assertTrue(ChatPrompt.build(emptyList(), false, language = "Latin American Spanish").first().content.contains("Latin American Spanish"))
+        assertFalse(ChatPrompt.build(emptyList(), false, language = null).first().content.contains("Spanish"))
+    }
 }

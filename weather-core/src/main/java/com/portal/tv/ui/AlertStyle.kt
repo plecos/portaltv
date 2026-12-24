@@ -6,7 +6,9 @@ import android.graphics.drawable.GradientDrawable
 import com.portal.tv.weather.WeatherAlert
 import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
-import java.util.Locale
+import com.portal.tv.text.Dates
+import com.portal.tv.text.str
+import net.getportaltv.weather.core.R
 
 /** How weather alerts look: red for warnings, orange for watches, yellow for advisories and statements. */
 object AlertStyle {
@@ -28,7 +30,7 @@ object AlertStyle {
         val ends = alert.ends?.atZoneSameInstant(java.time.ZoneId.systemDefault()) ?: return ""
         val sameDay = ends.toLocalDate() == now.atZoneSameInstant(java.time.ZoneId.systemDefault()).toLocalDate()
         val pattern = if (sameDay) "h:mm a" else "EEE h:mm a"
-        return "until " + ends.format(DateTimeFormatter.ofPattern(pattern, Locale.getDefault()))
+        return str(R.string.core_until, ends.format(DateTimeFormatter.ofPattern(pattern, Dates.locale())))
     }
 
     /** The one-line text for the home badge: the most serious alert, and how many more there are. */

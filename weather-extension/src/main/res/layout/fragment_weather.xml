@@ -44,7 +44,7 @@
             android:id="@+id/weather_title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Weather"
+            android:text="@string/weather"
             android:textSize="32sp"
             android:textStyle="bold"
             android:fontFamily="@font/inter"
@@ -67,7 +67,7 @@
             android:id="@+id/weather_refresh"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Refresh"
+            android:text="@string/refresh"
             android:textSize="18sp"
             android:fontFamily="@font/inter"
             android:textColor="@color/text_primary"
@@ -84,7 +84,7 @@
         android:id="@+id/weather_status"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Loading…"
+        android:text="@string/loading"
         android:textSize="20sp"
         android:fontFamily="@font/inter"
         android:textColor="@color/text_secondary" />
@@ -94,7 +94,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
-        android:text="Retry"
+        android:text="@string/retry"
         android:textSize="18sp"
         android:fontFamily="@font/inter"
         android:textColor="@color/text_primary"
@@ -199,7 +199,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:gravity="center_horizontal"
-                        android:text="Today's temperature"
+                        android:text="@string/todays_temperature"
                         android:textSize="16sp"
                         android:fontFamily="@font/inter"
                         android:textColor="@color/text_secondary" />
@@ -244,7 +244,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="28dp"
-                android:text="Next 12 hours"
+                android:text="@string/next_12_hours"
                 android:textSize="18sp"
                 android:fontFamily="@font/inter"
                 android:textColor="@color/text_secondary"
@@ -275,7 +275,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="28dp"
-                    android:text="Radar"
+                    android:text="@string/radar"
                     android:textSize="18sp"
                     android:fontFamily="@font/inter"
                     android:textColor="@color/text_secondary"
@@ -304,43 +304,43 @@
                         <ImageView
                             android:id="@+id/radar_zoom_in"
                             style="@style/RadarButton"
-                            android:contentDescription="Zoom in"
+                            android:contentDescription="@string/zoom_in"
                             android:src="@drawable/ic_zoom_in" />
 
                         <ImageView
                             android:id="@+id/radar_zoom_out"
                             style="@style/RadarButton"
-                            android:contentDescription="Zoom out"
+                            android:contentDescription="@string/zoom_out"
                             android:src="@drawable/ic_zoom_out" />
 
                         <ImageView
                             android:id="@+id/radar_play"
                             style="@style/RadarButton"
-                            android:contentDescription="Pause or play"
+                            android:contentDescription="@string/pause_or_play"
                             android:src="@drawable/ic_pause" />
 
                         <ImageView
                             android:id="@+id/radar_layers"
                             style="@style/RadarButton"
-                            android:contentDescription="Change map"
+                            android:contentDescription="@string/change_map"
                             android:src="@drawable/ic_layers" />
 
                         <ImageView
                             android:id="@+id/radar_move"
                             style="@style/RadarButton"
-                            android:contentDescription="Move the map"
+                            android:contentDescription="@string/move_map"
                             android:src="@drawable/ic_move" />
 
                         <ImageView
                             android:id="@+id/radar_pin"
                             style="@style/RadarButton"
-                            android:contentDescription="Use this spot as my location"
+                            android:contentDescription="@string/use_spot_as_my_location"
                             android:src="@drawable/ic_pin" />
 
                         <ImageView
                             android:id="@+id/radar_fullscreen"
                             style="@style/RadarButton"
-                            android:contentDescription="Full screen"
+                            android:contentDescription="@string/full_screen"
                             android:src="@drawable/ic_fullscreen" />
                     </GridLayout>
                 </LinearLayout>
@@ -351,7 +351,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="28dp"
-                android:text="10-day forecast"
+                android:text="@string/n10_day_forecast"
                 android:textSize="18sp"
                 android:fontFamily="@font/inter"
                 android:textColor="@color/text_secondary"
@@ -373,7 +373,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="28dp"
-                android:text="Details"
+                android:text="@string/details"
                 android:textSize="18sp"
                 android:fontFamily="@font/inter"
                 android:textColor="@color/text_secondary"
@@ -392,7 +392,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="28dp"
-                android:text="Moon"
+                android:text="@string/moon"
                 android:textSize="18sp"
                 android:fontFamily="@font/inter"
                 android:textColor="@color/text_secondary"

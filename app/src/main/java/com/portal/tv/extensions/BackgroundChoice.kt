@@ -1,5 +1,8 @@
 package com.portal.tv.extensions
 
+import com.portal.tv.R
+import com.portal.tv.text.str
+
 /** The words an extension and Portal use to talk about a home screen background (see docs/EXTENSIONS.md). */
 object BackgroundProtocol {
     /** The action Portal binds with; the extension's service answers on a Messenger. */
@@ -64,10 +67,10 @@ object BackgroundChoice {
      * a parent has allowed it for that kid ([kidAllowed]).
      */
     fun resolve(extension: String?, granted: Set<String>, hasService: Boolean, kid: Boolean, kidAllowed: Boolean = false): Use = when {
-        kid && !kidAllowed -> Use.Own("A parent hasn't allowed an extension background for this kid.")
-        extension == null -> Use.Own("No extension is chosen.")
-        Capability.BACKGROUND !in granted -> Use.Own("It isn't allowed to draw the background.")
-        !hasService -> Use.Own("It has no background Portal can open.")
+        kid && !kidAllowed -> Use.Own(str(R.string.parent_hasnt_allowed_extension_background))
+        extension == null -> Use.Own(str(R.string.no_extension_chosen))
+        Capability.BACKGROUND !in granted -> Use.Own(str(R.string.isnt_allowed_draw_background))
+        !hasService -> Use.Own(str(R.string.has_no_background_portal_can_open))
         else -> Use.Extension(extension)
     }
 

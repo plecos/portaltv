@@ -34,6 +34,7 @@ import com.portal.tv.repo.AppRepository
 import com.portal.tv.repo.ParentPin
 import com.portal.tv.repo.ProfileCode
 import com.portal.tv.repo.ProfileManager
+import com.portal.tv.text.str
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
@@ -100,9 +101,9 @@ class ProfilePickerFragment : Fragment() {
             val email = result.data?.getStringExtra(AccountManager.KEY_ACCOUNT_NAME)
             when {
                 result.resultCode != Activity.RESULT_OK || email.isNullOrEmpty() ->
-                    toast("${google.email} must be on this TV to add it as a profile")
+                    toast(str(R.string.must_on_tv_add_as_profile, google.email))
                 !email.equals(google.email, ignoreCase = true) ->
-                    toast("You added $email to the TV but signed in as ${google.email}. Try again.")
+                    toast(str(R.string.you_added_tv_but_signed_in_as_try_again, email, google.email))
                 else -> addGoogleProfile(google)
             }
         }
@@ -125,7 +126,7 @@ class ProfilePickerFragment : Fragment() {
             object : androidx.activity.OnBackPressedCallback(true) {
                 override fun handleOnBackPressed() {
                     if (isLaunch || ProfileManager.getActive(requireContext()) == null) {
-                        toast("Choose or create a profile to continue")
+                        toast(str(R.string.choose_or_create_profile_continue))
                     } else {
                         isEnabled = false
                         requireActivity().onBackPressedDispatcher.onBackPressed()
@@ -190,7 +191,7 @@ class ProfilePickerFragment : Fragment() {
                 .commit()
             return
         }
-        Toast.makeText(requireContext(), "Hello, ${profile.name}!", Toast.LENGTH_SHORT).show()
+        Toast.makeText(requireContext(), str(R.string.hello, profile.name), Toast.LENGTH_SHORT).show()
         finishPicking()
         // Choosing a profile opens the home screen with the same ring as a fresh start.
         IntroAnimation.play(requireActivity().findViewById(android.R.id.content), expectHome = true)
@@ -216,11 +217,11 @@ class ProfilePickerFragment : Fragment() {
 
     private fun showAddChoice() {
         PortalDialog.Builder(requireContext())
-            .setTitle("Add Profile")
-            .setItems(arrayOf("Portal profile", "Google account")) { _, which ->
+            .setTitle(str(R.string.add_profile))
+            .setItems(arrayOf(str(R.string.portal_profile), str(R.string.google_account))) { _, which ->
                 if (which == 0) showCreateDialog() else startGoogleSignIn()
             }
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton(str(R.string.cancel), null)
             .show()
     }
 
@@ -229,12 +230,12 @@ class ProfilePickerFragment : Fragment() {
         val kids = kidsCheckBox()
         box.addView(kids)
         PortalDialog.Builder(requireContext())
-            .setTitle("New Profile")
+            .setTitle(str(R.string.new_profile))
             .setView(box)
-            .setPositiveButton("Create") { _, _ ->
+            .setPositiveButton(str(R.string.create)) { _, _ ->
                 val name = input.text.toString().trim()
                 if (name.isEmpty()) {
-                    toast("Name can't be empty")
+                    toast(str(R.string.name_cant_empty))
                     return@setPositiveButton
                 }
                 val isKids = kids.isChecked
@@ -250,7 +251,7 @@ class ProfilePickerFragment : Fragment() {
                     }
                 }
             }
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton(str(R.string.cancel), null)
             .show()
     }
 
@@ -267,23 +268,20 @@ class ProfilePickerFragment : Fragment() {
         // (which Portal's setup does so the Home button opens Portal) the picker fails and restarts over and over,
         // locking up the screen. So skip the check there; apps still use whatever accounts the TV has.
         if (tvAccountPickerUnavailable()) {
-            toast("Portal didn't check that ${google.email} is on this TV, as the TV's account picker is switched off")
+            toast(str(R.string.portal_didnt_check_on_tv_as_tvs_account, google.email))
             addGoogleProfile(google)
             return
         }
         // Portal can't tell whether the account is already on the TV, and the system
         // screen that follows can look like an error, so say what is about to happen.
         PortalDialog.Builder(requireContext())
-            .setTitle("Almost done")
+            .setTitle(str(R.string.almost_done))
             .setMessage(
-                "Portal will check that ${google.email} is on this TV, because apps like " +
-                    "YouTube and Play Store use the TV's Google accounts.\n\n" +
-                    "If it isn't there yet, you'll be asked to sign in once more with " +
-                    "this same account."
+                str(R.string.portal_will_check_on_tv_because_apps_like, google.email)
             )
-            .setPositiveButton("Continue") { _, _ -> launchAccountChooser(google) }
-            .setNegativeButton("Cancel") { _, _ ->
-                toast("${google.email} was not added")
+            .setPositiveButton(str(R.string.continue_text)) { _, _ -> launchAccountChooser(google) }
+            .setNegativeButton(str(R.string.cancel)) { _, _ ->
+                toast(str(R.string.not_added, google.email))
             }
             .setCancelable(false)
             .show()
@@ -317,8 +315,8 @@ class ProfilePickerFragment : Fragment() {
             setSingleLine(true)
             setPadding(dp(16), dp(16), dp(16), dp(16))
         }
-        val id = field("Client ID")
-        val secret = field("Client secret")
+        val id = field(str(R.string.client_id))
+        val secret = field(str(R.string.client_secret))
         val box = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(8), dp(8), dp(8), 0)
@@ -326,23 +324,20 @@ class ProfilePickerFragment : Fragment() {
             addView(secret)
         }
         PortalDialog.Builder(context)
-            .setTitle("Link a Google account (optional)")
+            .setTitle(str(R.string.link_google_account_optional))
             .setMessage(
-                "A profile linked to a Google account uses your Google name and photo. Most people can choose " +
-                    "Skip and make a Portal profile instead.\n\n" +
-                    "To set this up, create an OAuth client of type \"TVs and Limited Input devices\" in Google " +
-                    "Cloud (see the README) and enter it here. It stays on this TV, encrypted."
+                str(R.string.profile_linked_google_account_uses_your)
             )
             .setView(box)
-            .setPositiveButton("Save") { _, _ ->
+            .setPositiveButton(str(R.string.save)) { _, _ ->
                 if (id.text.isBlank() || secret.text.isBlank()) {
-                    toast("Both are needed")
+                    toast(str(R.string.both_needed))
                 } else {
                     GoogleDeviceAuth.save(context, id.text.toString(), secret.text.toString())
                     startGoogleSignIn()
                 }
             }
-            .setNegativeButton("Skip", null)
+            .setNegativeButton(str(R.string.skip_2), null)
             .show()
     }
 
@@ -360,7 +355,7 @@ class ProfilePickerFragment : Fragment() {
             visibility = View.GONE
         }
         val instructions = TextView(requireContext()).apply {
-            text = "Contacting Google…"
+            text = str(R.string.contacting_google)
             textSize = 18f
             setTextColor(android.graphics.Color.WHITE)
         }
@@ -372,10 +367,10 @@ class ProfilePickerFragment : Fragment() {
             addView(instructions)
         }
         val dialog = PortalDialog.Builder(requireContext())
-            .setTitle("Add Google Account")
+            .setTitle(str(R.string.add_google_account))
             .setWidthDp(720)
             .setView(content)
-            .setNegativeButton("Cancel") { _, _ -> signInJob?.cancel() }
+            .setNegativeButton(str(R.string.cancel)) { _, _ -> signInJob?.cancel() }
             .setOnCancelListener { signInJob?.cancel() }
             .show()
 
@@ -384,8 +379,7 @@ class ProfilePickerFragment : Fragment() {
                 val challenge = GoogleDeviceAuth.start()
                 qr.setImageBitmap(QrCode.bitmap(challenge.verificationUrl, 440))
                 qr.visibility = View.VISIBLE
-                instructions.text = "Scan the code with your phone, or go to\n" +
-                    "${challenge.verificationUrl}\n\nand enter this code:\n\n${challenge.userCode}"
+                instructions.text = str(R.string.scan_code_with_your_phone_or_go_and_enter, challenge.verificationUrl, challenge.userCode)
                 val google = GoogleDeviceAuth.awaitProfile(challenge)
                 dialog.dismiss()
                 confirmOnTv(google)
@@ -394,7 +388,7 @@ class ProfilePickerFragment : Fragment() {
                 throw e
             } catch (e: Exception) {
                 dialog.dismiss()
-                toast(e.message ?: "Sign-in failed")
+                toast(e.message ?: str(R.string.sign_in_failed))
             }
         }
     }
@@ -402,16 +396,16 @@ class ProfilePickerFragment : Fragment() {
     private fun addGoogleProfile(google: GoogleDeviceAuth.GoogleProfile) {
         val context = requireContext()
         if (ProfileManager.findByEmail(context, google.email) != null) {
-            toast("${google.email} is already a profile")
+            toast(str(R.string.already_profile, google.email))
             return
         }
         PortalDialog.Builder(context)
-            .setTitle("Is this a kid profile?")
-            .setMessage("${google.name.ifEmpty { google.email }} will only see apps you allow.")
+            .setTitle(str(R.string.kid_profile))
+            .setMessage(str(R.string.will_only_see_apps_you_allow, google.name.ifEmpty { google.email }))
             // "No" is the main button, where focus starts: a grown-up adding their own account mostly answers No,
             // and a stray OK shouldn't lock them out of their apps.
-            .setPositiveButton("No") { _, _ -> finishGoogleProfile(google, isKids = false) }
-            .setNegativeButton("Yes") { _, _ -> finishGoogleProfile(google, isKids = true) }
+            .setPositiveButton(str(R.string.no)) { _, _ -> finishGoogleProfile(google, isKids = false) }
+            .setNegativeButton(str(R.string.yes)) { _, _ -> finishGoogleProfile(google, isKids = true) }
             .setOnCancelListener { finishGoogleProfile(google, isKids = false) }
             .show()
     }
@@ -432,28 +426,28 @@ class ProfilePickerFragment : Fragment() {
     private fun showProfileOptions(profile: Profile) {
         // Google profiles take their name from the account, so they can't be renamed.
         val options = buildList {
-            if (!profile.isGoogle) add("Rename" to { showRenameDialog(profile) })
-            if (!profile.isGoogle) add("Change avatar" to { showAvatarPicker(profile) })
-            if (profile.isKids) add("Manage apps" to { showManageApps(profile) })
+            if (!profile.isGoogle) add(str(R.string.rename) to { showRenameDialog(profile) })
+            if (!profile.isGoogle) add(str(R.string.change_avatar) to { showAvatarPicker(profile) })
+            if (profile.isKids) add(str(R.string.manage_apps) to { showManageApps(profile) })
             val hasCode = ProfileCode.isSet(requireContext(), profile.id)
             if (hasCode) {
-                add("Change code" to { PinDialogs.changeProfileCode(requireContext(), profile) })
-                add("Remove code" to { PinDialogs.removeProfileCode(requireContext(), profile) })
+                add(str(R.string.change_code) to { PinDialogs.changeProfileCode(requireContext(), profile) })
+                add(str(R.string.remove_code) to { PinDialogs.removeProfileCode(requireContext(), profile) })
             } else {
-                add("Set profile code" to { PinDialogs.createProfileCode(requireContext(), profile) })
+                add(str(R.string.set_profile_code) to { PinDialogs.createProfileCode(requireContext(), profile) })
             }
             add(
-                (if (profile.isKids) "Make adult profile" else "Make kid profile") to
+                (if (profile.isKids) str(R.string.make_adult_profile) else str(R.string.make_kid_profile)) to
                     { toggleKids(profile) }
             )
-            add("Delete" to { confirmDelete(profile) })
+            add(str(R.string.delete) to { confirmDelete(profile) })
         }
         PortalDialog.Builder(requireContext())
             .setTitle(profile.name)
             .setItems(options.map { it.first }.toTypedArray()) { _, which ->
                 options[which].second()
             }
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton(str(R.string.cancel), null)
             .show()
     }
 
@@ -488,7 +482,7 @@ class ProfilePickerFragment : Fragment() {
                         val row = super.getView(position, convertView, parent) as CheckedTextView
                         val app = getItem(position)!!
                         // An extension's screen is a screen of someone else's app: like any app a kid is allowed, it can open others.
-                        row.text = if (com.portal.tv.extensions.ExtensionTileKey.isTile(app.packageName)) "${app.label}  ·  extension (can open other apps)" else app.label
+                        row.text = if (com.portal.tv.extensions.ExtensionTileKey.isTile(app.packageName)) str(R.string.extension_can_open_other_apps, app.label) else app.label
                         // Each row gets its own copy so the shared icon keeps its bounds.
                         val icon = app.icon.constantState?.newDrawable()?.mutate() ?: app.icon
                         icon.setBounds(0, 0, iconSize, iconSize)
@@ -503,15 +497,15 @@ class ProfilePickerFragment : Fragment() {
                 }
             }
             builder
-                .setTitle("Apps for ${profile.name}")
+                .setTitle(str(R.string.apps_for, profile.name))
                 .setView(boxed(list, apps.size))
-                .setPositiveButton("Save") { _, _ ->
+                .setPositiveButton(str(R.string.save)) { _, _ ->
                     val allowed = apps.filterIndexed { i, _ -> list.isItemChecked(i) }
                         .map { it.packageName }.toSet()
                     ProfileManager.modify(requireContext(), profile.id) { it.copy(allowedApps = allowed) }
                     then()
                 }
-                .setNegativeButton("Cancel") { _, _ -> then() }
+                .setNegativeButton(str(R.string.cancel)) { _, _ -> then() }
                 .setOnCancelListener { then() }
                 .show()
         }
@@ -531,28 +525,28 @@ class ProfilePickerFragment : Fragment() {
     private fun showRenameDialog(profile: Profile) {
         val (box, input) = nameInput(profile.name)
         PortalDialog.Builder(requireContext())
-            .setTitle("Rename Profile")
+            .setTitle(str(R.string.rename_profile))
             .setView(box)
-            .setPositiveButton("Save") { _, _ ->
+            .setPositiveButton(str(R.string.save)) { _, _ ->
                 val name = input.text.toString().trim()
                 if (name.isEmpty()) return@setPositiveButton
                 ProfileManager.modify(requireContext(), profile.id) { it.copy(name = name) }
                 render()
             }
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton(str(R.string.cancel), null)
             .show()
     }
 
     private fun confirmDelete(profile: Profile) {
         PortalDialog.Builder(requireContext())
-            .setTitle("Delete ${profile.name}?")
+            .setTitle(str(R.string.delete_2, profile.name))
             .setDestructive()
-            .setMessage("This profile's usage history and settings will be removed.")
-            .setPositiveButton("Delete") { _, _ ->
+            .setMessage(str(R.string.profiles_usage_history_and_settings_will))
+            .setPositiveButton(str(R.string.delete)) { _, _ ->
                 ProfileManager.deleteProfile(requireContext(), profile.id)
                 render()
             }
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton(str(R.string.cancel), null)
             .show()
     }
 
@@ -592,9 +586,9 @@ class ProfilePickerFragment : Fragment() {
             })
         }
         dialog = PortalDialog.Builder(context)
-            .setTitle(if (profile.isKids) "Choose a kids avatar" else "Choose an avatar")
+            .setTitle(if (profile.isKids) str(R.string.choose_kids_avatar) else str(R.string.choose_avatar))
             .setView(ScrollView(context).apply { addView(grid) })
-            .setNegativeButton("Skip") { _, _ -> then() }
+            .setNegativeButton(str(R.string.skip_2)) { _, _ -> then() }
             .setOnCancelListener { then() }
             .show()
     }
@@ -619,13 +613,13 @@ class ProfilePickerFragment : Fragment() {
     }
 
     private fun kidsCheckBox() = CheckBox(requireContext()).apply {
-        text = "Kid profile (only allowed apps)"
+        text = str(R.string.kid_profile_only_allowed_apps)
         setPadding(dp(8), dp(12), dp(8), dp(8))
     }
 
     private fun nameInput(initial: String = ""): Pair<LinearLayout, EditText> {
         val input = EditText(requireContext()).apply {
-            hint = "Profile name"
+            hint = str(R.string.profile_name)
             setText(initial)
             setSingleLine(true)
             val pad = dp(16)

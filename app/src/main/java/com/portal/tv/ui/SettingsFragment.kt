@@ -33,6 +33,8 @@ import com.portal.tv.settings.HomeLayout
 import com.portal.tv.settings.BirthdayStore
 import com.portal.tv.settings.BackgroundSettings
 import android.util.Log
+import com.portal.tv.text.str
+import com.portal.tv.text.strCount
 
 internal const val SUPPORT_URL = "https://buymeacoffee.com/portal.tv"
 /** Portal's privacy policy. The Google Play build shows it in About in place of the coffee link, which Play's payment rules make doubtful. */
@@ -132,7 +134,7 @@ class SettingsFragment : Fragment() {
 
         fun refresh() {
             val count = AppSettings.hiddenApps(context).size
-            hiddenTile.text = if (count == 0) "Hidden apps" else "Hidden apps ($count)"
+            hiddenTile.text = if (count == 0) str(R.string.hidden_apps_2) else str(R.string.hidden_apps, count)
             resetTile.isEnabled = AppSettings.appOrder(context).isNotEmpty()
             resetTile.alpha = if (resetTile.isEnabled) 1f else 0.5f
         }
@@ -147,18 +149,18 @@ class SettingsFragment : Fragment() {
                 val gone = hidden.filter { it !in labels }
                 gone.forEach { AppSettings.unhideApp(context, it) } // nothing to show for these
                 if (labels.isEmpty()) {
-                    Toast.makeText(context, "No hidden apps", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, str(R.string.no_hidden_apps), Toast.LENGTH_SHORT).show()
                     refresh()
                     return@launch
                 }
                 val packages = labels.keys.toList()
                 PortalDialog.Builder(context)
-                    .setTitle("Select an app to show it again")
+                    .setTitle(str(R.string.select_app_show_again))
                     .setItems(packages.map { labels.getValue(it) }.toTypedArray()) { _, which ->
                         AppSettings.unhideApp(context, packages[which])
                         refresh()
                     }
-                    .setNegativeButton("Close", null)
+                    .setNegativeButton(str(R.string.close), null)
                     .show()
             }
         }
@@ -166,16 +168,16 @@ class SettingsFragment : Fragment() {
             if (!resetTile.isEnabled) return@setOnClickListener
             AppSettings.resetAppOrder(context)
             refresh()
-            Toast.makeText(context, "App order reset to alphabetical", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, str(R.string.app_order_reset_alphabetical), Toast.LENGTH_SHORT).show()
         }
         refresh()
     }
 
     /** The background belongs to the active profile, so say whose it is; the screen saver belongs to the TV. */
     private fun setupProfileHints(view: View) {
-        view.findViewById<TextView>(R.id.hint_screensaver).text = "For the whole TV, whichever profile is in use"
+        view.findViewById<TextView>(R.id.hint_screensaver).text = str(R.string.for_whole_tv_whichever_profile_in_use)
         val name = com.portal.tv.repo.ProfileManager.getActive(requireContext())?.name ?: return
-        val text = "Saved for $name's profile"
+        val text = str(R.string.saved_for_profile, name)
         view.findViewById<TextView>(R.id.hint_background).text = text
         view.findViewById<TextView>(R.id.hint_videos).text = text
     }
@@ -200,7 +202,7 @@ class SettingsFragment : Fragment() {
         val appNames = view.findViewById<TextView>(R.id.opt_ai_app_names)
         val test = view.findViewById<TextView>(R.id.opt_ai_test)
         val testStatus = view.findViewById<TextView>(R.id.ai_test_status)
-        view.findViewById<TextView>(R.id.hint_search).text = "Shared by every profile"
+        view.findViewById<TextView>(R.id.hint_search).text = str(R.string.shared_by_every_profile)
 
         // Spoken replies: each profile chooses when the AI's answers are read aloud.
         val spokenRow = view.findViewById<android.widget.LinearLayout>(R.id.row_spoken)
@@ -210,7 +212,7 @@ class SettingsFragment : Fragment() {
             spokenLabel.visibility = View.GONE
             spokenRow.visibility = View.GONE
         } else {
-            spokenLabel.text = "Speak the AI's replies (${spokenProfile.name}'s profile)"
+            spokenLabel.text = str(R.string.speak_ais_replies_profile, spokenProfile.name)
             val tiles = SearchSettings.SpokenReplies.entries.map { mode ->
                 val tile = TextView(context).apply {
                     text = mode.label
@@ -241,7 +243,7 @@ class SettingsFragment : Fragment() {
                     SearchSettings.setSpoken(context, spokenProfile.id, mode)
                     styleSpoken()
                     if (mode != SearchSettings.SpokenReplies.OFF) {
-                        com.portal.tv.search.Speaker.speak(context, "This is how the replies will sound.")
+                        com.portal.tv.search.Speaker.speak(context, str(R.string.how_replies_will_sound))
                     } else {
                         com.portal.tv.search.Speaker.stop()
                     }
@@ -257,13 +259,13 @@ class SettingsFragment : Fragment() {
             voiceScroll.visibility = View.GONE
             com.portal.tv.search.Speaker.voices(context) { voices ->
                 if (!isAdded || voices.isEmpty()) return@voices
-                voiceLabel.text = "Voice (${voices.size} on this TV)"
+                voiceLabel.text = str(R.string.voice_on_tv, voices.size)
                 voiceLabel.visibility = View.VISIBLE
                 voiceScroll.visibility = View.VISIBLE
                 val choices = listOf<android.speech.tts.Voice?>(null) + voices
                 val voiceTiles = choices.mapIndexed { index, voice ->
                     val tile = TextView(context).apply {
-                        text = if (voice == null) "Default" else com.portal.tv.search.Speaker.label(voice, index)
+                        text = if (voice == null) str(R.string.default_text) else com.portal.tv.search.Speaker.label(voice, index)
                         textSize = 18f
                         typeface = resources.getFont(R.font.inter)
                         gravity = android.view.Gravity.CENTER
@@ -291,7 +293,7 @@ class SettingsFragment : Fragment() {
                         SearchSettings.setVoice(context, spokenProfile.id, voice?.name)
                         com.portal.tv.search.Speaker.stop()
                         com.portal.tv.search.Speaker.voiceName = voice?.name
-                        com.portal.tv.search.Speaker.speak(context, "Hello, this is how I sound.")
+                        com.portal.tv.search.Speaker.speak(context, str(R.string.hello_how_i_sound))
                         styleVoices()
                     }
                 }
@@ -306,30 +308,30 @@ class SettingsFragment : Fragment() {
             val custom = ai == AiProvider.CUSTOM
             urlLabel.visibility = if (custom) View.VISIBLE else View.GONE
             url.visibility = if (custom) View.VISIBLE else View.GONE
-            url.text = SearchSettings.customUrl(context).ifEmpty { "Not set. Example: http://192.168.1.5:11434/v1" }
+            url.text = SearchSettings.customUrl(context).ifEmpty { str(R.string.not_set_example_http_192_168_1_5_11434_v1) }
             model.text = SearchSettings.model(context).ifEmpty {
-                if (custom) "Not needed for most local servers" else "Not set. Pick one from the list"
+                if (custom) str(R.string.not_needed_for_most_local_servers) else str(R.string.not_set_pick_one_from_list)
             }
-            keyLabel.text = if (ai.needsKey) "API key" else "API key (optional)"
-            contextTile.text = "%,d tokens".format(SearchSettings.contextTokens(context))
+            keyLabel.text = if (ai.needsKey) str(R.string.api_key) else str(R.string.api_key_optional)
+            contextTile.text = str(R.string.tokens).format(SearchSettings.contextTokens(context))
             val provider = SearchSettings.webProvider(context)
             webProvider.text = provider.label + when {
                 provider == WebProvider.OFF || WebSearch.isReady(provider, SearchSettings.searxngUrl(context), SearchSettings.braveKey(context)) -> ""
-                provider == WebProvider.SEARXNG -> "  (add an address)"
-                else -> "  (add a key)"
+                provider == WebProvider.SEARXNG -> str(R.string.add_address)
+                else -> str(R.string.add_key)
             }
-            webSearxng.text = SearchSettings.searxngUrl(context).ifEmpty { "Not set. Example: http://192.168.1.20:8080" }
-            webBrave.text = if (SearchSettings.hasBraveKey(context)) "●●●●●●●●●●●●  Saved securely" else "Not set"
+            webSearxng.text = SearchSettings.searxngUrl(context).ifEmpty { str(R.string.not_set_example_http_192_168_1_20_8080) }
+            webBrave.text = if (SearchSettings.hasBraveKey(context)) str(R.string.saved_securely) else str(R.string.not_set)
             appNames.text = if (SearchSettings.shareAppNames(context))
-                "On · The AI can ask for the names of your apps (not hidden ones)"
-            else "Off · The AI can still open an app you name"
+                str(R.string.on_ai_can_ask_for_names_your_apps_not)
+            else str(R.string.off_ai_can_still_open_app_you_name)
             // Only the service in use needs its own setting.
             webSearxng.alpha = if (provider == WebProvider.SEARXNG) 1f else 0.5f
             webBrave.alpha = if (provider == WebProvider.BRAVE) 1f else 0.5f
             key.text = when {
-                SearchSettings.hasApiKey(context) -> "●●●●●●●●●●●●  Saved securely"
-                ai.needsKey -> "Not set. Needed for ${ai.speaker}"
-                else -> "Not set (optional)"
+                SearchSettings.hasApiKey(context) -> str(R.string.saved_securely)
+                ai.needsKey -> str(R.string.not_set_needed_for, ai.speaker)
+                else -> str(R.string.not_set_optional)
             }
             refreshCategories?.invoke()
         }
@@ -347,9 +349,9 @@ class SettingsFragment : Fragment() {
             val builder = PortalDialog.Builder(context)
                 .setTitle(title)
                 .setView(input)
-                .setPositiveButton("Save") { _, _ -> onSave(input.text.toString().trim()); refresh() }
-                .setNegativeButton("Cancel", null)
-            if (onRemove != null) builder.setNeutralButton("Remove") { _, _ -> onRemove(); refresh() }
+                .setPositiveButton(str(R.string.save)) { _, _ -> onSave(input.text.toString().trim()); refresh() }
+                .setNegativeButton(str(R.string.cancel), null)
+            if (onRemove != null) builder.setNeutralButton(str(R.string.remove)) { _, _ -> onRemove(); refresh() }
             builder.show()
         }
 
@@ -365,13 +367,13 @@ class SettingsFragment : Fragment() {
                     if (!isAdded) return@post
                     onSave(value)
                     refresh()
-                    Toast.makeText(context, "Saved from your phone", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, str(R.string.saved_from_your_phone), Toast.LENGTH_SHORT).show()
                     dialog.dismiss()
                 }
             }
             val address = try { entry.start() } catch (e: Exception) { null }
             if (address == null) {
-                Toast.makeText(context, "The TV isn't on a home network, so type it here instead", Toast.LENGTH_LONG).show()
+                Toast.makeText(context, str(R.string.tv_isnt_on_home_network_type_here_instead), Toast.LENGTH_LONG).show()
                 return
             }
             fun code(content: String, caption: String) = android.widget.LinearLayout(context).apply {
@@ -394,9 +396,10 @@ class SettingsFragment : Fragment() {
             val body = android.widget.LinearLayout(context).apply {
                 orientation = android.widget.LinearLayout.VERTICAL
                 addView(TextView(context).apply {
-                    text = (if (keyPage != null) "No key yet? Scan the first code to make one. " else "") +
-                        "Then scan ${if (keyPage != null) "the second code" else "this code"} with your phone (on the same Wi-Fi as the TV), " +
-                        "paste the key and press Save. It works once and for five minutes, and the key travels over your home network."
+                    text = (if (keyPage != null) str(R.string.no_key_yet_scan_first_code_make_one) else "") +
+                        (if (keyPage != null) str(R.string.then_scan_second_code_with_your_phone_on)
+                        else str(R.string.scan_code_with_your_phone_on_same_wi_fi)) +
+                        str(R.string.paste_key_and_press_save_works_once_and)
                     textSize = 16f
                     setTextColor(resources.getColor(R.color.text_primary, null))
                     setPadding(0, 0, 0, (16 * dp).toInt())
@@ -404,14 +407,14 @@ class SettingsFragment : Fragment() {
                 addView(android.widget.LinearLayout(context).apply {
                     orientation = android.widget.LinearLayout.HORIZONTAL
                     gravity = android.view.Gravity.CENTER_HORIZONTAL
-                    if (keyPage != null) addView(code(keyPage, "1. Make a key"))
-                    addView(code(address, if (keyPage != null) "2. Send it to the TV" else "Send the key to the TV"))
+                    if (keyPage != null) addView(code(keyPage, str(R.string.n1_make_key)))
+                    addView(code(address, if (keyPage != null) str(R.string.n2_send_tv) else str(R.string.send_key_tv)))
                 })
             }
             dialog = PortalDialog.Builder(context)
                 .setTitle(title)
                 .setView(body)
-                .setNegativeButton("Close", null)
+                .setNegativeButton(str(R.string.close), null)
                 .setOnDismissListener { entry.stop() }
                 .setWidthDp(if (keyPage != null) 640 else 480)
                 .show()
@@ -419,19 +422,19 @@ class SettingsFragment : Fragment() {
 
         /** A key's options: send it from a phone, type it with the remote, or remove the saved one. */
         fun editKey(title: String, keyPage: String?, saved: Boolean, onSave: (String) -> Unit, onRemove: () -> Unit) {
-            val choices = mutableListOf("Enter on your phone", "Type it here")
-            if (saved) choices += "Remove the saved key"
+            val choices = mutableListOf(str(R.string.enter_on_your_phone), str(R.string.type_here))
+            if (saved) choices += str(R.string.remove_saved_key)
             PortalDialog.Builder(context)
                 .setTitle(title)
                 .setItems(choices.toTypedArray()) { dialog, which ->
                     dialog.dismiss()
                     when (which) {
                         0 -> phoneEntry(title, keyPage, onSave)
-                        1 -> edit(title, "", "Paste or type the key", true, onSave = { if (it.isNotEmpty()) onSave(it) })
+                        1 -> edit(title, "", str(R.string.paste_or_type_key), true, onSave = { if (it.isNotEmpty()) onSave(it) })
                         else -> { onRemove(); refresh() }
                     }
                 }
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(str(R.string.cancel), null)
                 .show()
         }
 
@@ -447,15 +450,14 @@ class SettingsFragment : Fragment() {
             view.post {
                 if (!isAdded) return@post
                 PortalDialog.Builder(context)
-                    .setTitle("Turn on the AI for ${profile.name}?")
-                    .setMessage("${profile.name}'s search finds apps only. Turn on Apps + AI to ask the AI from search. " +
-                        "Other profiles can be changed below, under each profile's search.")
-                    .setPositiveButton("Turn on") { _, _ ->
+                    .setTitle(str(R.string.turn_on_ai_for, profile.name))
+                    .setMessage(str(R.string.search_finds_apps_only_turn_on_apps_ai, profile.name))
+                    .setPositiveButton(str(R.string.turn_on)) { _, _ ->
                         SearchSettings.setLevel(context, profile.id, SearchLevel.APPS_AI)
                         restyleSearchLevels?.invoke()
-                        Toast.makeText(context, "AI is on for ${profile.name}", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, str(R.string.ai_on_for, profile.name), Toast.LENGTH_SHORT).show()
                     }
-                    .setNegativeButton("Not now", null)
+                    .setNegativeButton(str(R.string.not_now), null)
                     .show()
             }
         }
@@ -463,7 +465,7 @@ class SettingsFragment : Fragment() {
         fun editAiKey() {
             val provider = SearchSettings.provider(context)
             editKey(
-                if (provider.needsKey) "Your ${provider.speaker} API key" else "API key (optional)",
+                if (provider.needsKey) str(R.string.your_api_key, provider.speaker) else str(R.string.api_key_optional),
                 provider.keyPage, SearchSettings.hasApiKey(context),
                 onSave = {
                     val was = SearchSettings.isAiConfigured(context)
@@ -477,7 +479,7 @@ class SettingsFragment : Fragment() {
         providerTile.setOnClickListener {
             val choices = AiProvider.entries
             PortalDialog.Builder(context)
-                .setTitle("AI service")
+                .setTitle(str(R.string.ai_service))
                 .setSingleChoiceItems(
                     choices.map { it.label }.toTypedArray(), choices.indexOf(SearchSettings.provider(context))
                 ) { dialog, which ->
@@ -492,12 +494,12 @@ class SettingsFragment : Fragment() {
                     // A hosted service can't do anything without its key, so ask for it straight away.
                     if (chosen.needsKey && !SearchSettings.hasApiKey(context)) editAiKey()
                 }
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(str(R.string.cancel), null)
                 .show()
         }
 
         url.setOnClickListener {
-            edit("AI server address", SearchSettings.customUrl(context), "http://192.168.1.5:11434/v1", false, { value ->
+            edit(str(R.string.ai_server_address), SearchSettings.customUrl(context), "http://192.168.1.5:11434/v1", false, { value ->
                 val problem = if (value.isEmpty()) null else Endpoint.problem(value)
                 if (problem != null) Toast.makeText(context, problem, Toast.LENGTH_LONG).show()
                 else {
@@ -509,7 +511,7 @@ class SettingsFragment : Fragment() {
         }
         // Ask the server which models it has and offer them as a list; typing a name stays available.
         val typeModel = {
-            edit("Model (optional)", SearchSettings.model(context), "gpt-4o-mini", false, { SearchSettings.setModel(context, it) })
+            edit(str(R.string.model_optional), SearchSettings.model(context), "gpt-4o-mini", false, { SearchSettings.setModel(context, it) })
         }
         model.setOnClickListener {
             SearchSettings.setupProblem(context)?.let {
@@ -518,23 +520,23 @@ class SettingsFragment : Fragment() {
             }
             val base = SearchSettings.baseUrl(context)
             val apiKey = SearchSettings.apiKey(context)
-            val asking = SearchSettings.provider(context).let { if (it == AiProvider.CUSTOM) "the server" else it.speaker }
-            Toast.makeText(context, "Asking $asking…", Toast.LENGTH_SHORT).show()
+            val asking = SearchSettings.provider(context).let { if (it == AiProvider.CUSTOM) str(R.string.server_2) else it.speaker }
+            Toast.makeText(context, str(R.string.asking, asking), Toast.LENGTH_SHORT).show()
             viewLifecycleOwner.lifecycleScope.launch {
                 val found = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { LlmClient.listModels(base, apiKey) }
                 if (found == null || found.isEmpty()) {
-                    Toast.makeText(context, "The server didn't list its models. Type a name instead", Toast.LENGTH_LONG).show()
+                    Toast.makeText(context, str(R.string.server_didnt_list_its_models_type_name), Toast.LENGTH_LONG).show()
                     typeModel()
                     return@launch
                 }
                 val current = SearchSettings.model(context)
                 // Hosted services have no default model, so only a person's own server offers "no name".
                 val custom = SearchSettings.provider(context) == AiProvider.CUSTOM
-                val labels = (if (custom) listOf("Server default (no name)") else emptyList()) + found + "Type a name…"
+                val labels = (if (custom) listOf(str(R.string.server_default_no_name)) else emptyList()) + found + str(R.string.type_name)
                 val offset = if (custom) 1 else 0
                 val checked = if (current.isEmpty()) (if (custom) 0 else -1) else found.indexOf(current).let { if (it >= 0) it + offset else -1 }
                 PortalDialog.Builder(context)
-                    .setTitle("Model")
+                    .setTitle(str(R.string.model))
                     .setSingleChoiceItems(labels.toTypedArray(), checked) { dialog, which ->
                         dialog.dismiss()
                         when {
@@ -543,7 +545,7 @@ class SettingsFragment : Fragment() {
                             else -> { SearchSettings.setModel(context, found[which - offset]); refresh() }
                         }
                     }
-                    .setNegativeButton("Cancel", null)
+                    .setNegativeButton(str(R.string.cancel), null)
                     .show()
             }
         }
@@ -555,20 +557,18 @@ class SettingsFragment : Fragment() {
                 refresh()
                 return@setOnClickListener
             }
-            val service = SearchSettings.provider(context).let { if (it == AiProvider.CUSTOM) "your AI server" else it.label }
+            val service = SearchSettings.provider(context).let { if (it == AiProvider.CUSTOM) str(R.string.your_ai_server) else it.label }
             PortalDialog.Builder(context)
-                .setTitle("Let the AI see your app names?")
-                .setMessage("When a question needs it, the names of the apps on this TV are sent to $service, so the AI can " +
-                    "suggest or find one. Only names: apps hidden from a profile's home screen, and anything a kid's profile " +
-                    "isn't allowed, are left out.")
-                .setPositiveButton("Turn on") { _, _ -> SearchSettings.setShareAppNames(context, true); refresh() }
-                .setNegativeButton("Cancel", null)
+                .setTitle(str(R.string.let_ai_see_your_app_names))
+                .setMessage(str(R.string.when_question_needs_names_apps_on_tv_sent, service))
+                .setPositiveButton(str(R.string.turn_on)) { _, _ -> SearchSettings.setShareAppNames(context, true); refresh() }
+                .setNegativeButton(str(R.string.cancel), null)
                 .show()
         }
         webProvider.setOnClickListener {
             val choices = WebProvider.entries
             PortalDialog.Builder(context)
-                .setTitle("Web search service")
+                .setTitle(str(R.string.web_search_service))
                 .setSingleChoiceItems(
                     choices.map { it.label }.toTypedArray(), choices.indexOf(SearchSettings.webProvider(context))
                 ) { dialog, which ->
@@ -576,34 +576,34 @@ class SettingsFragment : Fragment() {
                     dialog.dismiss()
                     refresh()
                 }
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(str(R.string.cancel), null)
                 .show()
         }
         webSearxng.setOnClickListener {
-            edit("SearXNG address", SearchSettings.searxngUrl(context), "http://192.168.1.20:8080", false, { value ->
+            edit(str(R.string.searxng_address), SearchSettings.searxngUrl(context), "http://192.168.1.20:8080", false, { value ->
                 val problem = if (value.isEmpty()) null else Endpoint.problem(value)
                 if (problem != null) Toast.makeText(context, problem, Toast.LENGTH_LONG).show()
                 else SearchSettings.setSearxngUrl(context, value)
             })
         }
         webBrave.setOnClickListener {
-            editKey("Brave Search key", null, SearchSettings.hasBraveKey(context),
+            editKey(str(R.string.brave_search_key), null, SearchSettings.hasBraveKey(context),
                 onSave = { SearchSettings.setBraveKey(context, it) },
                 onRemove = { SearchSettings.setBraveKey(context, null) })
         }
         contextTile.setOnClickListener {
             val choices = SearchSettings.CONTEXT_CHOICES
             PortalDialog.Builder(context)
-                .setTitle("Context size")
+                .setTitle(str(R.string.context_size))
                 .setSingleChoiceItems(
-                    choices.map { "%,d tokens".format(it) }.toTypedArray(),
+                    choices.map { str(R.string.tokens).format(it) }.toTypedArray(),
                     choices.indexOf(SearchSettings.contextTokens(context))
                 ) { dialog, which ->
                     SearchSettings.setContextTokens(context, choices[which])
                     dialog.dismiss()
                     refresh()
                 }
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(str(R.string.cancel), null)
                 .show()
         }
         test.setOnClickListener {
@@ -615,7 +615,7 @@ class SettingsFragment : Fragment() {
                 return@setOnClickListener
             }
             testStatus.setTextColor(resources.getColor(R.color.text_secondary, null))
-            testStatus.text = "Testing…"
+            testStatus.text = str(R.string.testing)
             val base = SearchSettings.baseUrl(context)
             val name = SearchSettings.model(context)
             val apiKey = SearchSettings.apiKey(context)
@@ -624,7 +624,7 @@ class SettingsFragment : Fragment() {
                     LlmClient.test(base, name, apiKey)
                 }
                 testStatus.setTextColor(if (problem == null) 0xFF7FE0BD.toInt() else 0xFFFF8A80.toInt())
-                testStatus.text = problem ?: "Connected"
+                testStatus.text = problem ?: str(R.string.connected)
             }
         }
         refresh()
@@ -662,7 +662,7 @@ class SettingsFragment : Fragment() {
                 ).apply { bottomMargin = (8 * dp).toInt() }
             }
             row.addView(TextView(context).apply {
-                text = profile.name + if (profile.isKids) "  (kid)" else ""
+                text = profile.name + if (profile.isKids) str(R.string.kid) else ""
                 textSize = 18f
                 typeface = resources.getFont(R.font.inter)
                 setTextColor(resources.getColor(R.color.text_primary, null))
@@ -685,16 +685,16 @@ class SettingsFragment : Fragment() {
                         val apply = {
                             SearchSettings.setLevel(context, profile.id, level)
                             if (level.usesAi && !SearchSettings.isAiConfigured(context)) {
-                                Toast.makeText(context, "Set up the AI service on the Search page to use it", Toast.LENGTH_LONG).show()
+                                Toast.makeText(context, str(R.string.set_up_ai_service_on_search_page_use), Toast.LENGTH_LONG).show()
                             }
                             restyle()
                         }
                         when {
                             !profile.isKids -> apply()
-                            ParentPin.isSet(context) -> PinDialogs.verify(context, "Parent PIN to change ${profile.name}'s search") { apply() }
+                            ParentPin.isSet(context) -> PinDialogs.verify(context, str(R.string.parent_pin_change_search, profile.name)) { apply() }
                             else -> PinDialogs.create(
                                 context,
-                                message = "A parent PIN is needed to change a kid's search. ${ParentPin.MIN_LENGTH} digits.",
+                                message = str(R.string.parent_pin_needed_change_kids_search, ParentPin.MIN_LENGTH),
                                 onSet = { apply() }
                             )
                         }
@@ -739,9 +739,9 @@ class SettingsFragment : Fragment() {
 
         fun refresh() {
             val granted = android.provider.Settings.canDrawOverlays(context)
-            tile.text = if (granted) "Timer over apps: On" else "Timer over apps: Off. Select to allow"
-            hint.text = if (granted) "The time left shows on top of whatever app a kid has open."
-            else "Lets Portal show the time left on top of an app, and bring a kid back when time is up."
+            tile.text = if (granted) str(R.string.timer_over_apps_on) else str(R.string.timer_over_apps_off_select_allow)
+            hint.text = if (granted) str(R.string.time_left_shows_on_top_whatever_app_kid)
+            else str(R.string.lets_portal_show_time_left_on_top_app_and)
         }
         tile.setOnClickListener {
             if (android.provider.Settings.canDrawOverlays(context)) return@setOnClickListener
@@ -751,8 +751,8 @@ class SettingsFragment : Fragment() {
             )
             if (intent.resolveActivity(context.packageManager) != null) startActivity(intent)
             else PortalDialog.Builder(context)
-                .setTitle("Allow display over other apps")
-                .setMessage("This TV has no screen for this permission. From a computer, run:\n\n$adb")
+                .setTitle(str(R.string.allow_display_over_other_apps))
+                .setMessage(str(R.string.tv_has_no_screen_for_permission_from, adb))
                 .setPositiveButton("OK", null)
                 .show()
         }
@@ -799,7 +799,7 @@ class SettingsFragment : Fragment() {
                 setTextColor(resources.getColor(R.color.text_primary, null))
                 layoutParams = android.widget.LinearLayout.LayoutParams((210 * dp).toInt(), android.view.ViewGroup.LayoutParams.WRAP_CONTENT)
             })
-            listOf("Off" to false, "On" to true).forEach { (label, on) ->
+            listOf(str(R.string.off) to false, str(R.string.on) to true).forEach { (label, on) ->
                 val tile = TextView(context).apply {
                     text = label
                     textSize = 17f
@@ -814,10 +814,10 @@ class SettingsFragment : Fragment() {
                     setOnClickListener {
                         if (BackgroundSettings.kidCanPickVideo(context, kid.id) == on) return@setOnClickListener
                         val apply = { BackgroundSettings.setKidCanPickVideo(context, kid.id, on); restyle() }
-                        if (ParentPin.isSet(context)) PinDialogs.verify(context, "Parent PIN to change ${kid.name}'s videos") { apply() }
+                        if (ParentPin.isSet(context)) PinDialogs.verify(context, str(R.string.parent_pin_change_videos, kid.name)) { apply() }
                         else PinDialogs.create(
                             context,
-                            message = "A parent PIN is needed to change what a kid can do. ${ParentPin.MIN_LENGTH} digits.",
+                            message = str(R.string.parent_pin_needed_change_what_kid_can_do, ParentPin.MIN_LENGTH),
                             onSet = { apply() }
                         )
                     }
@@ -844,7 +844,7 @@ class SettingsFragment : Fragment() {
             val kids = com.portal.tv.repo.ProfileManager.getAll(context).filter { it.isKids }
             if (kids.isEmpty()) {
                 list.addView(TextView(context).apply {
-                    text = "No kid profiles yet"
+                    text = str(R.string.no_kid_profiles_yet)
                     textSize = 16f
                     setTextColor(resources.getColor(R.color.text_secondary, null))
                 })
@@ -871,8 +871,7 @@ class SettingsFragment : Fragment() {
                         if (ParentPin.isSet(context)) PinDialogs.verify(context, onVerified = edit)
                         else PinDialogs.create(
                             context,
-                            message = "A parent PIN is needed to change a kid's schedule and to unlock it. " +
-                                "${ParentPin.MIN_LENGTH} digits.",
+                            message = str(R.string.parent_pin_needed_change_kids_schedule, ParentPin.MIN_LENGTH),
                             onSet = edit
                         )
                     }
@@ -895,70 +894,70 @@ class SettingsFragment : Fragment() {
         val categories = listOf(
             Category(R.id.cat_background, R.id.page_background) {
                 when (BackgroundSettings.getMode(context)) {
-                    "off" -> "Off"
+                    "off" -> str(R.string.off)
                     com.portal.tv.extensions.BackgroundChoice.MODE ->
-                        "Extension" + (BackgroundSettings.getExtension(context)?.let { pkg ->
+                        str(R.string.extension_2) + (BackgroundSettings.getExtension(context)?.let { pkg ->
                             com.portal.tv.extensions.ExtensionRegistry.find(context, pkg)?.name?.let { " · $it" }
                         } ?: "")
-                    "shader" -> "Shader · " + ShaderStyles.find(BackgroundSettings.getShaderStyle(context)).label +
+                    "shader" -> str(R.string.shader) + ShaderStyles.find(BackgroundSettings.getShaderStyle(context)).label +
                         " · " + ShaderPalettes.find(BackgroundSettings.getShaderColor(context)).label
                     else -> {
                         val video = BackgroundRepository.availableVideos(context)
                             .firstOrNull { it.asset == BackgroundRepository.selectedVideo(context) }
-                        if (BackgroundRepository.isRandom(context)) "Video · Random" + (video?.let { " (${it.label} today)" } ?: "")
-                        else "Video" + (video?.let { " · ${it.label}" } ?: "")
+                        if (BackgroundRepository.isRandom(context)) str(R.string.video_random) + (video?.let { str(R.string.today_3, it.label) } ?: "")
+                        else str(R.string.video_2) + (video?.let { " · ${it.label}" } ?: "")
                     }
                 }
             },
             Category(R.id.cat_videos, R.id.page_videos) {
-                val everyday = if (BackgroundRepository.isRandom(context)) "Random"
+                val everyday = if (BackgroundRepository.isRandom(context)) str(R.string.random)
                 else BackgroundRepository.availableVideos(context)
-                    .firstOrNull { it.asset == BackgroundRepository.selectedVideo(context) }?.label ?: "Default"
+                    .firstOrNull { it.asset == BackgroundRepository.selectedVideo(context) }?.label ?: str(R.string.default_text)
                 everyday + when {
                     com.portal.tv.repo.ProfileManager.isActiveKids(context) -> ""
-                    !BackgroundSettings.getHolidayVideos(context) -> " · holidays off"
+                    !BackgroundSettings.getHolidayVideos(context) -> str(R.string.holidays_off)
                     else -> {
                         val count = HolidayStore.load(context).size
-                        " · $count holiday" + if (count == 1) "" else "s"
+                        strCount(R.plurals.holiday, count, count)
                     }
                 }
             },
             Category(R.id.cat_apps, R.id.page_apps) {
                 val layout = when (AppSettings.getAppLayout(context)) {
-                    AppSettings.LAYOUT_ICONS -> "Icons"
-                    AppSettings.LAYOUT_LIST -> "List"
-                    else -> "Icon + title"
+                    AppSettings.LAYOUT_ICONS -> str(R.string.icons)
+                    AppSettings.LAYOUT_LIST -> str(R.string.list)
+                    else -> str(R.string.icon_title)
                 }
                 val hidden = AppSettings.hiddenApps(context).size
-                layout + (if (AppSettings.isGrouped(context)) " · grouped" else "") +
-                    (if (hidden > 0) " · $hidden hidden" else "")
+                layout + (if (AppSettings.isGrouped(context)) str(R.string.grouped) else "") +
+                    (if (hidden > 0) str(R.string.hidden, hidden) else "")
             },
             Category(R.id.cat_search, R.id.page_search) {
                 val profile = com.portal.tv.repo.ProfileManager.getActive(context)
                 val level = profile?.let { SearchSettings.level(context, it) } ?: SearchLevel.APPS
-                level.label + if (level.usesAi && !SearchSettings.isAiConfigured(context)) " · AI not set up" else ""
+                level.label + if (level.usesAi && !SearchSettings.isAiConfigured(context)) str(R.string.ai_not_set_up) else ""
             },
             Category(R.id.cat_weather, R.id.page_weather) {
                 (if (AppSettings.isMetric(context)) "°C" else "°F") +
-                    " · " + (WeatherRepository.manualCity(context) ?: "Automatic")
+                    " · " + (WeatherRepository.manualCity(context) ?: str(R.string.automatic))
             },
             Category(R.id.cat_screensaver, R.id.page_screensaver) {
                 val minutes = ScreensaverSettings.idleMinutes(context)
-                if (minutes == 0) "Off" else "After $minutes min"
+                if (minutes == 0) str(R.string.off) else str(R.string.after_min, minutes)
             },
             Category(R.id.cat_reminders, R.id.page_reminders) {
                 val profile = com.portal.tv.repo.ProfileManager.getActive(context)
                 val count = profile?.let { com.portal.tv.reminders.ReminderStore.forProfile(context, it.id).size } ?: 0
-                when (count) { 0 -> "None yet"; 1 -> "1 reminder"; else -> "$count reminders" }
+                if (count == 0) str(R.string.none_yet) else strCount(R.plurals.reminder_3, count, count)
             },
             Category(R.id.cat_extensions, R.id.page_extensions) { extensionsSummary },
             Category(R.id.cat_family, R.id.page_family) {
                 val count = BirthdayStore.all(context).size
-                val birthdays = if (count == 1) "1 birthday" else "$count birthdays"
-                birthdays + " · PIN " + if (ParentPin.isSet(context)) "set" else "not set"
+                val birthdays = strCount(R.plurals.birthday_2, count, count)
+                birthdays + if (ParentPin.isSet(context)) str(R.string.pin_set) else str(R.string.pin_not_set)
             },
             Category(R.id.cat_system, R.id.page_system) {
-                if (portalUpdateAvailable(context)) "Update available" else ""
+                if (portalUpdateAvailable(context)) str(R.string.update_available) else ""
             }
         )
         // A kid gets only what is theirs to choose: the background, how the apps are laid out, and
@@ -1150,7 +1149,7 @@ class SettingsFragment : Fragment() {
         var startTimeChanged: () -> Unit = {}
         choices(
             R.id.screensaver_idle_row,
-            listOf("Off" to 0, "5 min" to 5, "10 min" to 10, "30 min" to 30),
+            listOf(str(R.string.off) to 0, str(R.string.n5_min) to 5, str(R.string.n10_min) to 10, str(R.string.n30_min) to 30),
             { ScreensaverSettings.idleMinutes(context) },
             { minutes ->
                 ScreensaverSettings.setIdleMinutes(context, minutes)
@@ -1163,7 +1162,7 @@ class SettingsFragment : Fragment() {
                     if (result is com.portal.tv.adb.SelfSetup.Result.Failed) {
                         Toast.makeText(
                             context,
-                            "Couldn't change the TV's start time: ${result.why} Turn on Wireless debugging and pick it again.",
+                            str(R.string.couldnt_change_tvs_start_time_turn_on, result.why),
                             Toast.LENGTH_LONG
                         ).show()
                     }
@@ -1173,9 +1172,9 @@ class SettingsFragment : Fragment() {
         choices(
             R.id.screensaver_night_row,
             listOf(
-                "Normal" to ScreensaverSettings.NIGHT_NORMAL,
-                "Dim" to ScreensaverSettings.NIGHT_DIM,
-                "Black" to ScreensaverSettings.NIGHT_BLACK
+                str(R.string.normal) to ScreensaverSettings.NIGHT_NORMAL,
+                str(R.string.dim) to ScreensaverSettings.NIGHT_DIM,
+                str(R.string.black) to ScreensaverSettings.NIGHT_BLACK
             ),
             { ScreensaverSettings.night(context) },
             { ScreensaverSettings.setNight(context, it) }
@@ -1191,22 +1190,22 @@ class SettingsFragment : Fragment() {
         choices(
             R.id.screensaver_clock_row,
             listOf(
-                "Moving" to ScreensaverSettings.CLOCK_BOUNCE,
-                "Corners" to ScreensaverSettings.CLOCK_CORNERS,
-                "Off" to ScreensaverSettings.CLOCK_OFF
+                str(R.string.moving) to ScreensaverSettings.CLOCK_BOUNCE,
+                str(R.string.corners) to ScreensaverSettings.CLOCK_CORNERS,
+                str(R.string.off) to ScreensaverSettings.CLOCK_OFF
             ),
             { ScreensaverSettings.clockMode(context) },
             { ScreensaverSettings.setClockMode(context, it); refreshWeatherRow() }
         )
         choices(
             R.id.screensaver_weather_row,
-            listOf("Show weather" to true, "No weather" to false),
+            listOf(str(R.string.show_weather) to true, str(R.string.no_weather) to false),
             { ScreensaverSettings.showWeather(context) },
             { ScreensaverSettings.setShowWeather(context, it) }
         )
         choices(
             R.id.screensaver_clock_size_row,
-            ScreensaverSettings.ClockSize.values().map { "${it.label} clock" to it },
+            ScreensaverSettings.ClockSize.values().map { str(R.string.clock, it.label) to it },
             { ScreensaverSettings.clockSize(context) },
             { ScreensaverSettings.setClockSize(context, it) }
         )
@@ -1222,7 +1221,7 @@ class SettingsFragment : Fragment() {
         val videosTile = view.findViewById<TextView>(R.id.opt_screensaver_videos)
         val total = BackgroundRepository.availableVideos(context).size
         val on = ScreensaverSettings.enabledVideos(context).size
-        videosTile.text = "Choose videos…   $on of $total included"
+        videosTile.text = str(R.string.choose_videos_included, on, total)
         videosTile.setOnClickListener {
             parentFragmentManager.beginTransaction()
                 .replace(R.id.container, ScreensaverVideosFragment())
@@ -1235,7 +1234,7 @@ class SettingsFragment : Fragment() {
         val refreshSaverShader = bindShaderPickers(
             view,
             ShaderPickers(
-                R.id.saver_shader_group, R.id.saver_shader_choose, R.id.saver_shader_summary, "Screen saver shader",
+                R.id.saver_shader_group, R.id.saver_shader_choose, R.id.saver_shader_summary, str(R.string.screen_saver_shader),
                 visible = { ScreensaverSettings.look(context) == ScreensaverSettings.LOOK_SHADER },
                 color = { ScreensaverSettings.shaderColor(context) },
                 setColor = { ScreensaverSettings.setShaderColor(context, it) },
@@ -1273,8 +1272,8 @@ class SettingsFragment : Fragment() {
             lookRow.addView(t)
             lookTiles += choice to t
         }
-        addLook("Videos", ScreensaverSettings.LOOK_VIDEO)
-        addLook("Shaders", ScreensaverSettings.LOOK_SHADER)
+        addLook(str(R.string.videos), ScreensaverSettings.LOOK_VIDEO)
+        addLook(str(R.string.shaders), ScreensaverSettings.LOOK_SHADER)
         // Looked up again whenever an extension is allowed, changed or removed (from the Extensions page), so the choice is
         // there as soon as it is allowed, without leaving Settings.
         fun loadLooks() = viewLifecycleOwner.lifecycleScope.launch {
@@ -1304,16 +1303,13 @@ class SettingsFragment : Fragment() {
         val systemNote = view.findViewById<TextView>(R.id.screensaver_system_note)
         fun refreshSystem() {
             val on = com.portal.tv.adb.SelfSetup.isSystemScreensaver(context)
-            systemTile.text = if (on) "Also over other apps: On" else "Also over other apps: Off"
+            systemTile.text = if (on) str(R.string.also_over_other_apps_on) else str(R.string.also_over_other_apps_off)
             style(systemTile, on)
             systemNote.text = when {
-                on -> "Portal's screen saver also starts when another app has been idle for the Start after time. " +
-                    "Select to give the TV's own screen saver back."
+                on -> str(R.string.portals_screen_saver_also_starts_when)
                 ScreensaverSettings.idleMinutes(context) == 0 ->
-                    "Start after is Off, so the screen saver won't start. Pick a time above to turn it on."
-                else -> "Without this the screen saver starts only from Portal's home screen. Select to turn it on: Portal " +
-                    "connects to the TV's own debugging service (inside the TV only) to change the TV's screen saver setting. " +
-                    "It needs Wireless debugging on, and the TV may ask you to allow it."
+                    str(R.string.start_after_off_screen_saver_wont_start)
+                else -> str(R.string.without_screen_saver_starts_only_from)
             }
         }
         refreshSystem()
@@ -1321,11 +1317,11 @@ class SettingsFragment : Fragment() {
         systemTile.setOnClickListener {
             val turnOn = !com.portal.tv.adb.SelfSetup.isSystemScreensaver(context)
             if (turnOn && ScreensaverSettings.idleMinutes(context) == 0) {
-                Toast.makeText(context, "Pick a Start after time first.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, str(R.string.pick_start_after_time_first), Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
             val app = context.applicationContext
-            Toast.makeText(context, "Working…", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, str(R.string.working), Toast.LENGTH_SHORT).show()
             viewLifecycleOwner.lifecycleScope.launch {
                 val result = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                     when (val c = com.portal.tv.adb.SelfSetup.connect(app)) {
@@ -1336,7 +1332,7 @@ class SettingsFragment : Fragment() {
                 }
                 refreshSystem()
                 if (result is com.portal.tv.adb.SelfSetup.Result.Failed) {
-                    Toast.makeText(context, "Couldn't change it: ${result.why}", Toast.LENGTH_LONG).show()
+                    Toast.makeText(context, str(R.string.couldnt_change, result.why), Toast.LENGTH_LONG).show()
                 }
             }
         }
@@ -1352,7 +1348,7 @@ class SettingsFragment : Fragment() {
 
         fun highlight() {
             val manual = WeatherRepository.manualCity(context)
-            city.text = manual?.let { "City: $it" } ?: "Choose city…"
+            city.text = manual?.let { str(R.string.city, it) } ?: str(R.string.choose_city_2)
             for ((tile, on) in listOf(auto to (manual == null), city to (manual != null))) {
                 tile.setBackgroundResource(if (on) R.drawable.bg_app_tile_selected else R.drawable.bg_settings_tile)
                 tile.setTextColor(resources.getColor(if (on) R.color.text_primary else R.color.text_secondary, null))
@@ -1377,7 +1373,7 @@ class SettingsFragment : Fragment() {
         val selected: (android.content.Context) -> String?,
         val select: (android.content.Context, String?) -> Unit,
         /** The words on Portal's own choice, or null if the row has none. */
-        val builtInLabel: String? = "Built in",
+        val builtInLabel: String? = str(R.string.built_in),
         /** What to say under the row, given the choice and whether it can be used now. */
         val hint: (chosen: String?, usable: Boolean) -> String,
         /** A button after the choices (such as one to install what is missing), given the packages that can be chosen now. */
@@ -1484,18 +1480,18 @@ class SettingsFragment : Fragment() {
                     viewLifecycleOwner.lifecycleScope.launch {
                         val result = withContext(Dispatchers.IO) { com.portal.tv.extensions.BundledExtension.installIfNeeded(context, force = true) }
                         val say = when (result) {
-                            com.portal.tv.extensions.BundledExtension.Result.STARTED -> "Confirm the install on the screen Android shows"
-                            com.portal.tv.extensions.BundledExtension.Result.UP_TO_DATE -> "It is installed. Allow it under Extensions."
+                            com.portal.tv.extensions.BundledExtension.Result.STARTED -> str(R.string.confirm_install_on_screen_android_shows_2)
+                            com.portal.tv.extensions.BundledExtension.Result.UP_TO_DATE -> str(R.string.installed_allow_under_extensions)
                             com.portal.tv.extensions.BundledExtension.Result.NOT_ALLOWED -> {
                                 // Android's own page for letting an app install apps; the person turns it on there.
                                 runCatching {
                                     startActivity(android.content.Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                                         android.net.Uri.parse("package:${context.packageName}")))
                                 }
-                                "Allow Portal to install apps, then choose Install weather again"
+                                str(R.string.allow_portal_install_apps_then_choose)
                             }
-                            com.portal.tv.extensions.BundledExtension.Result.FOREIGN -> "Another app uses the weather extension's name, so Portal left it alone"
-                            else -> "This Portal doesn't have the weather extension built in"
+                            com.portal.tv.extensions.BundledExtension.Result.FOREIGN -> str(R.string.another_app_uses_weather_extensions_name)
+                            else -> str(R.string.portal_doesnt_have_weather_extension)
                         }
                         Toast.makeText(context, say, Toast.LENGTH_LONG).show()
                     }
@@ -1509,30 +1505,30 @@ class SettingsFragment : Fragment() {
             info.text = when {
                 a == null && b == null -> ""
                 a != null && b != null && a == b ->
-                    "$a provides the weather and the weather page. Install another weather source or page extension to choose between them."
+                    str(R.string.provides_weather_and_weather_page_install, a)
                 else -> listOfNotNull(
-                    a?.let { "The weather comes from $it." }, b?.let { "The weather page is $it." },
-                    "Install another weather source or page extension to choose between them."
+                    a?.let { str(R.string.weather_comes_from, it) }, b?.let { str(R.string.weather_page, it) },
+                    str(R.string.install_another_weather_source_or_page)
                 ).joinToString(" ")
             }
             info.visibility = if (a == null && b == null) View.GONE else View.VISIBLE
         }
         val source = setupChoiceRow(view, ChoiceRow(
             R.id.row_weather_source, R.id.label_weather_source, R.id.weather_source_hint,
-            describe = "Weather from",
+            describe = str(R.string.weather_from),
             offers = { com.portal.tv.extensions.Capability.WEATHER_SOURCE in it.granted && it.weatherService != null },
             selected = { com.portal.tv.weather.WeatherSource.selected(it) },
             select = { c, pkg -> com.portal.tv.weather.WeatherSource.select(c, pkg ?: bundled) },
             builtInLabel = null,
             hint = { chosen, usable ->
                 when {
-                    chosen == bundled && usable -> "Comes with Portal: the forecast from Open-Meteo and US alerts from the National Weather Service."
-                    chosen == bundled -> "Portal's weather isn't installed here, or isn't allowed. Choose Install weather and confirm on the screen Android shows. Until then the weather won't update."
-                    !usable -> "The source you chose isn't available (removed, switched off or not allowed). The weather won't update until you pick another."
-                    else -> "An extension you chose. It is told where this TV roughly is (to within about 1 km) and Portal shows what it answers, including alerts."
+                    chosen == bundled && usable -> str(R.string.comes_with_portal_forecast_from_open)
+                    chosen == bundled -> str(R.string.portals_weather_isnt_installed_here_or_2)
+                    !usable -> str(R.string.source_you_chose_isnt_available_removed)
+                    else -> str(R.string.extension_you_chose_told_where_tv_roughly)
                 }
             },
-            extraTile = { available -> if (bundled in available) null else (if (com.portal.tv.BuildConfig.PLAY) "Get weather" else "Install weather") to installAction },
+            extraTile = { available -> if (bundled in available) null else (if (com.portal.tv.BuildConfig.PLAY) str(R.string.get_weather_2) else str(R.string.install_weather)) to installAction },
             // The old source's weather was forgotten; ask the new one now rather than at the next refresh.
             after = {
                 viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) {
@@ -1544,20 +1540,20 @@ class SettingsFragment : Fragment() {
         ))
         val page = setupChoiceRow(view, ChoiceRow(
             R.id.row_weather_page, R.id.label_weather_page, R.id.weather_page_hint,
-            describe = "Weather page by",
+            describe = str(R.string.weather_page_by),
             offers = { com.portal.tv.extensions.Capability.WEATHER_PAGE in it.granted && it.weatherPage != null },
             selected = { com.portal.tv.weather.WeatherPage.selected(it) },
             select = { c, pkg -> com.portal.tv.weather.WeatherPage.select(c, pkg ?: bundled) },
             builtInLabel = null,
             hint = { chosen, usable ->
                 when {
-                    chosen == bundled && usable -> "Comes with Portal: the weather page, alerts and radar. Every profile, kids included, gets the page chosen here."
-                    chosen == bundled -> "Portal's weather isn't installed here, or isn't allowed. Choose Install weather and confirm on the screen Android shows. Until then the time and weather panel opens nothing."
-                    !usable -> "The page you chose isn't available (removed, switched off or not allowed), so the time and weather panel opens nothing. Pick another."
-                    else -> "An extension you chose opens when you press the time and weather, for every profile, kids included. It can read the forecast, the alerts, the radar and where this TV roughly is, with the city's name."
+                    chosen == bundled && usable -> str(R.string.comes_with_portal_weather_page_alerts_and)
+                    chosen == bundled -> str(R.string.portals_weather_isnt_installed_here_or)
+                    !usable -> str(R.string.page_you_chose_isnt_available_removed)
+                    else -> str(R.string.extension_you_chose_opens_when_you_press)
                 }
             },
-            extraTile = { available -> if (bundled in available) null else (if (com.portal.tv.BuildConfig.PLAY) "Get weather" else "Install weather") to installAction },
+            extraTile = { available -> if (bundled in available) null else (if (com.portal.tv.BuildConfig.PLAY) str(R.string.get_weather_2) else str(R.string.install_weather)) to installAction },
             onShown = { _, only -> onlyPage = only; showInfo() }
         ))
         val availability = setupWeatherAvailability(view, installAction)
@@ -1606,29 +1602,23 @@ class SettingsFragment : Fragment() {
                 when {
                     provided -> Unit
                     kid -> {
-                        text.text = "Weather isn't set up on this TV yet. A parent can set it up under Settings, Weather."
+                        text.text = str(R.string.weather_isnt_set_up_on_tv_yet_parent_can)
                         install.visibility = View.GONE
                         extensions.visibility = View.GONE
                     }
                     copy && com.portal.tv.BuildConfig.PLAY -> {
-                        text.text = "Portal needs a weather provider to show the weather, and none is installed. Portal TV Weather is " +
-                            "the default weather provider, free on Google Play. It gets the forecast from Open-Meteo and US alerts from " +
-                            "the National Weather Service. You can also get another one from Extensions, Browse extensions."
-                        (install as? TextView)?.text = "Get it on Google Play"
+                        text.text = str(R.string.portal_needs_weather_provider_show_3)
+                        (install as? TextView)?.text = str(R.string.get_on_google_play)
                         install.visibility = View.VISIBLE
                         extensions.visibility = View.VISIBLE
                     }
                     copy -> {
-                        text.text = "Portal needs a weather provider to show the weather, and none is installed. Portal TV Weather is " +
-                            "the default weather provider, and it comes with Portal. It gets the forecast from Open-Meteo and US alerts " +
-                            "from the National Weather Service. You can also install another one from Extensions, Browse extensions."
+                        text.text = str(R.string.portal_needs_weather_provider_show_2)
                         install.visibility = View.VISIBLE
                         extensions.visibility = View.VISIBLE
                     }
                     else -> {
-                        text.text = "Portal needs a weather provider to show the weather, and none is installed. Portal TV Weather is " +
-                            "the default weather provider. Open Extensions, choose Browse extensions (the catalog) and install a " +
-                            "weather provider there."
+                        text.text = str(R.string.portal_needs_weather_provider_show)
                         install.visibility = View.GONE
                         extensions.visibility = View.VISIBLE
                     }
@@ -1703,10 +1693,9 @@ class SettingsFragment : Fragment() {
             }
             val allowed = android.provider.Settings.canDrawOverlays(context)
             severeHint.text = when {
-                !on -> "Off: severe alerts show only on the home screen and the weather page."
-                !allowed -> "Needs permission to display over other apps. Allow it under Settings, Family, " +
-                    "\"Timer over apps\" (it covers both)."
-                else -> "A red banner and a tone, for about 30 seconds, for each new severe alert. The weather that comes with Portal has US alerts only."
+                !on -> str(R.string.off_severe_alerts_show_only_on_home)
+                !allowed -> str(R.string.needs_permission_display_over_other_apps)
+                else -> str(R.string.red_banner_and_tone_for_about_30_seconds)
             }
         }
         severeOn.setOnClickListener {
@@ -1804,7 +1793,7 @@ class SettingsFragment : Fragment() {
                 layoutParams = android.widget.LinearLayout.LayoutParams(
                     android.view.ViewGroup.LayoutParams.WRAP_CONTENT, (48 * dp).toInt()
                 ).apply { marginStart = (12 * dp).toInt() }
-                contentDescription = "Background drawn by $label"
+                contentDescription = str(R.string.background_drawn_by, label)
                 setOnClickListener { onClick() }
             }
             extensionTiles.forEach { typeRow.removeView(it.second) }
@@ -1826,7 +1815,7 @@ class SettingsFragment : Fragment() {
         val remove = view.findViewById<TextView>(R.id.opt_remove_pin)
         fun refresh() {
             val set = ParentPin.isSet(requireContext())
-            option.text = if (set) "Change PIN" else "Set PIN"
+            option.text = if (set) str(R.string.change_pin) else str(R.string.set_pin)
             // Dimmed rather than hidden: a button that vanishes while focused sends focus to the first item.
             remove.alpha = if (set) 1f else 0.4f
         }
@@ -1878,17 +1867,17 @@ class SettingsFragment : Fragment() {
             tile.setTextColor(resources.getColor(if (selected) R.color.text_primary else R.color.text_secondary, null))
         }
 
-        val name = com.portal.tv.repo.ProfileManager.getActive(context)?.name ?: "this profile"
+        val name = com.portal.tv.repo.ProfileManager.getActive(context)?.name ?: str(R.string.profile_2)
         lateinit var restyle: () -> Unit
-        val onOff = listOf("On" to true, "Off" to false).map { (label, value) ->
-            tile(label, "Remember the PIN: $label", onOffRow) {
+        val onOff = listOf(str(R.string.on) to true, str(R.string.off) to false).map { (label, value) ->
+            tile(label, str(R.string.remember_pin, label), onOffRow) {
                 com.portal.tv.repo.ParentUnlock.setEnabled(context, value)
                 restyle()
             } to value
         }
         val minutes = com.portal.tv.repo.ParentUnlock.CHOICES_MINUTES.map { m ->
-            val label = if (m == 60) "1 hour" else "$m min"
-            tile(label, "Remember the PIN for $label", minutesRow) {
+            val label = if (m == 60) str(R.string.n1_hour) else "$m min"
+            tile(label, str(R.string.remember_pin_for, label), minutesRow) {
                 com.portal.tv.repo.ParentUnlock.setMinutes(context, m)
                 restyle()
             } to m
@@ -1902,11 +1891,10 @@ class SettingsFragment : Fragment() {
             view.findViewById<View>(R.id.label_pin_minutes).alpha = if (on) 1f else 0.4f
             view.findViewById<View>(R.id.scroll_pin_minutes).alpha = if (on) 1f else 0.4f
             hint.text = if (on) {
-                "After the PIN is entered on $name's profile it isn't asked again for " +
-                    (if (chosen == 1) "1 minute" else if (chosen == 60) "1 hour" else "$chosen minutes") + ", or until the profile is switched. " +
-                    "Changing or removing the PIN always asks. Saved for $name's profile."
+                val time = if (chosen == 60) str(R.string.n1_hour) else strCount(R.plurals.minute, chosen, chosen)
+                str(R.string.after_pin_entered_on_profile_isnt_asked, name, time)
             } else {
-                "The PIN is asked for every time on $name's profile. Saved for $name's profile."
+                str(R.string.pin_asked_for_every_time_on_profile_saved, name)
             }
         }
         restyle()
@@ -1932,9 +1920,9 @@ class SettingsFragment : Fragment() {
         val install = view.findViewById<TextView>(R.id.opt_update_install)
         view.findViewById<View>(R.id.opt_update_notes).visibility = View.GONE
         view.findViewById<TextView>(R.id.update_auto_hint).text =
-            "Once a day Portal asks Google Play whether there is a newer version, and shows an Update button on the home screen if there is. Google Play does the updating."
+            str(R.string.once_day_portal_asks_google_play_whether)
         setupAutoCheckTiles(view)
-        install.text = "Update on Google Play"
+        install.text = str(R.string.update_on_google_play)
         var busy = false
 
         fun refresh(message: String? = null) {
@@ -1943,12 +1931,11 @@ class SettingsFragment : Fragment() {
             val installed = com.portal.tv.BuildConfig.VERSION_NAME
             val checked = com.portal.tv.update.PlayUpdates.lastCheckedAt(app)
             status.text = message ?: when {
-                available -> "A newer version is on Google Play. You have $installed."
-                checked == 0L -> "You have version $installed."
-                else -> "Version $installed is up to date. Checked " +
-                    android.text.format.DateUtils.getRelativeTimeSpanString(
+                available -> str(R.string.newer_version_on_google_play_you_have, installed)
+                checked == 0L -> str(R.string.you_have_version, installed)
+                else -> android.text.format.DateUtils.getRelativeTimeSpanString(
                         checked, System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS
-                    ).toString().lowercase() + "."
+                    ).toString().lowercase().let { ago -> str(R.string.version_up_date_checked, installed, ago) }
             }
         }
         refresh()
@@ -1956,13 +1943,13 @@ class SettingsFragment : Fragment() {
         fun check(manual: Boolean) {
             if (busy) return
             busy = true
-            if (manual) refresh("Checking Google Play…")
+            if (manual) refresh(str(R.string.checking_google_play))
             viewLifecycleOwner.lifecycleScope.launch {
                 val result = runCatching { com.portal.tv.update.PlayUpdates.check(app) }
                 busy = false
                 // A failed check leaves the last answer alone.
                 result.onSuccess { refresh() }
-                    .onFailure { refresh(if (manual) "Couldn't ask Google Play. Try again, or open Portal's page there." else null) }
+                    .onFailure { refresh(if (manual) str(R.string.couldnt_ask_google_play_try_again_or_open) else null) }
                 if (manual && result.isFailure) install.visibility = View.VISIBLE
             }
         }
@@ -1980,7 +1967,7 @@ class SettingsFragment : Fragment() {
         // Check automatically: On or Off.
         val dp = resources.displayMetrics.density
         val autoRow = view.findViewById<android.widget.LinearLayout>(R.id.update_auto_row)
-        val autoTiles = listOf("On" to true, "Off" to false).map { (label, value) ->
+        val autoTiles = listOf(str(R.string.on) to true, str(R.string.off) to false).map { (label, value) ->
             TextView(context).apply {
                 text = label
                 textSize = 18f
@@ -2030,16 +2017,15 @@ class SettingsFragment : Fragment() {
             install.visibility = if (available) View.VISIBLE else View.GONE
             if (release != null && available) {
                 val mb = if (release.apkBytes > 0) " (${release.apkBytes / (1024 * 1024)} MB)" else ""
-                install.text = "Download and install ${release.version}$mb"
+                install.text = str(R.string.download_and_install, release.version, mb)
             }
             val checked = com.portal.tv.update.Updates.lastCheckedAt(app)
             status.text = message ?: when {
-                available -> "Version ${release!!.version} is available. You have $installed."
-                checked == 0L -> "You have version $installed."
-                else -> "Version $installed is up to date. Checked " +
-                    android.text.format.DateUtils.getRelativeTimeSpanString(
+                available -> str(R.string.version_available_you_have, release!!.version, installed)
+                checked == 0L -> str(R.string.you_have_version, installed)
+                else -> android.text.format.DateUtils.getRelativeTimeSpanString(
                         checked, System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS
-                    ).toString().lowercase() + "."
+                    ).toString().lowercase().let { ago -> str(R.string.version_up_date_checked, installed, ago) }
             }
         }
         refresh()
@@ -2047,7 +2033,7 @@ class SettingsFragment : Fragment() {
         fun check(manual: Boolean) {
             if (busy) return
             busy = true
-            if (manual) refresh("Checking for updates…")
+            if (manual) refresh(str(R.string.checking_for_updates))
             viewLifecycleOwner.lifecycleScope.launch {
                 val result = runCatching {
                     kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.portal.tv.update.UpdateClient.latest(app) }
@@ -2056,7 +2042,7 @@ class SettingsFragment : Fragment() {
                 result.onSuccess {
                     com.portal.tv.update.Updates.saveCheck(app, it)
                     refresh()
-                }.onFailure { refresh(if (manual) "Couldn't check for updates: ${it.message}" else null) }
+                }.onFailure { refresh(if (manual) str(R.string.couldnt_check_for_updates, it.message) else null) }
             }
         }
         check.setOnClickListener { check(manual = true) }
@@ -2077,9 +2063,9 @@ class SettingsFragment : Fragment() {
         notes.setOnClickListener {
             val release = com.portal.tv.update.Updates.lastRelease(app) ?: return@setOnClickListener
             PortalDialog.Builder(context)
-                .setTitle("What's new in ${release.version}")
+                .setTitle(str(R.string.whats_new_in, release.version))
                 .setMessage(com.portal.tv.update.Updates.tidyNotes(release.notes))
-                .setPositiveButton("Close", null)
+                .setPositiveButton(str(R.string.close), null)
                 .show()
         }
 
@@ -2089,14 +2075,14 @@ class SettingsFragment : Fragment() {
             busy = true
             viewLifecycleOwner.lifecycleScope.launch {
                 try {
-                    status.text = "Downloading ${release.version}…"
+                    status.text = str(R.string.downloading_3, release.version)
                     val file = com.portal.tv.update.UpdateClient.download(app, release) { done, total ->
                         val percent = if (total > 0) " ${(done * 100 / total).toInt()}%" else ""
-                        status.post { status.text = "Downloading ${release.version}…$percent" }
+                        status.post { status.text = str(R.string.downloading_2, release.version, percent) }
                     }
                     if (!com.portal.tv.update.UpdateInstaller.canInstall(app)) {
                         // Setup normally allows this. If it didn't, do it now over the debug connection.
-                        status.text = "Allowing Portal to install updates…"
+                        status.text = str(R.string.allowing_portal_install_updates)
                         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                             if (com.portal.tv.adb.SelfSetup.connect(app) is com.portal.tv.adb.SelfSetup.Result.Ok) {
                                 com.portal.tv.adb.SelfSetup.allowInstalls(app)
@@ -2105,17 +2091,16 @@ class SettingsFragment : Fragment() {
                     }
                     if (!com.portal.tv.update.UpdateInstaller.canInstall(app)) {
                         refresh(
-                            "Portal isn't allowed to install apps yet. Turn on Wireless debugging and try again, or allow " +
-                                "Portal under the TV's Settings, Apps, Special app access, Install unknown apps."
+                            str(R.string.portal_isnt_allowed_install_apps_yet_turn)
                         )
                         return@launch
                     }
-                    status.text = "Installing ${release.version}. Portal will restart…"
+                    status.text = str(R.string.installing_portal_will_restart, release.version)
                     kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                         com.portal.tv.update.UpdateInstaller.install(app, file)
                     }
                 } catch (e: java.io.IOException) {
-                    refresh("Couldn't update: ${e.message}")
+                    refresh(str(R.string.couldnt_update, e.message))
                 } finally {
                     busy = false
                 }
@@ -2128,15 +2113,13 @@ class SettingsFragment : Fragment() {
         view.findViewById<TextView>(R.id.opt_restore_launcher).setOnClickListener {
             val context = requireContext()
             PortalDialog.Builder(context)
-                .setTitle("Restore the TV's own home screen?")
+                .setTitle(str(R.string.restore_tvs_own_home_screen))
                 .setMessage(
-                    "This turns the TV's own launcher and screen saver back on, so the Home button opens it again. " +
-                        "It needs Wireless debugging on, and the TV may ask you to allow it. " +
-                        "From a computer you can run scripts/install.sh --restore instead."
+                    str(R.string.turns_tvs_own_launcher_and_screen_saver)
                 )
-                .setPositiveButton("Restore") { _, _ ->
+                .setPositiveButton(str(R.string.restore)) { _, _ ->
                     val app = context.applicationContext
-                    Toast.makeText(context, "Restoring…", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, str(R.string.restoring), Toast.LENGTH_SHORT).show()
                     viewLifecycleOwner.lifecycleScope.launch {
                         val result = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                             when (val c = com.portal.tv.adb.SelfSetup.connect(app)) {
@@ -2147,13 +2130,13 @@ class SettingsFragment : Fragment() {
                         Toast.makeText(
                             context,
                             if (result is com.portal.tv.adb.SelfSetup.Result.Failed)
-                                "Couldn't restore: ${result.why}"
-                            else "Done. The Home button opens the TV's own home screen again.",
+                                str(R.string.couldnt_restore, result.why)
+                            else str(R.string.done_home_button_opens_tvs_own_home),
                             Toast.LENGTH_LONG
                         ).show()
                     }
                 }
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(str(R.string.cancel), null)
                 .show()
         }
         view.findViewById<TextView>(R.id.opt_setup).setOnClickListener {
@@ -2165,9 +2148,9 @@ class SettingsFragment : Fragment() {
         view.findViewById<TextView>(R.id.opt_about).setOnClickListener {
             val context = requireContext()
             val card = LayoutInflater.from(context).inflate(R.layout.dialog_about, null)
-            val build = if (com.portal.tv.BuildConfig.DEBUG) " (debug)" else ""
+            val build = if (com.portal.tv.BuildConfig.DEBUG) str(R.string.debug) else ""
             card.findViewById<TextView>(R.id.about_version).text =
-                "Version ${com.portal.tv.BuildConfig.VERSION_NAME}$build"
+                str(R.string.version_2, com.portal.tv.BuildConfig.VERSION_NAME, build)
             val qr = card.findViewById<android.widget.ImageView>(R.id.about_qr)
             qr.setImageBitmap(QrCode.bitmap(if (com.portal.tv.BuildConfig.PLAY) PRIVACY_URL else SUPPORT_URL, 240))
             // Google Play: tips through Google Play in place of the coffee link (Play's payment rules), for grown-ups only.
@@ -2177,7 +2160,7 @@ class SettingsFragment : Fragment() {
             if (tips != null) {
                 qr.visibility = View.GONE
                 card.findViewById<TextView>(R.id.about_qr_caption).text =
-                    "Leave a tip through Google Play. Portal stays free either way."
+                    str(R.string.leave_tip_through_google_play_portal)
                 card.findViewById<TextView>(R.id.about_support).apply {
                     visibility = View.VISIBLE
                     setOnClickListener {
@@ -2196,8 +2179,8 @@ class SettingsFragment : Fragment() {
                     showAddName(card)
                 }
             } else if (com.portal.tv.BuildConfig.PLAY) {
-                card.findViewById<TextView>(R.id.about_qr_title).text = "Your privacy"
-                card.findViewById<TextView>(R.id.about_qr_caption).text = "Scan to read Portal's privacy policy"
+                card.findViewById<TextView>(R.id.about_qr_title).text = str(R.string.your_privacy)
+                card.findViewById<TextView>(R.id.about_qr_caption).text = str(R.string.scan_read_portals_privacy_policy)
             }
             card.findViewById<TextView>(R.id.about_footer).text =
                 "\u00A9 ${java.time.Year.now()} Portal TV  \u00B7  getportaltv.net/privacy"
@@ -2247,7 +2230,7 @@ class SettingsFragment : Fragment() {
                 startActivity(intent)
             } catch (e: Exception) {
                 Log.w("Portal", "Cannot open system settings: ${e.message}")
-                Toast.makeText(context, "Can't open system settings", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, str(R.string.cant_open_system_settings), Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -2296,15 +2279,15 @@ class SettingsFragment : Fragment() {
             box.addView(row)
         }
 
-        section("Icon size", HomeLayout.IconSize.values().map { it.label to it },
+        section(str(R.string.icon_size), HomeLayout.IconSize.values().map { it.label to it },
             { AppSettings.getIconSize(context) }, { AppSettings.setIconSize(context, it) })
-        section("Clock and weather", listOf("On" to true, "Off" to false),
+        section(str(R.string.clock_and_weather), listOf(str(R.string.on) to true, str(R.string.off) to false),
             { AppSettings.showClockAndWeather(context) }, { AppSettings.setShowClockAndWeather(context, it) })
-        section("Clock and weather position", HomeLayout.Corner.values().map { it.label to it },
+        section(str(R.string.clock_and_weather_position), HomeLayout.Corner.values().map { it.label to it },
             { AppSettings.getClockCorner(context) }, { AppSettings.setClockCorner(context, it) })
-        section("Profile, search and settings position", HomeLayout.Corner.values().map { it.label to it },
+        section(str(R.string.profile_search_and_settings_position), HomeLayout.Corner.values().map { it.label to it },
             { AppSettings.getActionsCorner(context) }, { AppSettings.setActionsCorner(context, it) })
-        section("Profile, search and settings buttons", listOf("Full size" to false, "One avatar" to true),
+        section(str(R.string.profile_search_and_settings_buttons), listOf(str(R.string.full_size) to false, str(R.string.one_avatar) to true),
             { AppSettings.isActionsCollapsed(context) }, { AppSettings.setActionsCollapsed(context, it) })
         refreshers.forEach { it() }
     }
@@ -2384,7 +2367,7 @@ class SettingsFragment : Fragment() {
         refreshShaderColors = bindShaderPickers(
             view,
             ShaderPickers(
-                R.id.shader_color_group, R.id.shader_choose, R.id.shader_summary, "Background shader",
+                R.id.shader_color_group, R.id.shader_choose, R.id.shader_summary, str(R.string.background_shader),
                 visible = { BackgroundSettings.getMode(context) == "shader" },
                 color = { BackgroundSettings.getShaderColor(context) },
                 setColor = { BackgroundSettings.setShaderColor(context, it) },
@@ -2411,7 +2394,7 @@ class SettingsFragment : Fragment() {
             group.visibility = if (pickers.visible()) View.VISIBLE else View.GONE
             val style = ShaderStyles.find(pickers.style()).label
             val color = ShaderPalettes.find(pickers.color()).label
-            summary.text = "$style · $color" + if (pickers.cycle()) " · colors cycling" else ""
+            summary.text = "$style · $color" + if (pickers.cycle()) str(R.string.colors_cycling) else ""
         }
         choose.setOnClickListener {
             ShaderPickerDialog.show(
@@ -2487,7 +2470,7 @@ class SettingsFragment : Fragment() {
                 gravity = android.view.Gravity.CENTER
                 setPadding(px(24), 0, px(24), 0)
                 isFocusable = true
-                contentDescription = "Brightness $label"
+                contentDescription = str(R.string.brightness, label)
                 layoutParams = android.widget.LinearLayout.LayoutParams(
                     android.view.ViewGroup.LayoutParams.WRAP_CONTENT, px(48)
                 ).apply { marginEnd = px(8) }
@@ -2525,7 +2508,7 @@ class SettingsFragment : Fragment() {
         val group = view.findViewById<View>(R.id.speed_group)
         val row = view.findViewById<android.widget.LinearLayout>(R.id.speed_row)
         val px = { v: Int -> (v * resources.displayMetrics.density).toInt() }
-        val chips = listOf(0.5f to "0.5×", 0.75f to "0.75×", 1f to "Normal", 1.5f to "1.5×", 2f to "2×").map { (value, label) ->
+        val chips = listOf(0.5f to "0.5×", 0.75f to "0.75×", 1f to str(R.string.normal), 1.5f to "1.5×", 2f to "2×").map { (value, label) ->
             val chip = TextView(context).apply {
                 text = label
                 textSize = 18f
@@ -2577,7 +2560,7 @@ class SettingsFragment : Fragment() {
             val birthdays = BirthdayStore.all(context)
             if (birthdays.isEmpty()) {
                 list.addView(TextView(context).apply {
-                    text = "No birthdays yet"
+                    text = str(R.string.no_birthdays_yet)
                     textSize = 16f
                     setTextColor(resources.getColor(R.color.text_secondary, null))
                     setPadding(0, 0, 0, px(12))
@@ -2594,21 +2577,21 @@ class SettingsFragment : Fragment() {
                     minHeight = px(48)
                     setBackgroundResource(R.drawable.bg_settings_tile)
                     isFocusable = true
-                    contentDescription = "${b.name}, ${b.dateLabel}. Select to remove."
+                    contentDescription = str(R.string.select_remove, b.name, b.dateLabel)
                     layoutParams = android.widget.LinearLayout.LayoutParams(
                         android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
                         android.view.ViewGroup.LayoutParams.WRAP_CONTENT
                     ).apply { bottomMargin = px(8) }
                     setOnClickListener {
                         PortalDialog.Builder(context)
-                            .setTitle("Remove ${b.name}'s birthday?")
+                            .setTitle(str(R.string.remove_birthday, b.name))
                             .setDestructive()
                             .setMessage(b.dateLabel)
-                            .setPositiveButton("Remove") { _, _ ->
+                            .setPositiveButton(str(R.string.remove)) { _, _ ->
                                 BirthdayStore.remove(context, b.id)
                                 refresh()
                             }
-                            .setNegativeButton("Cancel", null)
+                            .setNegativeButton(str(R.string.cancel), null)
                             .show()
                     }
                 })
@@ -2617,12 +2600,12 @@ class SettingsFragment : Fragment() {
 
         view.findViewById<TextView>(R.id.opt_add_birthday).setOnClickListener {
             val name = android.widget.EditText(context).apply {
-                hint = "Name"
+                hint = str(R.string.name)
                 setSingleLine(true)
                 setPadding(px(16), px(16), px(16), px(16))
             }
             val monthNames = java.time.Month.values().map {
-                it.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.getDefault())
+                com.portal.tv.text.Dates.month(it.value)
             }
             var month = java.time.LocalDate.now().monthValue
             var day = java.time.LocalDate.now().dayOfMonth
@@ -2651,7 +2634,7 @@ class SettingsFragment : Fragment() {
             }
             monthChip.setOnClickListener {
                 PortalDialog.Builder(context)
-                    .setTitle("Month")
+                    .setTitle(str(R.string.month))
                     .setSingleChoiceItems(monthNames.toTypedArray(), month - 1) { d, which ->
                         month = which + 1
                         day = minOf(day, BirthdayStore.maxDay(month))
@@ -2663,7 +2646,7 @@ class SettingsFragment : Fragment() {
             dayChip.setOnClickListener {
                 val days = (1..BirthdayStore.maxDay(month)).map { it.toString() }.toTypedArray()
                 PortalDialog.Builder(context)
-                    .setTitle("Day")
+                    .setTitle(str(R.string.day))
                     .setSingleChoiceItems(days, day - 1) { d, which ->
                         day = which + 1
                         showDate()
@@ -2686,18 +2669,18 @@ class SettingsFragment : Fragment() {
                 addView(dateRow)
             }
             PortalDialog.Builder(context)
-                .setTitle("Add Birthday")
+                .setTitle(str(R.string.add_birthday))
                 .setView(box)
-                .setPositiveButton("Add") { _, _ ->
+                .setPositiveButton(str(R.string.add)) { _, _ ->
                     val who = name.text.toString().trim()
                     if (who.isEmpty()) {
-                        Toast.makeText(context, "Name can't be empty", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, str(R.string.name_cant_empty), Toast.LENGTH_SHORT).show()
                     } else {
                         BirthdayStore.add(context, who, month, day)
                         refresh()
                     }
                 }
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(str(R.string.cancel), null)
                 .show()
         }
         refresh()
@@ -2747,14 +2730,14 @@ class SettingsFragment : Fragment() {
             add.visibility = View.GONE
             return
         }
-        label.text = "${profile.name}'s reminders"
+        label.text = str(R.string.reminders_3, profile.name)
 
         fun refresh() {
             list.removeAllViews()
             val reminders = com.portal.tv.reminders.ReminderStore.forProfile(context, profile.id)
             if (reminders.isEmpty()) {
                 list.addView(TextView(context).apply {
-                    text = "No reminders yet"
+                    text = str(R.string.no_reminders_yet)
                     textSize = 16f
                     setTextColor(resources.getColor(R.color.text_secondary, null))
                     setPadding(0, 0, 0, px(12))
@@ -2766,7 +2749,7 @@ class SettingsFragment : Fragment() {
             reminders.forEach { r ->
                 val whenText = com.portal.tv.reminders.ReminderLogic.whenLabel(r.atMillis, now) +
                     (if (r.repeat == com.portal.tv.reminders.Reminder.Repeat.NONE) "" else "  ·  " + r.repeat.label.lowercase()) +
-                    (r.source?.let { src -> "  ·  via " + sourceNames.getOrPut(src) { com.portal.tv.extensions.ExtensionRegistry.find(context, src)?.name ?: src } } ?: "")
+                    (r.source?.let { src -> str(R.string.via) + sourceNames.getOrPut(src) { com.portal.tv.extensions.ExtensionRegistry.find(context, src)?.name ?: src } } ?: "")
                 list.addView(TextView(context).apply {
                     text = "${r.title}  ·  $whenText"
                     textSize = 18f
@@ -2777,7 +2760,7 @@ class SettingsFragment : Fragment() {
                     minHeight = px(48)
                     setBackgroundResource(R.drawable.bg_settings_tile)
                     isFocusable = true
-                    contentDescription = "${r.title}, $whenText. Select to change or delete."
+                    contentDescription = str(R.string.select_change_or_delete, r.title, whenText)
                     layoutParams = android.widget.LinearLayout.LayoutParams(
                         android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
                         android.view.ViewGroup.LayoutParams.WRAP_CONTENT
@@ -2802,7 +2785,7 @@ class SettingsFragment : Fragment() {
         missed.setOnClickListener {
             val all = com.portal.tv.reminders.MissedPolicy.values().toList()
             PortalDialog.Builder(context)
-                .setTitle("A reminder that came due while the TV was off")
+                .setTitle(str(R.string.reminder_came_due_while_tv_off))
                 .setSingleChoiceItems(
                     all.map { it.label }.toTypedArray(),
                     all.indexOf(com.portal.tv.reminders.ReminderStore.missedPolicy(context))
@@ -2820,9 +2803,9 @@ class SettingsFragment : Fragment() {
         val adb = "adb shell appops set ${context.packageName} SYSTEM_ALERT_WINDOW allow"
         fun showOverlay() {
             val granted = android.provider.Settings.canDrawOverlays(context)
-            overlay.text = if (granted) "Reminders over apps: On" else "Reminders over apps: Off. Select to allow"
-            overlayHint.text = if (granted) "A card shows on top of whatever app is open."
-            else "Without this a reminder is an ordinary notification, which is easy to miss while watching something."
+            overlay.text = if (granted) str(R.string.reminders_over_apps_on) else str(R.string.reminders_over_apps_off_select_allow)
+            overlayHint.text = if (granted) str(R.string.card_shows_on_top_whatever_app_open)
+            else str(R.string.without_reminder_ordinary_notification)
         }
         overlay.setOnClickListener {
             if (android.provider.Settings.canDrawOverlays(context)) return@setOnClickListener
@@ -2832,8 +2815,8 @@ class SettingsFragment : Fragment() {
             )
             if (intent.resolveActivity(context.packageManager) != null) startActivity(intent)
             else PortalDialog.Builder(context)
-                .setTitle("Allow display over other apps")
-                .setMessage("This TV has no screen for this permission. From a computer, run:\n\n$adb")
+                .setTitle(str(R.string.allow_display_over_other_apps))
+                .setMessage(str(R.string.tv_has_no_screen_for_permission_from, adb))
                 .setPositiveButton("OK", null)
                 .show()
         }
@@ -2879,7 +2862,7 @@ class SettingsFragment : Fragment() {
             }
             if (t.thumbAsset == null) {
                 ring.addView(TextView(context).apply {
-                    text = "Switches\nbetween them"
+                    text = str(R.string.switches_between_them)
                     textSize = 16f
                     setTextColor(resources.getColor(R.color.text_primary, null))
                     gravity = android.view.Gravity.CENTER
@@ -2902,10 +2885,10 @@ class SettingsFragment : Fragment() {
 
     /** "Next: Thanksgiving, Nov 26", or why there is none, for under the Holidays button. */
     private fun holidaysSummaryText(context: android.content.Context): String {
-        if (!BackgroundSettings.getHolidayVideos(context)) return "Off"
+        if (!BackgroundSettings.getHolidayVideos(context)) return str(R.string.off)
         val today = java.time.LocalDate.now()
-        val soon = HolidayStore.load(context).minByOrNull { Holidays.nextDate(it.rule, today) } ?: return "No holidays yet"
-        return "Next: ${soon.name}, ${Holidays.shortDate(Holidays.nextDate(soon.rule, today))}"
+        val soon = HolidayStore.load(context).minByOrNull { Holidays.nextDate(it.rule, today) } ?: return str(R.string.no_holidays_yet)
+        return str(R.string.next_2, soon.name, Holidays.shortDate(Holidays.nextDate(soon.rule, today)))
     }
 
     private fun setupVideoChoices(view: View) {
@@ -2982,12 +2965,12 @@ class SettingsFragment : Fragment() {
             }, android.widget.FrameLayout.LayoutParams(px(150), px(84)))
         }
 
-        val random = buildTile("Random").also { card(it, "A new video\neach day") }
+        val random = buildTile(str(R.string.random)).also { card(it, str(R.string.new_video_each_day)) }
         val inUse = buildTile("")
         val sound = soundBadge(context)
         inUse.ring.addView(sound, android.widget.FrameLayout.LayoutParams(px(22), px(22), android.view.Gravity.TOP or android.view.Gravity.START)
             .apply { setMargins(px(9), px(9), 0, 0) })
-        val select = buildTile("Select").also { card(it, "Browse all\nvideos") }
+        val select = buildTile(str(R.string.select)).also { card(it, str(R.string.browse_all_videos)) }
         var inUseAsset = ""
 
         /** Shows the video in use (today's, when the choice is Random) on the middle tile. */
@@ -2995,10 +2978,10 @@ class SettingsFragment : Fragment() {
             val asset = BackgroundRepository.selectedVideo(context)
             inUseAsset = asset
             val label = BackgroundRepository.availableVideos(context).firstOrNull { it.asset == asset }?.label
-                ?: BackgroundRepository.labelFor(asset)
+                ?: BackgroundRepository.nameFor(asset)
             val today = BackgroundRepository.isRandom(context)
-            inUse.name.text = if (today) "Today: $label" else label
-            inUse.tile.contentDescription = if (today) "Today's video, $label" else label
+            inUse.name.text = if (today) str(R.string.today_2, label) else label
+            inUse.tile.contentDescription = if (today) str(R.string.todays_video, label) else label
             inUse.thumb.setImageDrawable(null)
             sound.visibility = View.GONE
             viewLifecycleOwner.lifecycleScope.launch {
@@ -3061,7 +3044,7 @@ class SettingsFragment : Fragment() {
         val birthdayVideos = BackgroundRepository.birthdayVideos(context)
         val birthdayTiles = addPickerTiles(
             birthdayRow,
-            listOf(PickTile(null, "Automatic", null)) + birthdayVideos.map { PickTile(it.asset, it.label, it.asset) }
+            listOf(PickTile(null, str(R.string.automatic), null)) + birthdayVideos.map { PickTile(it.asset, it.label, it.asset) }
         )
         fun styleBirthdayVideos() {
             birthdayGroup.visibility = if (birthdayVideos.size > 1 && !com.portal.tv.repo.ProfileManager.isActiveKids(context))

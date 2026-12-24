@@ -1,5 +1,8 @@
 package com.portal.tv.extensions
 
+import com.portal.tv.R
+import com.portal.tv.text.str
+
 /**
  * The rules a signed catalog must meet on top of its signature. A signature says who published a file, not that it is
  * current, so the catalog also says how new it is (`serial`) and how long it may be relied on (`expires`).
@@ -53,9 +56,9 @@ object CatalogPolicy {
 
     /** Why a signed catalog can't be used, in words for the person, or null if it meets the rules. */
     fun check(catalog: Catalog, nowMs: Long): String? = when {
-        catalog.serial < MIN_SERIAL -> "The catalog has no serial number, or an old one, so it was not used."
-        catalog.expiresAtMs <= 0 -> "The catalog has no expiry date, so it was not used."
-        catalog.expiresAtMs - nowMs > MAX_VALIDITY_DAYS * DAY_MS -> "The catalog's expiry date is more than a year away, so it was not used."
+        catalog.serial < MIN_SERIAL -> str(R.string.catalog_has_no_serial_number_or_old_one)
+        catalog.expiresAtMs <= 0 -> str(R.string.catalog_has_no_expiry_date_not_used)
+        catalog.expiresAtMs - nowMs > MAX_VALIDITY_DAYS * DAY_MS -> str(R.string.catalogs_expiry_date_more_than_year_away)
         else -> null
     }
 }

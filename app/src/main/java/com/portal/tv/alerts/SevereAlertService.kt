@@ -23,6 +23,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import com.portal.tv.R
 import com.portal.tv.repo.WeatherAlerts
+import com.portal.tv.text.str
 import com.portal.tv.ui.AlertStyle
 import com.portal.tv.weather.WeatherAlert
 import kotlinx.coroutines.CoroutineScope
@@ -152,12 +153,12 @@ class SevereAlertService : Service() {
     private fun notification(): Notification {
         val manager = getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL, "Severe weather alerts", NotificationManager.IMPORTANCE_MIN)
+            NotificationChannel(CHANNEL, str(R.string.severe_weather_alerts), NotificationManager.IMPORTANCE_MIN)
         )
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle("Portal is watching for severe weather")
-            .setContentText("A banner shows over your app if a severe alert is issued")
+            .setContentTitle(str(R.string.portal_watching_for_severe_weather))
+            .setContentText(str(R.string.banner_shows_over_your_app_if_severe))
             .setOngoing(true)
             .build()
     }

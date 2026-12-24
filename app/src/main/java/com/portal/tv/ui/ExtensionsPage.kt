@@ -25,6 +25,8 @@ import com.portal.tv.extensions.ExtensionRegistry
 import com.portal.tv.extensions.ExtensionState
 import com.portal.tv.extensions.ManifestParser
 import com.portal.tv.repo.ParentPin
+import com.portal.tv.text.str
+import com.portal.tv.text.strCount
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -77,7 +79,7 @@ class ExtensionsPage(
             catalog = withContext(Dispatchers.IO) { CatalogClient.cachedCatalog(context) }
             refresh(packageName)
             if (ext != null) showDetail(ext)
-            else Toast.makeText(context, "It isn't an extension Portal can use", Toast.LENGTH_SHORT).show()
+            else Toast.makeText(context, str(R.string.isnt_extension_portal_can_use), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -86,7 +88,7 @@ class ExtensionsPage(
         renderRows(all, focusPackage)
         renderKidsBackground(all)
         list.addView(TextView(context).apply {
-            text = "Browse extensions"
+            text = str(R.string.browse_extensions)
             textSize = 18f
             typeface = context.resources.getFont(R.font.inter)
             setTextColor(context.resources.getColor(R.color.text_primary, null))
@@ -95,7 +97,7 @@ class ExtensionsPage(
             minHeight = px(48)
             setBackgroundResource(R.drawable.bg_settings_tile)
             isFocusable = true
-            contentDescription = "Browse extensions in the catalog. Select to open."
+            contentDescription = str(R.string.browse_extensions_in_catalog_select_open)
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
                 .apply { topMargin = px(16) }
             setOnClickListener { onBrowse() }
@@ -112,13 +114,13 @@ class ExtensionsPage(
         val kids = com.portal.tv.repo.ProfileManager.getAll(context).filter { it.isKids }
         if (kids.isEmpty()) return
         list.addView(TextView(context).apply {
-            text = "Kids and animated backgrounds"
+            text = str(R.string.kids_and_animated_backgrounds)
             textSize = 16f
             setTextColor(context.resources.getColor(R.color.text_secondary, null))
             setPadding(0, px(18), 0, px(2))
         })
         list.addView(TextView(context).apply {
-            text = "A kid can choose an extension's animated background only if you turn it on for them here."
+            text = str(R.string.kid_can_choose_extensions_animated)
             textSize = 14f
             setTextColor(context.resources.getColor(R.color.text_secondary, null))
             setPadding(0, 0, 0, px(8))
@@ -142,7 +144,7 @@ class ExtensionsPage(
                 setTextColor(context.resources.getColor(R.color.text_primary, null))
                 layoutParams = LinearLayout.LayoutParams(px(210), ViewGroup.LayoutParams.WRAP_CONTENT)
             })
-            listOf("Off" to false, "On" to true).forEach { (label, on) ->
+            listOf(str(R.string.off) to false, str(R.string.on) to true).forEach { (label, on) ->
                 val tile = TextView(context).apply {
                     text = label
                     textSize = 17f
@@ -151,7 +153,7 @@ class ExtensionsPage(
                     setPadding(px(20), 0, px(20), 0)
                     minHeight = px(44)
                     isFocusable = true
-                    contentDescription = "${kid.name}: animated background $label. Select to change."
+                    contentDescription = str(R.string.animated_background_select_change, kid.name, label)
                     layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = px(8) }
                     setOnClickListener {
                         if (com.portal.tv.settings.BackgroundSettings.kidCanPickExtension(context, kid.id) == on) return@setOnClickListener
@@ -172,7 +174,7 @@ class ExtensionsPage(
     private fun renderRows(all: List<Extension>, focusPackage: String?) {
         if (all.isEmpty()) {
             list.addView(TextView(context).apply {
-                text = "No extensions installed"
+                text = str(R.string.no_extensions_installed)
                 textSize = 16f
                 setTextColor(context.resources.getColor(R.color.text_secondary, null))
                 setPadding(0, 0, 0, px(12))
@@ -187,8 +189,8 @@ class ExtensionsPage(
             if (level == ExtensionLabels.PermissionLevel.NONE) anyNone = true
             if (level == ExtensionLabels.PermissionLevel.PARTIAL) anyPartial = true
             val permissionNote = when (level) {
-                ExtensionLabels.PermissionLevel.NONE -> " Nothing it asks for is allowed yet."
-                ExtensionLabels.PermissionLevel.PARTIAL -> " Only ${ext.granted.count { it in asked }} of the ${asked.size} things it asks for are allowed."
+                ExtensionLabels.PermissionLevel.NONE -> str(R.string.nothing_asks_for_allowed_yet)
+                ExtensionLabels.PermissionLevel.PARTIAL -> str(R.string.only_things_asks_for_allowed, ext.granted.count { it in asked }, asked.size)
                 else -> ""
             }
             // Columns that line up from one row to the next: its picture, its name, its version, what is allowed, and what needs attention.
@@ -200,7 +202,7 @@ class ExtensionsPage(
                 setBackgroundResource(R.drawable.bg_settings_tile)
                 isFocusable = true
                 isClickable = true
-                contentDescription = "${ext.name}, ${ExtensionLabels.status(ext.state, ext.granted)}.$permissionNote Select for details."
+                contentDescription = str(R.string.select_for_details, ext.name, ExtensionLabels.status(ext.state, ext.granted), permissionNote)
                 layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
                     .apply { bottomMargin = px(8) }
                 setOnClickListener { showDetail(ext) }
@@ -237,8 +239,8 @@ class ExtensionsPage(
                 layoutParams = LinearLayout.LayoutParams(px(24), px(24)).apply { marginEnd = px(14) }
             })
             val note = when {
-                ext.state == ExtensionState.REVOKED -> "Withdrawn"
-                updates.containsKey(ext.packageName) -> "Update available"
+                ext.state == ExtensionState.REVOKED -> str(R.string.withdrawn)
+                updates.containsKey(ext.packageName) -> str(R.string.update_available)
                 else -> ""
             }
             if (note.isNotEmpty()) row.addView(cell(note, 150, if (ext.state == ExtensionState.REVOKED) Color.rgb(255, 120, 120) else Color.rgb(140, 230, 160), 15f))
@@ -247,8 +249,8 @@ class ExtensionsPage(
         }
         // Said once, in words, so the shields mean something at a glance. One short line each, because the list is only as wide as its rows.
         listOfNotNull(
-            if (anyNone) "Solid shield: nothing it asks for is allowed yet" else null,
-            if (anyPartial) "Half shield: only some of what it asks for is allowed" else null
+            if (anyNone) str(R.string.solid_shield_nothing_asks_for_allowed_yet) else null,
+            if (anyPartial) str(R.string.half_shield_only_some_what_asks_for) else null
         ).forEach { line ->
             list.addView(TextView(context).apply {
                 text = line
@@ -275,12 +277,12 @@ class ExtensionsPage(
             orientation = LinearLayout.VERTICAL
             setPadding(px(24), px(4), px(24), px(8))
         }
-        ext.versionName?.let { box.addView(text("Version $it" + (updates[ext.packageName]?.let { n -> "  ·  $n is available" } ?: ""), 15f, soft)) }
+        ext.versionName?.let { box.addView(text(str(R.string.version, it) + (updates[ext.packageName]?.let { n -> str(R.string.available, n) } ?: ""), 15f, soft)) }
         var shown: PortalDialog? = null
         // Its own settings screen is what people come here for most, so the button is first, not down at the bottom.
         if (manifest != null && ext.state != ExtensionState.REVOKED && Capability.SETTINGS in ext.granted && ext.settingsActivity != null) {
             box.addView(TextView(context).apply {
-                text = "Open ${ext.name} settings"
+                text = str(R.string.open_settings, ext.name)
                 textSize = 18f
                 typeface = context.resources.getFont(R.font.inter)
                 setTextColor(Color.WHITE)
@@ -294,7 +296,7 @@ class ExtensionsPage(
         }
         updates[ext.packageName]?.let { newer ->
             box.addView(TextView(context).apply {
-                text = "Update to $newer"
+                text = str(R.string.update_3, newer)
                 textSize = 18f
                 typeface = context.resources.getFont(R.font.inter)
                 setTextColor(Color.WHITE)
@@ -303,7 +305,7 @@ class ExtensionsPage(
                 isFocusable = true
                 isClickable = true
                 layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = px(12); bottomMargin = px(8) }
-                contentDescription = "Update ${ext.name} to $newer. Select to open the catalog."
+                contentDescription = str(R.string.update_select_open_catalog, ext.name, newer)
                 setOnClickListener { shown?.dismiss(); onBrowse() }
             })
         }
@@ -314,17 +316,16 @@ class ExtensionsPage(
         val unlisted = !ext.madeByPortal && listing != null && listing != com.portal.tv.extensions.Listing.LISTED
         if (ext.state != ExtensionState.REVOKED) {
             if (verified) {
-                box.addView(text("✔  Verified" + if (ext.madeByPortal) "  ·  Made by Portal" else "", 15f, Color.rgb(140, 230, 160)))
+                box.addView(text(str(R.string.verified) + if (ext.madeByPortal) str(R.string.made_by_portal) else "", 15f, Color.rgb(140, 230, 160)))
             } else if (unlisted) {
-                box.addView(text("⚠  Not verified", 15f, Color.rgb(255, 200, 100)))
+                box.addView(text(str(R.string.not_verified), 15f, Color.rgb(255, 200, 100)))
                 box.addView(text(
-                    (if (listing == com.portal.tv.extensions.Listing.LISTED_BUT_SIGNED_BY_OTHER) "It is in the catalog, but signed by someone else, so it isn't the one listed. " else "It isn't in the catalog. ") +
-                        "Nobody has looked at it. Anything it can do, it can do on your TV and in front of your family. " +
-                        "Only allow it if you got it from someone you trust.",
+                    (if (listing == com.portal.tv.extensions.Listing.LISTED_BUT_SIGNED_BY_OTHER) str(R.string.in_catalog_but_signed_by_someone_else_2) else str(R.string.isnt_in_catalog)) +
+                        str(R.string.nobody_has_looked_at_anything_can_do_can),
                     14f, Color.rgb(255, 200, 100)
                 ).apply { setPadding(0, px(4), 0, 0) })
             } else {
-                box.addView(text("Not checked yet. Open Browse extensions once to check it.", 14f, soft))
+                box.addView(text(str(R.string.not_checked_yet_open_browse_extensions), 14f, soft))
             }
         }
         box.addView(View(context), LinearLayout.LayoutParams(1, px(8)))
@@ -337,40 +338,41 @@ class ExtensionsPage(
         }
         box.addView(text(ExtensionLabels.status(ext.state, ext.granted), 17f, statusColor))
         if (ext.state == ExtensionState.NOT_ALLOWED && ext.parsed is ManifestParser.Result.Ok) {
-            box.addView(text("Nothing is turned on yet. Choose what it can do below, then Save.", 14f, soft))
+            box.addView(text(str(R.string.nothing_turned_on_yet_choose_what_can_do), 14f, soft))
         }
         if (ext.state == ExtensionState.REVOKED) {
             box.addView(text(
-                "\n" + (ext.revokedReason?.let { "Reason given: $it" } ?: "No reason was given.") +
-                    "\n\nIt has been switched off and what you allowed has been forgotten. Uninstall it below.",
+                "\n" + (ext.revokedReason?.let { str(R.string.reason_given, it) } ?: str(R.string.no_reason_given)) +
+                    str(R.string.has_been_switched_off_and_what_you),
                 16f, Color.rgb(255, 120, 120)
             ))
         }
 
         when (val parsed = ext.parsed) {
             is ManifestParser.Result.Invalid -> box.addView(text("\n" + parsed.reason, 16f, soft))
-            is ManifestParser.Result.NeedsNewerPortal -> box.addView(text("\nIt needs a newer version of Portal than this one. Update Portal, then look again.", 16f, soft))
+            is ManifestParser.Result.NeedsNewerPortal -> box.addView(text(str(R.string.needs_newer_version_portal_than_one), 16f, soft))
             is ManifestParser.Result.Ok -> if (ext.state == ExtensionState.REVOKED) {
                 // Nothing to allow: it is off. Only Uninstall is left.
             } else {
                 if (ext.state == ExtensionState.SIGNER_CHANGED) {
-                    box.addView(text("\nThis app was allowed before, but it is now signed by someone else. Only allow it again if you expect that.", 15f, Color.rgb(255, 200, 100)))
+                    box.addView(text(str(R.string.app_allowed_before_but_now_signed_by), 15f, Color.rgb(255, 200, 100)))
                 }
                 val shown = parsed.manifest.items
                 if (shown.isNotEmpty()) {
-                    box.addView(text("\nIt would put on your home screen:", 16f, soft).apply { setPadding(0, 0, 0, px(4)) })
+                    box.addView(text(str(R.string.would_put_on_your_home_screen), 16f, soft).apply { setPadding(0, 0, 0, px(4)) })
                     shown.forEach { item ->
-                        val kind = if (item.isButton) "button" else "text"
-                        box.addView(text("•  \"${item.text}\" ($kind, ${item.area.title})", 15f, Color.WHITE).apply { setPadding(px(8), 0, 0, px(2)) })
+                        val kind = if (item.isButton) str(R.string.button) else str(R.string.text)
+                        val area = if (item.area == com.portal.tv.extensions.ItemArea.BAR) str(R.string.top_bar) else str(R.string.area_under_time_and_weather)
+                        box.addView(text("•  \"${item.text}\" ($kind, $area)", 15f, Color.WHITE).apply { setPadding(px(8), 0, 0, px(2)) })
                     }
                 }
-                box.addView(text("\nAllow it to:", 16f, soft).apply { setPadding(0, 0, 0, px(6)) })
+                box.addView(text(str(R.string.allow_3), 16f, soft).apply { setPadding(0, 0, 0, px(6)) })
                 val all = parsed.manifest.capabilities
                 val redraws = mutableListOf<() -> Unit>()
                 if (all.size > 1) {
                     // One press turns everything on, or, when everything is on, everything off.
                     val toggle = TextView(context)
-                    fun label() { toggle.text = if (chosen.containsAll(all)) "Deselect all" else "Select all" }
+                    fun label() { toggle.text = if (chosen.containsAll(all)) str(R.string.deselect_all) else str(R.string.select_all) }
                     toggle.apply {
                         textSize = 17f
                         typeface = context.resources.getFont(R.font.inter)
@@ -411,7 +413,7 @@ class ExtensionsPage(
                     box.addView(row)
                 }
                 if (parsed.manifest.unknownCapabilities.isNotEmpty()) {
-                    box.addView(text("It also asks for things this Portal doesn't know, which are never allowed: " + parsed.manifest.unknownCapabilities.joinToString(", "), 14f, soft))
+                    box.addView(text(str(R.string.also_asks_for_things_portal_doesnt_know) + parsed.manifest.unknownCapabilities.joinToString(", "), 14f, soft))
                 }
             }
         }
@@ -423,7 +425,7 @@ class ExtensionsPage(
         }.getOrDefault(true)
         if (!system) {
             box.addView(TextView(context).apply {
-                text = "Uninstall this extension"
+                text = str(R.string.uninstall_extension)
                 textSize = 18f
                 typeface = context.resources.getFont(R.font.inter)
                 setTextColor(Color.rgb(255, 140, 140))
@@ -456,18 +458,17 @@ class ExtensionsPage(
             .setTitle(ext.name)
             .setView(box)
             .setBodyMaxHeightFraction(0.62f)
-            .setNegativeButton(if (manifest == null || ext.state == ExtensionState.REVOKED) "Close" else "Cancel", null)
+            .setNegativeButton(if (manifest == null || ext.state == ExtensionState.REVOKED) str(R.string.close) else str(R.string.cancel), null)
         if (manifest != null && ext.state != ExtensionState.REVOKED) {
-            builder.setPositiveButton("Save") { _, _ ->
+            builder.setPositiveButton(str(R.string.save)) { _, _ ->
                 val adding = chosen.any { it !in ext.granted }
                 if (unlisted && adding) {
                     // Something new is being turned on for an extension nobody has looked at: ask once more, plainly.
                     PortalDialog.Builder(context)
-                        .setTitle("Allow ${ext.name}?")
-                        .setMessage("It isn't in the catalog, so nobody has looked at it. You are about to allow ${chosen.size} thing" +
-                            "${if (chosen.size == 1) "" else "s"}. Only go on if you trust where it came from.")
-                        .setPositiveButton("Allow") { _, _ -> withPin { save(ext, chosen) } }
-                        .setNegativeButton("Cancel", null)
+                        .setTitle(str(R.string.allow_2, ext.name))
+                        .setMessage(strCount(R.plurals.isnt_in_catalog_nobody_has_looked_at_you, chosen.size, chosen.size))
+                        .setPositiveButton(str(R.string.allow)) { _, _ -> withPin { save(ext, chosen) } }
+                        .setNegativeButton(str(R.string.cancel), null)
                         .show()
                 } else {
                     withPin { save(ext, chosen) }
@@ -480,7 +481,7 @@ class ExtensionsPage(
     private fun save(ext: Extension, capabilities: Set<String>) {
         // What is saved is checked against what was on this page: if the app was replaced meanwhile, nothing is saved.
         if (!ExtensionRegistry.allow(context, ext.packageName, capabilities, ext.signer, ext.manifest?.capabilities, checkShown = true)) {
-            Toast.makeText(context, "That extension changed, or can't be changed right now. Open it again to see it as it is now", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, str(R.string.extension_changed_or_cant_changed_right), Toast.LENGTH_LONG).show()
         }
         refresh(ext.packageName)
     }
@@ -490,22 +491,22 @@ class ExtensionsPage(
         // Checked again now, in case it changed since this page was drawn.
         val now = ExtensionRegistry.find(context, ext.packageName)
         if (now == null || Capability.SETTINGS !in now.granted || now.settingsActivity != activity) {
-            Toast.makeText(context, "Its settings aren't available any more", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, str(R.string.its_settings_arent_available_any_more), Toast.LENGTH_SHORT).show()
             refresh()
             return
         }
         runCatching {
             startActivity(Intent(Intent.ACTION_MAIN).setComponent(ComponentName(ext.packageName, activity)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        }.onFailure { Toast.makeText(context, "Couldn't open its settings", Toast.LENGTH_SHORT).show() }
+        }.onFailure { Toast.makeText(context, str(R.string.couldnt_open_its_settings), Toast.LENGTH_SHORT).show() }
     }
 
     /** Runs [action] now, or after the parent PIN is entered if one is set. */
     private fun withPin(action: () -> Unit) {
-        if (ParentPin.isSet(context)) PinDialogs.verify(context, "Parent PIN to change extensions") { action() }
+        if (ParentPin.isSet(context)) PinDialogs.verify(context, str(R.string.parent_pin_change_extensions)) { action() }
         // With no PIN, anyone using an adult profile could allow things. Like a kid's settings, a PIN is set first.
         else PinDialogs.create(
             context,
-            message = "A parent PIN is needed to change what extensions can do. ${ParentPin.MIN_LENGTH} digits.",
+            message = str(R.string.parent_pin_needed_change_what_extensions, ParentPin.MIN_LENGTH),
             onSet = action
         )
     }

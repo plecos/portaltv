@@ -1,15 +1,19 @@
 package com.portal.tv.search
 
+import com.portal.tv.R
+import com.portal.tv.text.str
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
 
 /** Which service answers the model's web searches. */
-enum class WebProvider(val label: String) {
-    OFF("Off"),
-    SEARXNG("SearXNG (your own)"),
-    BRAVE("Brave Search")
+enum class WebProvider(private val labelRes: Int) {
+    OFF(R.string.off),
+    SEARXNG(R.string.searxng_your_own),
+    BRAVE(R.string.brave_search);
+
+    val label: String get() = str(labelRes)
 }
 
 data class SearchResult(val title: String, val url: String, val snippet: String)
@@ -40,7 +44,7 @@ object WebSearch {
     fun search(provider: WebProvider, query: String, searxngBase: String, braveKey: String?): List<SearchResult> {
         val q = URLEncoder.encode(query.trim(), "UTF-8")
         return when (provider) {
-            WebProvider.OFF -> throw SearchException("Web search is off")
+            WebProvider.OFF -> throw SearchException(str(R.string.web_search_off))
             WebProvider.SEARXNG ->
                 parseSearxng(get("${searxngBase.trim().trimEnd('/')}/search?q=$q&format=json", emptyMap()))
             WebProvider.BRAVE -> parseBrave(
@@ -59,17 +63,17 @@ object WebSearch {
             headers.forEach { (k, v) -> connection.setRequestProperty(k, v) }
             val code = connection.responseCode
             when {
-                code == 401 || code == 403 -> throw SearchException("The search service refused the request ($code)")
-                code == 429 -> throw SearchException("The search service is busy. Try again in a moment")
-                code !in 200..299 -> throw SearchException("The search service answered with error $code")
+                code == 401 || code == 403 -> throw SearchException(str(R.string.search_service_refused_request, code))
+                code == 429 -> throw SearchException(str(R.string.search_service_busy_try_again_in_moment))
+                code !in 200..299 -> throw SearchException(str(R.string.search_service_answered_with_error, code))
             }
             connection.inputStream.bufferedReader().readText()
         } catch (e: SearchException) {
             throw e
         } catch (e: java.net.SocketTimeoutException) {
-            throw SearchException("The search service took too long")
+            throw SearchException(str(R.string.search_service_took_too_long))
         } catch (e: java.io.IOException) {
-            throw SearchException("Couldn't reach the search service")
+            throw SearchException(str(R.string.couldnt_reach_search_service))
         } finally {
             connection.disconnect()
         }

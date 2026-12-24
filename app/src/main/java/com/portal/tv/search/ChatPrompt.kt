@@ -33,15 +33,20 @@ object ChatPrompt {
     fun nowLine(now: java.time.ZonedDateTime): String =
         " The current date and time is ${now.format(NOW_FORMAT)}."
 
+    /** The line that tells the model which [language] the TV is in; empty for English, which it answers in anyway. */
+    fun languageLine(language: String?): String =
+        if (language == null) "" else " The TV is set to $language. Answer in $language unless the user writes in another language."
+
     /**
      * The system prompt (with [summary] of any earlier, compacted conversation) followed by the
      * messages of [history], oldest first. Keeping the request small is [Compaction]'s job.
      */
     fun build(
         history: List<ChatMessage>, isKid: Boolean, summary: String? = null, toolNote: String = "",
-        now: java.time.ZonedDateTime? = java.time.ZonedDateTime.now()
+        now: java.time.ZonedDateTime? = java.time.ZonedDateTime.now(),
+        language: String? = null
     ): List<ChatMessage> {
-        val system = systemPrompt(isKid) + (now?.let { nowLine(it) } ?: "") + toolNote +
+        val system = systemPrompt(isKid) + languageLine(language) + (now?.let { nowLine(it) } ?: "") + toolNote +
             if (summary.isNullOrBlank()) "" else "\n\nSummary of the earlier conversation:\n$summary"
         return listOf(ChatMessage("system", system)) + history
     }

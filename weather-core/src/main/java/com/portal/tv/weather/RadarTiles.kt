@@ -1,11 +1,13 @@
 package com.portal.tv.weather
 
+import com.portal.tv.text.str
 import org.json.JSONObject
 import kotlin.math.PI
 import kotlin.math.atan
 import kotlin.math.ln
 import kotlin.math.sin
 import kotlin.math.sinh
+import net.getportaltv.weather.core.R
 
 /**
  * The map arithmetic and address formats behind the radar card. Free of Android types so it can be
@@ -97,12 +99,14 @@ object RadarTiles {
      * The maps the radar can sit on, all Esri's keyless tiles. The dark and light grey ones have a
      * separate [reference] layer of place names, drawn over the rain; the others carry their own.
      */
-    enum class MapStyle(val label: String, val service: String, val reference: String?, val credit: String) {
-        DARK("Dark", "Canvas/World_Dark_Gray_Base", "Canvas/World_Dark_Gray_Reference", "Esri, HERE, Garmin, OpenStreetMap contributors"),
-        LIGHT("Light", "Canvas/World_Light_Gray_Base", "Canvas/World_Light_Gray_Reference", "Esri, HERE, Garmin, OpenStreetMap contributors"),
-        SATELLITE("Satellite", "World_Imagery", null, "Esri, Maxar, Earthstar Geographics"),
-        STREETS("Streets", "World_Street_Map", null, "Esri, HERE, Garmin, OpenStreetMap contributors"),
-        TOPO("Topo", "World_Topo_Map", null, "Esri, HERE, Garmin, USGS, NGA, OpenStreetMap contributors");
+    enum class MapStyle(private val labelRes: Int, val service: String, val reference: String?, val credit: String) {
+        DARK(R.string.core_dark, "Canvas/World_Dark_Gray_Base", "Canvas/World_Dark_Gray_Reference", "Esri, HERE, Garmin, OpenStreetMap contributors"),
+        LIGHT(R.string.core_light, "Canvas/World_Light_Gray_Base", "Canvas/World_Light_Gray_Reference", "Esri, HERE, Garmin, OpenStreetMap contributors"),
+        SATELLITE(R.string.core_satellite, "World_Imagery", null, "Esri, Maxar, Earthstar Geographics"),
+        STREETS(R.string.core_streets, "World_Street_Map", null, "Esri, HERE, Garmin, OpenStreetMap contributors"),
+        TOPO(R.string.core_topo, "World_Topo_Map", null, "Esri, HERE, Garmin, USGS, NGA, OpenStreetMap contributors");
+
+        val label: String get() = str(labelRes)
 
         /** The next style in the list, wrapping round. */
         fun next() = entries[(ordinal + 1) % entries.size]

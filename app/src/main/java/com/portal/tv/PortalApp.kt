@@ -8,8 +8,14 @@ import android.content.IntentFilter
 import android.os.PowerManager
 import com.portal.tv.repo.ParentUnlock
 import com.portal.tv.repo.Standby
+import com.portal.tv.text.Strings
 
 class PortalApp : Application() {
+
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(base)
+        Strings.use(this)
+    }
 
     override fun onCreate() {
         super.onCreate()

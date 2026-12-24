@@ -26,6 +26,7 @@ import com.portal.tv.R
 import com.portal.tv.adb.SelfSetup
 import com.portal.tv.repo.Onboarding
 import com.portal.tv.repo.WeatherRepository
+import com.portal.tv.text.str
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -301,7 +302,7 @@ class OnboardingFragment : Fragment() {
             if (waitingInstallPermission) {
                 waitingInstallPermission = false
                 if (com.portal.tv.extensions.CatalogInstaller.canInstall(requireContext())) { installWeather(); return }
-                note = "Portal still isn't allowed to install apps. Choose Install to try again, or Skip."
+                note = str(R.string.portal_still_isnt_allowed_install_apps)
             }
         }
         if (::primary.isInitialized) render()
@@ -376,7 +377,7 @@ class OnboardingFragment : Fragment() {
 
     private fun render() {
         val numbered = shown.filter { it != Step.WELCOME && it != Step.READY }
-        stepText.text = if (step in numbered) "STEP ${numbered.indexOf(step) + 1} OF ${numbered.size}" else ""
+        stepText.text = if (step in numbered) str(R.string.step, numbered.indexOf(step) + 1, numbered.size) else ""
         secondary.visibility = View.GONE
         qr.visibility = View.GONE
         // The last page needs the room for how to support Portal, and there is nothing left to count.
@@ -390,34 +391,32 @@ class OnboardingFragment : Fragment() {
 
         when (step) {
             Step.WELCOME -> {
-                title.text = "Welcome to Portal"
-                body.text = "A few quick steps to get your TV ready, then you'll create your first profile."
-                primary.text = "Get started"
+                title.text = str(R.string.welcome_portal)
+                body.text = str(R.string.few_quick_steps_get_your_tv_ready_then)
+                primary.text = str(R.string.get_started)
             }
             Step.DEVMODE -> {
-                title.text = "Turn on developer options"
-                body.text = "Portal needs this once, to finish setting up your TV for you. It says exactly what it will change, " +
-                    "and asks, before it changes anything. Open About, then select Build seven times. Press Back to return here."
+                title.text = str(R.string.turn_on_developer_options)
+                body.text = str(R.string.portal_needs_once_finish_setting_up_your)
                 good = devModeOn()
-                statusText = if (devModeOn()) "Developer options are on" else "Developer options are off"
-                val stuck = "Couldn't turn them on? Continue anyway, and Portal will try."
+                statusText = if (devModeOn()) str(R.string.developer_options_on) else str(R.string.developer_options_off)
+                val stuck = str(R.string.couldnt_turn_them_on_continue_anyway_and)
                 if (!devModeOn() && done) note = stuck else if (note == stuck) note = ""
-                primary.text = if (done) "Continue" else "Open About"
+                primary.text = if (done) str(R.string.continue_text) else str(R.string.open_about)
                 if (!done) offerNotNow()
             }
             Step.DEBUGGING -> {
-                title.text = "Turn on Wireless debugging"
-                body.text = "In Developer options, turn on Wireless debugging. Portal only uses it to finish this " +
-                    "setup, and you can turn it off afterwards. Press Back to return here."
+                title.text = str(R.string.turn_on_wireless_debugging)
+                body.text = str(R.string.in_developer_options_turn_on_wireless)
                 good = wirelessDebuggingOn()
-                statusText = if (wirelessDebuggingOn()) "Wireless debugging is on" else "Wireless debugging is off"
-                val stuck = "Not available? Wireless debugging needs a Wi-Fi connection. Continue anyway, and Portal will try."
+                statusText = if (wirelessDebuggingOn()) str(R.string.wireless_debugging_on) else str(R.string.wireless_debugging_off)
+                val stuck = str(R.string.not_available_wireless_debugging_needs_wi)
                 if (!wirelessDebuggingOn() && done) note = stuck else if (note == stuck) note = ""
-                primary.text = if (done) "Continue" else "Open Developer options"
+                primary.text = if (done) str(R.string.continue_text) else str(R.string.open_developer_options)
                 if (!done) offerNotNow()
             }
             Step.CONNECT -> {
-                title.text = "Let Portal set up your TV"
+                title.text = str(R.string.let_portal_set_up_your_tv)
                 // What Portal does over the debug connection, said in full before it connects (Google Play requires this).
                 // The full list until the person chooses; once connecting (or after), a one-line reminder leaves room for what
                 // happened and the buttons. Left-aligned and a little smaller than the other pages, so it fits.
@@ -425,160 +424,143 @@ class OnboardingFragment : Fragment() {
                 if (choosing) {
                     body.textSize = 17f
                     body.gravity = android.view.Gravity.START
-                    body.text = "Portal connects to this TV's own debugging service. The connection stays inside the TV; nothing " +
-                        "goes over the internet. Over it, Portal will:\n" +
-                        "\u2022  turn off the TV's own home screen and make Portal the home app\n" +
-                        "\u2022  let Portal show alerts over other apps and use the microphone for voice search\n" +
-                        "\u2022  make Portal the TV's screen saver, and let it change when the screen saver starts\n" +
-                        "You can undo all of it from Settings, System, Restore the TV's own home screen. If the TV asks to allow " +
-                        "debugging, choose Always allow."
+                    body.text = str(R.string.portal_connects_tvs_own_debugging_service)
                 } else {
-                    body.text = "Portal sets up this TV over its own debugging service, which stays inside the TV. You can undo it " +
-                        "from Settings, System, Restore the TV's own home screen."
+                    body.text = str(R.string.portal_sets_up_tv_over_its_own_debugging)
                 }
                 when {
                     allSet() -> {
                         good = true
-                        statusText = "Done. Portal is your home screen, with alerts and voice search allowed."
-                        note = "You can turn Wireless debugging off now."
-                        primary.text = "Continue"
+                        statusText = str(R.string.done_portal_your_home_screen_with_alerts)
+                        note = str(R.string.you_can_turn_wireless_debugging_off_now)
+                        primary.text = str(R.string.continue_text)
                     }
                     connect == Connect.WORKING -> {
                         statusText = connectMessage
-                        primary.text = "Working…"
+                        primary.text = str(R.string.working)
                     }
                     connect == Connect.FAILED -> {
                         good = false
                         statusText = connectMessage
-                        primary.text = "Try again"
-                        secondary.text = "Set up another way"
+                        primary.text = str(R.string.try_again_2)
+                        secondary.text = str(R.string.set_up_another_way)
                         secondary.visibility = View.VISIBLE
                     }
                     connect == Connect.DONE -> {
                         statusText = connectMessage
-                        primary.text = "Continue"
+                        primary.text = str(R.string.continue_text)
                     }
-                    answered.contains(Step.CONNECT) -> primary.text = "Continue"
+                    answered.contains(Step.CONNECT) -> primary.text = str(R.string.continue_text)
                     else -> {
-                        primary.text = "Set up my TV"
+                        primary.text = str(R.string.set_up_my_tv)
                         // Saying no is a real choice: the steps after this one ask for each permission in turn.
-                        secondary.text = "Not now"
+                        secondary.text = str(R.string.not_now)
                         secondary.visibility = View.VISIBLE
                     }
                 }
             }
             Step.HOME -> {
-                title.text = "Make Portal your home screen"
-                body.text = "So the Home button on your remote opens Portal."
+                title.text = str(R.string.make_portal_your_home_screen)
+                body.text = str(R.string.home_button_on_your_remote_opens_portal)
                 when {
-                    roleHeld() && !stockLauncherOn() -> { good = true; statusText = "Portal is your home screen" }
+                    roleHeld() && !stockLauncherOn() -> { good = true; statusText = str(R.string.portal_your_home_screen) }
                     roleHeld() -> {
                         good = false
-                        statusText = "Portal is set, but the TV's own launcher still answers the Home button. " +
-                            "To finish, run scripts/install.sh from a computer."
+                        statusText = str(R.string.portal_set_but_tvs_own_launcher_still)
                     }
-                    else -> { good = false; statusText = "Not your home screen yet" }
+                    else -> { good = false; statusText = str(R.string.not_your_home_screen_yet) }
                 }
-                primary.text = if (done) "Continue" else "Set as home screen"
+                primary.text = if (done) str(R.string.continue_text) else str(R.string.set_as_home_screen)
             }
             Step.OVERLAY -> {
-                title.text = "Show alerts over other apps"
-                body.text = "Severe weather warnings and kids' time limits appear on top of whatever app is open."
+                title.text = str(R.string.show_alerts_over_other_apps)
+                body.text = str(R.string.severe_weather_warnings_and_kids_time)
                 good = canOverlay()
-                statusText = if (canOverlay()) "Allowed" else "Not allowed yet"
-                primary.text = if (done) "Continue" else "Allow"
+                statusText = if (canOverlay()) str(R.string.allowed_2) else str(R.string.not_allowed_yet)
+                primary.text = if (done) str(R.string.continue_text) else str(R.string.allow)
             }
             Step.MIC -> {
-                title.text = "Voice search"
-                body.text = "Lets you speak to Portal's search with the microphone on your remote."
+                title.text = str(R.string.voice_search)
+                body.text = str(R.string.lets_you_speak_portals_search_with)
                 if (!micAvailable()) {
-                    statusText = "This TV has no speech recognizer, so voice search won't show"
+                    statusText = str(R.string.tv_has_no_speech_recognizer_voice_search)
                 } else {
                     good = micGranted()
-                    statusText = if (micGranted()) "Allowed" else "Not allowed yet"
+                    statusText = if (micGranted()) str(R.string.allowed_2) else str(R.string.not_allowed_yet)
                 }
-                primary.text = if (done) "Continue" else "Allow"
+                primary.text = if (done) str(R.string.continue_text) else str(R.string.allow)
             }
             Step.LOCATION -> {
-                title.text = "Where's your weather?"
-                body.text = "Automatic uses the rough location of your internet connection. Choose a city for a precise forecast and local alerts."
+                title.text = str(R.string.wheres_your_weather)
+                body.text = str(R.string.automatic_uses_rough_location_your)
                 if (done) {
                     val city = WeatherRepository.manualCity(requireContext())
-                    statusText = if (city != null) "Weather for $city" else "Weather from your connection's location"
+                    statusText = if (city != null) str(R.string.weather_for, city) else str(R.string.weather_from_your_connections_location)
                     good = true
-                    primary.text = "Continue"
+                    primary.text = str(R.string.continue_text)
                 } else {
-                    primary.text = "Automatic"
-                    secondary.text = "Choose a city…"
+                    primary.text = str(R.string.automatic)
+                    secondary.text = str(R.string.choose_city)
                     secondary.visibility = View.VISIBLE
                 }
             }
             Step.PROFILE -> {
-                title.text = "Create your profile"
-                body.text = "Add the first profile. Choose a Portal profile, or sign in with a Google account."
-                primary.text = "Create profile"
+                title.text = str(R.string.create_your_profile)
+                body.text = str(R.string.add_first_profile_choose_portal_profile)
+                primary.text = str(R.string.create_profile)
             }
             Step.WEATHER -> {
-                title.text = "Get the weather"
+                title.text = str(R.string.get_weather)
                 if (weatherInstalled()) {
-                    body.text = "The weather extension is installed. Portal shows the weather, alerts and radar from it."
+                    body.text = str(R.string.weather_extension_installed_portal_shows)
                     note = ""
                     good = true
-                    statusText = "Installed"
-                    primary.text = "Continue"
+                    statusText = str(R.string.installed)
+                    primary.text = str(R.string.continue_text)
                 } else if (com.portal.tv.BuildConfig.PLAY) {
-                    body.text = "To show weather, Portal needs its weather extension, Portal TV Weather. It's free on Google Play. It " +
-                        "gets the forecast from Open-Meteo and US alerts from the National Weather Service, and is told roughly where " +
-                        "your TV is (to within about 1 km). Install it, then press Back to come back here. You can also get it later " +
-                        "from Settings, Weather."
-                    primary.text = "Get it on Google Play"
-                    secondary.text = "Skip"
+                    body.text = str(R.string.show_weather_portal_needs_its_weather)
+                    primary.text = str(R.string.get_on_google_play)
+                    secondary.text = str(R.string.skip_2)
                     secondary.visibility = View.VISIBLE
                 } else {
-                    body.text = "To show weather, Portal needs this extension: Portal TV Weather. It comes with Portal. It gets the " +
-                        "forecast from Open-Meteo and US alerts from the National Weather Service, and is told roughly where your " +
-                        "TV is (to within about 1 km). Android may first ask you to let Portal install apps (it calls them \"unknown " +
-                        "apps\" because they don't come from the Play Store), then to confirm the install. You can also install it " +
-                        "later from Settings, Weather."
-                    primary.text = "Install"
-                    secondary.text = "Skip"
+                    body.text = str(R.string.show_weather_portal_needs_extension)
+                    primary.text = str(R.string.install)
+                    secondary.text = str(R.string.skip_2)
                     secondary.visibility = View.VISIBLE
                 }
             }
             Step.EXTENSIONS -> {
-                title.text = "Add more with extensions"
-                body.text = "Extensions are separate apps that add to Portal, such as new pages, tiles and weather sources. Portal " +
-                    "checks each one, and an adult chooses what it may do. " +
-                    (if (com.portal.tv.BuildConfig.PLAY) "They come from Google Play. " else "") +
-                    "Have a look now, or skip: you can browse them any time from Settings, Extensions."
+                title.text = str(R.string.add_more_with_extensions)
+                body.text = str(R.string.extensions_separate_apps_add_portal_such) +
+                    (if (com.portal.tv.BuildConfig.PLAY) str(R.string.they_come_from_google_play) else "") +
+                    str(R.string.have_look_now_or_skip_you_can_browse_them)
                 if (done) {
-                    primary.text = "Continue"
+                    primary.text = str(R.string.continue_text)
                 } else {
-                    primary.text = "Browse extensions"
-                    secondary.text = "Skip"
+                    primary.text = str(R.string.browse_extensions)
+                    secondary.text = str(R.string.skip_2)
                     secondary.visibility = View.VISIBLE
                 }
             }
             Step.READY -> {
                 val ready = if (rerun) {
-                    title.text = "All set"
-                    primary.text = "Done"
-                    "Setup is finished. You can run it again from Settings, System."
+                    title.text = str(R.string.all_set)
+                    primary.text = str(R.string.done)
+                    str(R.string.setup_finished_you_can_run_again_from)
                 } else {
                     val name = com.portal.tv.repo.ProfileManager.getActive(requireContext())?.name
-                    title.text = "You're all set"
-                    primary.text = "Finish"
-                    if (name != null) "Welcome, $name. Portal is ready." else "Portal is ready."
+                    title.text = str(R.string.youre_all_set)
+                    primary.text = str(R.string.finish)
+                    if (name != null) str(R.string.welcome_portal_ready, name) else str(R.string.portal_ready)
                 }
                 // The last thing setup says is how to support Portal. The GitHub build shows the coffee link to scan; the
                 // Google Play build may not point at outside payments, so it opens Portal's Google Play page.
                 if (com.portal.tv.BuildConfig.PLAY) {
-                    body.text = "$ready\nPortal is free. If you like it, you can support it: leave a rating on its Google " +
-                        "Play page, or a tip from Settings, About."
-                    secondary.text = "Open Google Play"
+                    body.text = str(R.string.portal_free_if_you_like_you_can_support, ready)
+                    secondary.text = str(R.string.open_google_play)
                     secondary.visibility = View.VISIBLE
                 } else {
-                    body.text = "$ready\nPortal is free. If you like it, scan the code to buy me a coffee."
+                    body.text = str(R.string.portal_free_if_you_like_scan_code_buy_me, ready)
                     val size = (QR_SIZE * resources.displayMetrics.density).toInt()
                     qr.setImageBitmap(QrCode.bitmap(SUPPORT_URL, size))
                     qr.visibility = View.VISIBLE
@@ -632,7 +614,7 @@ class OnboardingFragment : Fragment() {
 
     /** Saying no to the debug connection is a real choice from its first page, before turning anything on. */
     private fun offerNotNow() {
-        secondary.text = "Not now"
+        secondary.text = str(R.string.not_now)
         secondary.visibility = View.VISIBLE
     }
 
@@ -657,9 +639,9 @@ class OnboardingFragment : Fragment() {
         note = ""
         when (step) {
             Step.DEVMODE -> openSettings(Settings.ACTION_DEVICE_INFO_SETTINGS, Step.DEVMODE,
-                "Open Settings, System, About yourself, then select Build seven times.")
+                str(R.string.open_settings_system_about_yourself_then))
             Step.DEBUGGING -> openSettings(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS, Step.DEBUGGING,
-                "Open Settings, System, Developer options yourself, then turn on Wireless debugging.")
+                str(R.string.open_settings_system_developer_options))
             Step.CONNECT -> startConnecting()
             Step.HOME -> {
                 val roles = roleManager()
@@ -669,7 +651,7 @@ class OnboardingFragment : Fragment() {
                     watcher.postDelayed(watchHome, 400)
                     homeRole.launch(roles.createRequestRoleIntent(RoleManager.ROLE_HOME))
                 } else {
-                    note = "This TV can't do this from an app. Run scripts/install.sh from a computer to set it up."
+                    note = str(R.string.tv_cant_do_from_app_run_scripts_install)
                     answered += Step.HOME
                     render()
                 }
@@ -680,7 +662,7 @@ class OnboardingFragment : Fragment() {
                     waitingOverlay = true
                     startActivity(intent)
                 } else {
-                    note = "This TV has no screen for this. From a computer, run:\nadb shell appops set ${context.packageName} SYSTEM_ALERT_WINDOW allow"
+                    note = str(R.string.tv_has_no_screen_for_from_computer_run, context.packageName)
                     answered += Step.OVERLAY
                     render()
                 }
@@ -710,7 +692,7 @@ class OnboardingFragment : Fragment() {
         // The Google Play build gets it from Google Play; coming back, onResume shows whether it arrived.
         if (com.portal.tv.BuildConfig.PLAY) {
             PlayStore.open(requireContext(), com.portal.tv.extensions.BundledExtension.WEATHER_PACKAGE, "Portal TV Weather")
-            note = "Install Portal TV Weather on Google Play, then press Back."
+            note = str(R.string.install_portal_tv_weather_on_google_play)
             render()
             return
         }
@@ -718,19 +700,19 @@ class OnboardingFragment : Fragment() {
             val result = withContext(Dispatchers.IO) { com.portal.tv.extensions.BundledExtension.installIfNeeded(app, force = true) }
             if (!isAdded) return@launch
             when (result) {
-                com.portal.tv.extensions.BundledExtension.Result.STARTED -> note = "Confirm the install on the screen Android shows."
+                com.portal.tv.extensions.BundledExtension.Result.STARTED -> note = str(R.string.confirm_install_on_screen_android_shows)
                 com.portal.tv.extensions.BundledExtension.Result.UP_TO_DATE -> { installedMemo = null; note = "" }
                 com.portal.tv.extensions.BundledExtension.Result.NOT_ALLOWED -> {
                     // Setup normally allows this itself; if it couldn't, Android's own page for it is the way.
-                    note = "Android's next screen is called \"Install unknown apps\". Select Portal's switch to turn it on, then press Back."
+                    note = str(R.string.androids_next_screen_called_install)
                     waitingInstallPermission = true
                     runCatching {
                         startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${app.packageName}")))
-                    }.onFailure { waitingInstallPermission = false; note = "This TV has no screen for this. You can Skip and install it later." }
+                    }.onFailure { waitingInstallPermission = false; note = str(R.string.tv_has_no_screen_for_you_can_skip_and) }
                 }
                 com.portal.tv.extensions.BundledExtension.Result.FOREIGN ->
-                    note = "Another app is using the weather extension's name, so Portal left it alone. You can Skip."
-                else -> note = "This copy of Portal doesn't have the weather extension. You can Skip."
+                    note = str(R.string.another_app_using_weather_extensions_name)
+                else -> note = str(R.string.copy_portal_doesnt_have_weather_extension)
             }
             render()
         }
@@ -780,28 +762,28 @@ class OnboardingFragment : Fragment() {
         if (connect == Connect.WORKING) return
         val app = requireContext().applicationContext
         connect = Connect.WORKING
-        connectMessage = "Look at your TV and choose Always allow when it asks about debugging…"
+        connectMessage = str(R.string.look_at_your_tv_and_choose_always_allow)
         render()
         viewLifecycleOwner.lifecycleScope.launch {
             val connected = withContext(Dispatchers.IO) { SelfSetup.connect(app) }
             if (connected is SelfSetup.Result.Failed) {
                 connect = Connect.FAILED
-                connectMessage = "Couldn't connect: ${connected.why} Make sure Wireless debugging is on, and choose Always allow when the TV asks."
+                connectMessage = str(R.string.couldnt_connect_make_sure_wireless, connected.why)
                 render()
                 return@launch
             }
-            connectMessage = "Setting up your TV…"
+            connectMessage = str(R.string.setting_up_your_tv)
             render()
             val applied = withContext(Dispatchers.IO) { SelfSetup.apply(app) }
             if (applied is SelfSetup.Result.Failed) {
                 connect = Connect.FAILED
-                connectMessage = "Setup stopped: ${applied.why}"
+                connectMessage = str(R.string.setup_stopped, applied.why)
             } else {
                 connect = Connect.DONE
                 answered += Step.CONNECT
                 if (!allSet()) {
                     // Some TVs take a moment to report the new home app; look again shortly.
-                    connectMessage = "Finishing up…"
+                    connectMessage = str(R.string.finishing_up)
                     watcher.postDelayed({ if (isAdded) render() }, 1500)
                 }
             }

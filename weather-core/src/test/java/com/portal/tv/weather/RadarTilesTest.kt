@@ -1,11 +1,14 @@
 package com.portal.tv.weather
 
+import com.portal.tv.text.TestStrings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
 
 class RadarTilesTest {
+
+    init { TestStrings.use() }
 
     @Test fun `the world is one tile wide at zoom 0 and the equator is its middle`() {
         assertEquals(128.0, RadarTiles.worldX(0.0, 0), 1e-6)

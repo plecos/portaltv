@@ -1,5 +1,8 @@
 package com.portal.tv.ui
 
+import com.portal.tv.R
+import com.portal.tv.text.str
+
 /** Color schemes for the animated shader background. */
 object ShaderPalettes {
 
@@ -9,14 +12,16 @@ object ShaderPalettes {
      */
     class Palette(
         val id: String,
-        val label: String,
+        private val labelRes: Int,
         val swatch: Int,
         val base1: FloatArray,
         val base2: FloatArray,
         val aurora1: FloatArray,
         val aurora2: FloatArray,
         val aurora3: FloatArray
-    )
+    ) {
+        val label: String get() = str(labelRes)
+    }
 
     private fun c(r: Float, g: Float, b: Float) = floatArrayOf(r, g, b)
 
@@ -24,49 +29,49 @@ object ShaderPalettes {
 
     val all = listOf(
         // The original deep navy and purple look.
-        Palette("aurora", "Aurora", 0xFF7E57C2.toInt(),
+        Palette("aurora", R.string.aurora, 0xFF7E57C2.toInt(),
             c(0.04f, 0.04f, 0.10f), c(0.06f, 0.04f, 0.14f),
             c(0.08f, 0.05f, 0.20f), c(0.03f, 0.08f, 0.15f), c(0.05f, 0.04f, 0.18f)),
-        Palette("ocean", "Ocean", 0xFF1E88E5.toInt(),
+        Palette("ocean", R.string.ocean, 0xFF1E88E5.toInt(),
             c(0.02f, 0.05f, 0.10f), c(0.03f, 0.07f, 0.14f),
             c(0.02f, 0.10f, 0.20f), c(0.02f, 0.12f, 0.15f), c(0.03f, 0.08f, 0.18f)),
-        Palette("forest", "Forest", 0xFF43A047.toInt(),
+        Palette("forest", R.string.forest, 0xFF43A047.toInt(),
             c(0.02f, 0.07f, 0.05f), c(0.03f, 0.09f, 0.06f),
             c(0.03f, 0.14f, 0.08f), c(0.05f, 0.12f, 0.06f), c(0.02f, 0.10f, 0.10f)),
-        Palette("ember", "Ember", 0xFFE64A19.toInt(),
+        Palette("ember", R.string.ember, 0xFFE64A19.toInt(),
             c(0.10f, 0.03f, 0.03f), c(0.14f, 0.04f, 0.03f),
             c(0.20f, 0.06f, 0.03f), c(0.16f, 0.08f, 0.02f), c(0.18f, 0.04f, 0.06f)),
-        Palette("rose", "Rose", 0xFFD81B60.toInt(),
+        Palette("rose", R.string.rose, 0xFFD81B60.toInt(),
             c(0.10f, 0.03f, 0.07f), c(0.14f, 0.04f, 0.09f),
             c(0.20f, 0.05f, 0.12f), c(0.15f, 0.04f, 0.16f), c(0.18f, 0.05f, 0.10f)),
-        Palette("gold", "Gold", 0xFFFFB300.toInt(),
+        Palette("gold", R.string.gold, 0xFFFFB300.toInt(),
             c(0.09f, 0.07f, 0.02f), c(0.12f, 0.09f, 0.03f),
             c(0.18f, 0.13f, 0.03f), c(0.15f, 0.10f, 0.02f), c(0.17f, 0.12f, 0.04f)),
-        Palette("slate", "Slate", 0xFF78909C.toInt(),
+        Palette("slate", R.string.slate, 0xFF78909C.toInt(),
             c(0.05f, 0.05f, 0.06f), c(0.07f, 0.07f, 0.09f),
             c(0.10f, 0.10f, 0.13f), c(0.08f, 0.09f, 0.11f), c(0.09f, 0.09f, 0.12f)),
-        Palette("indigo", "Indigo", 0xFF3949AB.toInt(),
+        Palette("indigo", R.string.indigo, 0xFF3949AB.toInt(),
             c(0.03f, 0.03f, 0.10f), c(0.04f, 0.04f, 0.14f),
             c(0.06f, 0.07f, 0.22f), c(0.04f, 0.06f, 0.17f), c(0.08f, 0.05f, 0.20f)),
-        Palette("violet", "Violet", 0xFF8E24AA.toInt(),
+        Palette("violet", R.string.violet, 0xFF8E24AA.toInt(),
             c(0.07f, 0.03f, 0.10f), c(0.09f, 0.04f, 0.13f),
             c(0.14f, 0.05f, 0.20f), c(0.10f, 0.04f, 0.17f), c(0.16f, 0.05f, 0.14f)),
-        Palette("teal", "Teal", 0xFF00ACC1.toInt(),
+        Palette("teal", R.string.teal, 0xFF00ACC1.toInt(),
             c(0.02f, 0.07f, 0.08f), c(0.03f, 0.09f, 0.10f),
             c(0.02f, 0.13f, 0.14f), c(0.03f, 0.10f, 0.12f), c(0.02f, 0.12f, 0.09f)),
-        Palette("arctic", "Arctic", 0xFF80DEEA.toInt(),
+        Palette("arctic", R.string.arctic, 0xFF80DEEA.toInt(),
             c(0.04f, 0.06f, 0.09f), c(0.05f, 0.08f, 0.12f),
             c(0.08f, 0.14f, 0.20f), c(0.06f, 0.12f, 0.18f), c(0.10f, 0.11f, 0.20f)),
-        Palette("lime", "Lime", 0xFFC0CA33.toInt(),
+        Palette("lime", R.string.lime, 0xFFC0CA33.toInt(),
             c(0.05f, 0.07f, 0.02f), c(0.07f, 0.09f, 0.03f),
             c(0.12f, 0.15f, 0.03f), c(0.09f, 0.13f, 0.04f), c(0.10f, 0.12f, 0.06f)),
-        Palette("sunset", "Sunset", 0xFFFF7043.toInt(),
+        Palette("sunset", R.string.sunset, 0xFFFF7043.toInt(),
             c(0.09f, 0.04f, 0.07f), c(0.12f, 0.05f, 0.08f),
             c(0.20f, 0.07f, 0.05f), c(0.18f, 0.05f, 0.12f), c(0.14f, 0.06f, 0.16f)),
-        Palette("copper", "Copper", 0xFFBF7B45.toInt(),
+        Palette("copper", R.string.copper, 0xFFBF7B45.toInt(),
             c(0.08f, 0.05f, 0.03f), c(0.11f, 0.07f, 0.04f),
             c(0.18f, 0.10f, 0.05f), c(0.15f, 0.09f, 0.04f), c(0.13f, 0.08f, 0.06f)),
-        Palette("crimson", "Crimson", 0xFFC62828.toInt(),
+        Palette("crimson", R.string.crimson, 0xFFC62828.toInt(),
             c(0.09f, 0.02f, 0.03f), c(0.12f, 0.03f, 0.04f),
             c(0.19f, 0.04f, 0.05f), c(0.15f, 0.03f, 0.07f), c(0.17f, 0.05f, 0.04f))
     )

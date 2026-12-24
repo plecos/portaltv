@@ -1,5 +1,6 @@
 package net.getportaltv.weather
 
+import com.portal.tv.text.TestStrings
 import com.portal.tv.weather.AlertSeverity
 import org.json.JSONArray
 import org.json.JSONObject
@@ -10,6 +11,8 @@ import org.junit.Test
 import java.time.OffsetDateTime
 
 class NwsAlertsSourceTest {
+
+    init { TestStrings.use() }
 
     private val now = OffsetDateTime.parse("2026-10-31T10:00:00-07:00")
 

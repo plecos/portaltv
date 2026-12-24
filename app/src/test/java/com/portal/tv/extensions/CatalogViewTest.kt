@@ -1,5 +1,6 @@
 package com.portal.tv.extensions
 
+import com.portal.tv.text.TestStrings
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -10,6 +11,8 @@ import org.junit.Test
 import java.io.IOException
 
 class CatalogViewTest {
+
+    init { TestStrings.use() }
 
     private val signer = "aa".repeat(32)
     private val other = "bb".repeat(32)

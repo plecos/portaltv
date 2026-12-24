@@ -1,7 +1,9 @@
 package com.portal.tv.search
 
+import com.portal.tv.R
 import org.json.JSONArray
 import com.portal.tv.search.Sse.text
+import com.portal.tv.text.str
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.SocketTimeoutException
@@ -89,7 +91,7 @@ object LlmClient {
                 if (sentAnything[0]) throw e.failure
             }
         }
-        throw lastFailure ?: LlmException("Couldn't reach the server")
+        throw lastFailure ?: LlmException(str(R.string.couldnt_reach_server))
     }
 
     /**
@@ -107,7 +109,7 @@ object LlmClient {
      * failure before anything was said, and is asked once more.
      */
     private fun nonEmpty(reply: Reply): Reply {
-        if (reply.text.isBlank() && reply.toolCalls.isEmpty()) throw RetryableFailure(LlmException("The AI sent no answer"))
+        if (reply.text.isBlank() && reply.toolCalls.isEmpty()) throw RetryableFailure(LlmException(str(R.string.ai_sent_no_answer)))
         return reply
     }
 
@@ -203,9 +205,9 @@ object LlmClient {
         } catch (e: RetryableFailure) {
             throw e
         } catch (e: SocketTimeoutException) {
-            throw RetryableFailure(LlmException("The server took too long to answer"))
+            throw RetryableFailure(LlmException(str(R.string.server_took_too_long_answer)))
         } catch (e: java.io.IOException) {
-            throw RetryableFailure(LlmException("Couldn't reach the server"))
+            throw RetryableFailure(LlmException(str(R.string.couldnt_reach_server)))
         } finally {
             connection.disconnect()
         }
@@ -272,7 +274,7 @@ object LlmClient {
         stream(base, model, apiKey, listOf(ChatMessage("user", "Reply with the word ok.")), {})
         null
     } catch (e: LlmException) {
-        e.message ?: "Couldn't connect"
+        e.message ?: str(R.string.couldnt_connect)
     }
 
     private fun describe(code: Int, connection: HttpURLConnection, toolsSent: Boolean, provider: AiProvider): LlmException {
@@ -280,8 +282,8 @@ object LlmClient {
             JSONObject(connection.errorStream?.bufferedReader()?.readText() ?: "")
                 .optJSONObject("error")?.text("message").orEmpty()
         } catch (e: Exception) { "" }
-        if (Compaction.isContextError(code, detail)) return ContextTooLongException("The chat is too long for the model")
-        if (toolsSent && isToolsError(code, detail)) return ToolsNotSupportedException("The server doesn't support tools")
+        if (Compaction.isContextError(code, detail)) return ContextTooLongException(str(R.string.chat_too_long_for_model))
+        if (toolsSent && isToolsError(code, detail)) return ToolsNotSupportedException(str(R.string.server_doesnt_support_tools))
         return LlmException(errorText(code, detail, provider))
     }
 
@@ -290,14 +292,14 @@ object LlmClient {
         val who = provider.speaker
         return when (code) {
             // The service's own words say why (a mistyped key, no credit, a model the key may not use), so keep them.
-            401, 403 -> "$who rejected the API key" + detail.trim().take(120).let { if (it.isEmpty()) "" else ": $it" }
-            404 -> if (provider == AiProvider.CUSTOM) "The server doesn't know that address or model"
-                else "$who doesn't know that model. Pick one from the list"
+            401, 403 -> str(R.string.rejected_api_key, who) + detail.trim().take(120).let { if (it.isEmpty()) "" else ": $it" }
+            404 -> if (provider == AiProvider.CUSTOM) str(R.string.server_doesnt_know_address_or_model)
+                else str(R.string.doesnt_know_model_pick_one_from_list, who)
             // A hosted service also says this when the account is out of credit or over a free tier's limit.
-            429 -> if (provider == AiProvider.CUSTOM) "The server says to slow down. Try again soon"
-                else "$who says to slow down, or the account is out of credit. Try again soon"
-            in 500..599 -> "$who had a problem ($code)"
-            else -> detail.take(100).ifEmpty { "$who answered with error $code" }
+            429 -> if (provider == AiProvider.CUSTOM) str(R.string.server_says_slow_down_try_again_soon)
+                else str(R.string.says_slow_down_or_account_out_credit_try, who)
+            in 500..599 -> str(R.string.had_problem, who, code)
+            else -> detail.take(100).ifEmpty { str(R.string.answered_with_error, who, code) }
         }
     }
 

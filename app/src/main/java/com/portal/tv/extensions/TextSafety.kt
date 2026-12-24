@@ -48,11 +48,13 @@ object Impersonation {
     /** Words that are refused only when they stand alone as a word (a name like "Update" but not "Updates for my pets"). */
     private val WORDS = setOf(
         "portal", "settings", "setting", "android", "google", "system", "parent", "parents", "pin", "profile", "profiles",
-        "update", "search", "launcher", "parental", "password", "passcode"
+        "update", "search", "launcher", "parental", "password", "passcode",
+        // The same words as Portal shows them in Spanish. Accents are folded before comparing, so these have none.
+        "configuracion", "ajustes", "sistema", "perfil", "perfiles", "actualizar", "actualizacion", "buscar", "busqueda", "contrasena"
     )
 
     /** Longer names, refused wherever they appear once spaces and punctuation are ignored ("S e t t i n g s", "Portal-TV"). */
-    private val INSIDE = listOf("portal", "settings", "android", "google", "launcher", "parentpin", "parental", "passcode")
+    private val INSIDE = listOf("portal", "settings", "android", "google", "launcher", "parentpin", "parental", "passcode", "configuracion")
 
     /** Package-name parts only Portal's own apps may use: a name like "tv.portal.settings" looks official on a card. */
     private val RESERVED_PARTS = setOf("portal", "portaltv", "getportal", "getportaltv")

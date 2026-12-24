@@ -1,5 +1,6 @@
 package com.portal.tv.reminders
 
+import com.portal.tv.text.TestStrings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -7,6 +8,8 @@ import org.junit.Test
 import java.time.ZoneId
 
 class ReminderOptionsTest {
+
+    init { TestStrings.use() }
 
     private val zone = ZoneId.of("America/New_York")
     private val base = Reminder(1, 2, "Show starts", 1_000_000L)

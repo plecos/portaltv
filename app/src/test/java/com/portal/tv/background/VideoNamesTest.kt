@@ -1,10 +1,13 @@
 package com.portal.tv.background
 
+import com.portal.tv.text.TestStrings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class VideoNamesTest {
+
+    init { TestStrings.use() }
 
     @Test
     fun label_isMadeFromTheFileName() {

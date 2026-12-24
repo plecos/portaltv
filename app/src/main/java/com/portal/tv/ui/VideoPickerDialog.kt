@@ -14,6 +14,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.portal.tv.R
 import com.portal.tv.background.BackgroundRepository
 import com.portal.tv.background.VideoThumbnails
+import com.portal.tv.text.str
 import kotlinx.coroutines.launch
 
 /**
@@ -61,7 +62,7 @@ object VideoPickerDialog {
                 holder.chosen.visibility = if (video.asset == current) View.VISIBLE else View.GONE
                 holder.sound.visibility = if (VideoThumbnails.peekAudio(video.asset) == true) View.VISIBLE else View.GONE
                 holder.thumb.setImageDrawable(null)
-                holder.itemView.contentDescription = video.label + if (video.asset == current) ", in use" else ""
+                holder.itemView.contentDescription = if (video.asset == current) str(R.string.in_use, video.label) else video.label
                 holder.itemView.setOnClickListener {
                     dialog.dismiss()
                     onPick(video)
@@ -90,11 +91,11 @@ object VideoPickerDialog {
         }
 
         dialog = PortalDialog.Builder(context)
-            .setTitle("Choose a video")
+            .setTitle(str(R.string.choose_video))
             .setView(box)
             .setWidthDp(880)
             .setBodyMaxHeightFraction(0.7f)
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton(str(R.string.cancel), null)
             .create()
         dialog.show()
 

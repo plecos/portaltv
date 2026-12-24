@@ -1,0 +1,1430 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Latin American Spanish. Neutral wording for the whole region, speaking to the viewer as "tú". Brand names, commands and web addresses stay as they are. -->
+<resources>
+
+    <!-- TipStore -->
+    <string name="tips_go_through_google_play">Las propinas se dan a través de Google Play</string>
+
+    <!-- PortalActivity -->
+    <string name="enter_code">Ingresa el código de %1$s</string>
+    <string name="wrong_code">Código incorrecto</string>
+
+    <!-- SelfSetup -->
+    <string name="tv_didnt_accept_connection">La TV no aceptó la conexión.</string>
+    <string name="something_went_wrong_while_setting_up">Algo salió mal durante la configuración.</string>
+    <string name="something_went_wrong">Algo salió mal.</string>
+    <string name="version_portal_installs_apps_from_google">Esta versión de Portal instala las apps desde Google Play.</string>
+    <string name="tv_stopped_answering">La TV dejó de responder.</string>
+
+    <!-- SevereAlertService -->
+    <string name="severe_weather_alerts">Alertas de clima severo</string>
+    <string name="portal_watching_for_severe_weather">Portal está pendiente del clima severo</string>
+    <string name="banner_shows_over_your_app_if_severe">Si se emite una alerta severa, aparece un aviso sobre la app que estés usando</string>
+
+    <!-- GoogleDeviceAuth -->
+    <string name="sign_in_declined">Se rechazó el acceso</string>
+    <string name="code_expired">El código venció</string>
+    <string name="sign_in_failed">No se pudo acceder</string>
+    <string name="google_returned">Google respondió %1$s</string>
+
+    <!-- BackgroundRepository -->
+    <string name="default_text">Predeterminado</string>
+    <string name="aquarium">Acuario</string>
+    <string name="aurora">Aurora</string>
+    <string name="space">Espacio</string>
+    <string name="christmas">Navidad</string>
+    <string name="halloween">Halloween</string>
+    <string name="new_years">Año Nuevo</string>
+    <string name="thanksgiving">Acción de Gracias</string>
+    <string name="birthday">Cumpleaños</string>
+
+    <!-- Holidays -->
+    <string name="valentines_day">Día de San Valentín</string>
+    <string name="st_patricks_day">Día de San Patricio</string>
+    <string name="easter">Pascua</string>
+    <string name="mothers_day">Día de la Madre</string>
+    <string name="memorial_day">Memorial Day (EE.\u00A0UU.)</string>
+    <string name="fathers_day">Día del Padre</string>
+    <string name="independence_day">Independencia de EE.\u00A0UU.</string>
+    <string name="labor_day">Labor Day (EE.\u00A0UU.)</string>
+    <string name="n1st">primer</string>
+    <string name="n2nd">segundo</string>
+    <string name="n3rd">tercer</string>
+    <string name="last">último</string>
+    <string name="th">%1$s.º</string>
+    <string name="every">Cada %1$s</string>
+    <string name="the_of">El %1$s %2$s de %3$s</string>
+    <string name="easter_sunday">Domingo de Pascua</string>
+    <string name="plays_on">Se reproduce el %1$s</string>
+    <string name="plays">Se reproduce del %1$s al %2$s</string>
+
+    <!-- BackgroundChoice -->
+    <string name="parent_hasnt_allowed_extension_background">Un adulto no ha permitido fondos de extensiones para este perfil infantil.</string>
+    <string name="no_extension_chosen">No se eligió ninguna extensión.</string>
+    <string name="isnt_allowed_draw_background">No tiene permiso para dibujar el fondo.</string>
+    <string name="has_no_background_portal_can_open">No tiene ningún fondo que Portal pueda abrir.</string>
+
+    <!-- CatalogClient -->
+    <string name="catalog_isnt_offered_over_secure">El catálogo no se ofrece a través de una conexión segura</string>
+    <string name="catalog_answered_304_with_nothing_kept">El catálogo respondió 304, pero no hay una copia guardada</string>
+    <string name="catalog_busy_just_now">El catálogo está ocupado en este momento</string>
+    <string name="catalog_isnt_online_yet">El catálogo todavía no está en línea</string>
+    <string name="catalog_answered">El catálogo respondió %1$s</string>
+    <string name="no_connection">Sin conexión</string>
+    <string name="couldnt_reach_catalog">No se pudo acceder al catálogo</string>
+    <string name="catalog_took_too_long_answer">El catálogo tardó demasiado en responder</string>
+    <string name="not_used">" No se usó."</string>
+    <string name="catalog_needs_newer_portal">El catálogo necesita una versión más reciente de Portal</string>
+    <string name="catalog_older_than_one_portal_already">El catálogo es más antiguo que uno que Portal ya usó, así que no se usó.</string>
+    <string name="catalog_too_big">El catálogo es demasiado grande</string>
+
+    <!-- CatalogInstallChecks -->
+    <string name="catalog_hasnt_been_updated_for_while">El catálogo no se actualiza desde hace tiempo, así que la instalación desde él está en pausa hasta que se actualice.</string>
+    <string name="extension_has_been_withdrawn_from_catalog">Esta extensión se retiró del catálogo: %1$s</string>
+    <string name="there_isnt_version_portal_can_install">No hay una versión que este Portal pueda instalar.</string>
+    <string name="portal_cant_tell_who_signed_app_on_tv_2">Portal no puede saber quién firmó la app que está en esta TV, así que no se puede reemplazar desde aquí.</string>
+    <string name="app_on_tv_signed_by_someone_else_isnt">La app que está en esta TV está firmada por otra persona, así que no es la extensión del catálogo y no se puede reemplazar desde aquí.</string>
+    <string name="you_already_have_newest_version">Ya tienes la versión más reciente.</string>
+    <string name="download_incomplete_or_isnt_file_listed">La descarga estaba incompleta o no es el archivo indicado, así que se descartó.</string>
+    <string name="download_didnt_match_its_checksum_thrown">La descarga no coincidió con su suma de verificación, así que se descartó.</string>
+    <string name="download_different_app_from_one_listed">La descarga es una app distinta de la indicada.</string>
+    <string name="download_different_version_from_one">La descarga es una versión distinta de la indicada.</string>
+    <string name="download_isnt_signed">La descarga no está firmada.</string>
+    <string name="download_isnt_signed_by_person_catalog">La descarga no está firmada por quien indica el catálogo.</string>
+    <string name="version_has_been_withdrawn_from_catalog">Esta versión se retiró del catálogo: %1$s</string>
+    <string name="portal_cant_tell_who_signed_app_on_tv">Portal no puede saber quién firmó la app que está en esta TV, así que esta no puede reemplazarla.</string>
+    <string name="app_on_tv_signed_by_someone_else_cant">La app que está en esta TV está firmada por otra persona, así que esta no puede reemplazarla.</string>
+    <string name="download_isnt_newer_than_what_installed">La descarga no es más reciente que lo que está instalado.</string>
+    <string name="download_isnt_portal_extension_or_its">La descarga no es una extensión de Portal o no se puede leer su archivo de extensión.</string>
+    <string name="download_asks_for_more_than_catalog_lists">La descarga pide más de lo que indica el catálogo (%1$s), así que se descartó.</string>
+
+    <!-- CatalogInstaller -->
+    <string name="download_isnt_offered_over_secure">La descarga no se ofrece a través de una conexión segura</string>
+    <string name="download_answered">La descarga respondió %1$s</string>
+    <string name="download_bigger_than_what_listed_stopped">La descarga es más grande de lo indicado, así que se detuvo.</string>
+    <string name="couldnt_reach_download">No se pudo acceder a la descarga</string>
+    <string name="download_took_too_long">La descarga tardó demasiado</string>
+    <string name="download_failed">La descarga falló</string>
+    <string name="download_isnt_valid_app">La descarga no es una app válida</string>
+    <string name="android_wouldnt_take_file">Android no aceptó el archivo</string>
+    <string name="android_couldnt_install">Android no pudo instalarla%1$s</string>
+
+    <!-- CatalogPolicy -->
+    <string name="catalog_has_no_serial_number_or_old_one">El catálogo no tiene número de serie o tiene uno antiguo, así que no se usó.</string>
+    <string name="catalog_has_no_expiry_date_not_used">El catálogo no tiene fecha de vencimiento, así que no se usó.</string>
+    <string name="catalogs_expiry_date_more_than_year_away">La fecha de vencimiento del catálogo es dentro de más de un año, así que no se usó.</string>
+
+    <!-- CatalogTrust -->
+    <string name="version_portal_has_no_catalog_key_cant">Esta versión de Portal no tiene la clave del catálogo, así que no puede verificarlo.</string>
+    <string name="catalog_has_no_signature">El catálogo no tiene firma.</string>
+    <string name="catalog_signed_with_key_portal_doesnt">El catálogo está firmado con una clave que este Portal no conoce.</string>
+    <string name="catalogs_signature_isnt_valid">La firma del catálogo no es válida.</string>
+    <string name="catalogs_signature_cant_read">No se puede leer la firma del catálogo.</string>
+
+    <!-- CatalogView -->
+    <string name="on_google_play">En Google Play</string>
+    <string name="installed">Instalada</string>
+    <string name="update_available">Actualización disponible</string>
+    <string name="installed_signed_by_someone_else">Instalada, firmada por otra persona</string>
+    <string name="listed_in_catalog">Incluida en el catálogo</string>
+    <string name="in_catalog_but_signed_by_someone_else">Está en el catálogo, pero firmada por otra persona. Esta no es la que aparece en la lista</string>
+    <string name="not_in_catalog">No está en el catálogo</string>
+    <plurals name="extension">
+        <item quantity="one">%1$s extensión</item>
+        <item quantity="many">%1$s extensiones</item>
+        <item quantity="other">%1$s extensiones</item>
+    </plurals>
+
+    <!-- ExtensionManifest -->
+    <string name="show_tiles_in_your_apps">Mostrar mosaicos entre tus apps</string>
+    <string name="add_settings_page">Agregar una página de configuración</string>
+    <string name="add_buttons_or_text_top_bar_beside_your">Agregar botones o texto en la barra superior, junto a tu perfil, la búsqueda y la configuración</string>
+    <string name="add_buttons_or_text_under_time_and">Agregar botones o texto debajo de la hora y el clima</string>
+    <string name="draw_background_your_home_screen_if_you">Dibujar el fondo de tu pantalla principal, si la eliges en Configuración, Fondo. Sigue funcionando y puede usar la red mientras se muestra la pantalla principal</string>
+    <string name="add_and_change_its_own_reminders">Agregar y cambiar sus propios recordatorios</string>
+    <string name="show_cards_over_other_apps">Mostrar tarjetas sobre otras apps</string>
+    <string name="read_current_weather_and_where_tv_roughly">Leer el clima actual y dónde está aproximadamente esta TV (con una precisión de unos 10 km)</string>
+    <string name="where_portal_gets_its_weather_and_weather">Ser de donde Portal obtiene el clima y las alertas, si la eliges en Configuración. Portal le dice dónde está aproximadamente esta TV (con una precisión de alrededor de 1 km) y qué parte del mapa muestra el radar, y muestra lo que responde, incluidas las alertas</string>
+    <string name="weather_page_opens_from_home_screen_if">Ser la página del clima que se abre desde la pantalla principal, si la eliges en Configuración. Puede leer el pronóstico completo y las alertas, dónde está aproximadamente esta TV (con una precisión de unos 10 km), incluido el nombre de la ciudad, y qué parte del mapa se ve en el radar</string>
+    <string name="something_version_portal_doesnt_know">Algo que esta versión de Portal no conoce (%1$s)</string>
+
+    <!-- ExtensionTileKey -->
+    <string name="tiles">mosaicos</string>
+    <string name="settings_page">página de configuración</string>
+    <string name="reminders">recordatorios</string>
+    <string name="cards">tarjetas</string>
+    <string name="background">fondo</string>
+    <string name="top_bar_items">elementos de la barra superior</string>
+    <string name="items_under_clock">elementos debajo del reloj</string>
+    <string name="needs_your_permission">Necesita tu permiso</string>
+    <string name="allowed">Permitido: %1$s</string>
+    <string name="nothing">nada</string>
+    <string name="signed_by_someone_else_now_needs_your">Ahora la firma otra persona. Necesita tu permiso de nuevo</string>
+    <string name="needs_newer_portal">Necesita una versión más reciente de Portal</string>
+    <string name="cant_used">No se puede usar</string>
+    <string name="withdrawn_from_catalog_switched_off">Se retiró del catálogo. Desactivada</string>
+    <string name="none_installed">Ninguna instalada</string>
+    <plurals name="found_needs_your_permission">
+        <item quantity="one">%1$s encontrada, necesita tu permiso</item>
+        <item quantity="many">%1$s encontradas, necesitan tu permiso</item>
+        <item quantity="other">%1$s encontradas, necesitan tu permiso</item>
+    </plurals>
+    <string name="found_allowed">%1$s encontradas, %2$s permitidas</string>
+    <plurals name="update">
+        <item quantity="one">%1$s actualización</item>
+        <item quantity="many">%1$s actualizaciones</item>
+        <item quantity="other">%1$s actualizaciones</item>
+    </plurals>
+
+    <!-- KidsMonitorService -->
+    <string name="n5_minutes_left">Quedan 5 minutos</string>
+    <string name="n1_minute_left">Queda 1 minuto</string>
+    <string name="time_take_break">Es hora de tomar un descanso</string>
+    <string name="going_back_portal">Volviendo a Portal…</string>
+    <string name="kids_schedule">Horario infantil</string>
+    <string name="portal_watching_clock">Portal está pendiente del reloj</string>
+    <string name="reminding_about_time_left_while_app_open">Avisa cuánto tiempo queda mientras hay una app abierta</string>
+
+    <!-- ReminderService -->
+    <string name="reminders_2">Recordatorios</string>
+    <string name="snooze_min">Posponer %1$s min</string>
+    <string name="dismiss">Descartar</string>
+    <string name="more">+%1$s más</string>
+    <string name="reminder">Recordatorio</string>
+    <string name="missed_due">" · perdido, era a las %1$s"</string>
+    <string name="portal_waiting_for_reminder">Portal está esperando un recordatorio</string>
+    <string name="card_shows_over_your_app_when_one_due">Cuando llega la hora, aparece una tarjeta sobre tu app</string>
+    <string name="from_extension">de la extensión %1$s</string>
+
+    <!-- Reminders -->
+    <string name="once">Una vez</string>
+    <string name="every_day">Todos los días</string>
+    <string name="every_week">Todas las semanas</string>
+    <string name="no_sound">Sin sonido</string>
+    <string name="beeps">Pitidos</string>
+    <string name="chirp">Gorjeo</string>
+    <string name="prompt">Aviso</string>
+    <string name="alert">Alerta</string>
+    <string name="off">Desactivado</string>
+    <string name="show">Mostrarlo</string>
+    <string name="shown_when_tv_next_on_however_late">Se muestra la próxima vez que la TV esté encendida, sin importar lo tarde que sea.</string>
+    <string name="show_if_under_hour_late">Mostrarlo si pasó menos de una hora</string>
+    <string name="shown_only_if_less_than_hour_past_time">Se muestra solo si pasó menos de una hora.</string>
+    <string name="skip">Omitirlo</string>
+    <string name="dropped_repeating_reminders_carry_on_with">Se descarta. Los recordatorios que se repiten siguen con su próxima hora.</string>
+    <string name="missed_due_2">PERDIDO, ERA A LAS %1$s</string>
+    <string name="reminder_2">RECORDATORIO</string>
+    <string name="from_extension_2">"  ·  DE LA EXTENSIÓN %1$s"</string>
+    <string name="today">Hoy</string>
+    <string name="tomorrow">Mañana</string>
+
+    <!-- KidsSchedule -->
+    <string name="no_daily_limit">Sin límite diario</string>
+    <string name="hr_day">%1$s h al día</string>
+    <string name="min_day">%1$s min al día</string>
+    <string name="no_limits">Sin límites</string>
+    <string name="bed">a dormir de %1$s a %2$s</string>
+    <string name="hr_left">Quedan %1$s h</string>
+    <string name="hr_min_left">Quedan %1$s h %2$s min</string>
+    <string name="min_left">Quedan %1$s min</string>
+
+    <!-- WeatherRepository -->
+    <string name="no_weather_provider">Sin proveedor del clima</string>
+    <string name="custom_spot_2">%1$s (punto personalizado)</string>
+    <string name="custom_spot">Punto personalizado</string>
+    <string name="location_unavailable">Ubicación no disponible</string>
+    <string name="weather_error">Error del clima</string>
+
+    <!-- ScreensaverSettings -->
+    <string name="small">Pequeño</string>
+    <string name="medium">Mediano</string>
+    <string name="large">Grande</string>
+
+    <!-- ScreensaverView -->
+    <string name="happy_birthday">¡Feliz cumpleaños, %1$s!</string>
+
+    <!-- AiProvider -->
+    <string name="your_own_server">Tu propio servidor</string>
+    <string name="server">El servidor</string>
+
+    <!-- Endpoint -->
+    <string name="enter_server_address">Ingresa la dirección del servidor</string>
+    <string name="address_isnt_valid">Esa dirección no es válida</string>
+    <string name="start_with_https_or_http_for_server_on">Empieza con https:// (o http:// para un servidor de tu red)</string>
+    <string name="use_https_unless_server_on_your_own">Usa https:// a menos que el servidor esté en tu propia red</string>
+
+    <!-- LlmClient -->
+    <string name="couldnt_reach_server">No se pudo acceder al servidor</string>
+    <string name="ai_sent_no_answer">La IA no envió ninguna respuesta</string>
+    <string name="server_took_too_long_answer">El servidor tardó demasiado en responder</string>
+    <string name="couldnt_connect">No se pudo conectar</string>
+    <string name="chat_too_long_for_model">El chat es demasiado largo para el modelo</string>
+    <string name="server_doesnt_support_tools">El servidor no admite herramientas</string>
+    <string name="rejected_api_key">%1$s rechazó la clave de API</string>
+    <string name="server_doesnt_know_address_or_model">El servidor no conoce esa dirección o ese modelo</string>
+    <string name="doesnt_know_model_pick_one_from_list">%1$s no conoce ese modelo. Elige uno de la lista</string>
+    <string name="server_says_slow_down_try_again_soon">El servidor pide ir más despacio. Vuelve a intentarlo pronto</string>
+    <string name="says_slow_down_or_account_out_credit_try">%1$s pide ir más despacio, o la cuenta se quedó sin crédito. Vuelve a intentarlo pronto</string>
+    <string name="had_problem">%1$s tuvo un problema (%2$s)</string>
+    <string name="answered_with_error">%1$s respondió con el error %2$s</string>
+
+    <!-- PhoneEntry -->
+    <string name="something_went_wrong_scan_code_again">Algo salió mal. Escanea el código de nuevo.</string>
+    <string name="not_found">No se encontró.</string>
+    <string name="paste_key_first">Primero pega la clave.</string>
+    <string name="saved_you_can_close_page_and_go_back_tv">Se guardó. Puedes cerrar esta página y volver a la TV.</string>
+    <string name="not_allowed">No permitido.</string>
+    <string name="paste_below_and_press_save_goes_straight">Pégala abajo y presiona Guardar. Va directo a tu TV.</string>
+    <string name="save">Guardar</string>
+
+    <!-- ReminderTool -->
+    <string name="sound_from_tv">un sonido de la TV</string>
+    <string name="tone">tono: %1$s</string>
+    <string name="stays_until_dismissed">permanece hasta que se descarta</string>
+    <string name="snooze_min_2">posponer %1$s min</string>
+
+    <!-- SearchDialogFragment -->
+    <string name="allow_microphone_use_voice_input">Permite el micrófono para usar la entrada de voz</string>
+    <string name="ask_ai_2">Preguntar a la IA</string>
+    <string name="search_apps">Buscar apps</string>
+    <string name="search_apps_or_ask_question">Busca apps o haz una pregunta</string>
+    <string name="ask_ai">Preguntar a la IA: \"%1$s\"</string>
+    <string name="no_apps_match">Ninguna app coincide con \"%1$s\"</string>
+    <string name="still_answering_last_question">Todavía se está respondiendo la última pregunta</string>
+    <string name="ai_isnt_set_up_yet_add_server_in_settings">La IA aún no está configurada. Agrega un servidor en Configuración, Búsqueda</string>
+    <string name="thinking">Pensando</string>
+    <string name="try_again">%1$s. Vuelve a intentarlo.</string>
+    <string name="server_cant_use_tools_opening_apps_and">Este servidor no puede usar herramientas, así que abrir apps y buscar en la web están desactivados</string>
+    <string name="your_own_server_2">tu propio servidor</string>
+    <string name="model_kept_asking_for_tools">El modelo siguió pidiendo herramientas</string>
+    <plurals name="shared_name_your_app_with_ai">
+        <item quantity="one">Se compartió el nombre de %1$s app con la IA</item>
+        <item quantity="many">Se compartieron los nombres de tus %1$s apps con la IA</item>
+        <item quantity="other">Se compartieron los nombres de tus %1$s apps con la IA</item>
+    </plurals>
+    <string name="opening">Abriendo %1$s…</string>
+    <string name="set_reminder">¿Crear este recordatorio?</string>
+    <string name="for_text">"  ·  para %1$s"</string>
+    <string name="add_reminder">Agregar recordatorio</string>
+    <string name="reminder_not_set">No se creó el recordatorio: %1$s</string>
+    <string name="reminder_set">Recordatorio creado · %1$s · %2$s</string>
+    <string name="change_reminder">¿Cambiar este recordatorio?</string>
+    <string name="to">\n\nPor:\n</string>
+    <string name="change">Cambiarlo</string>
+    <string name="reminder_not_changed">No se cambió el recordatorio: %1$s</string>
+    <string name="reminder_changed">Recordatorio cambiado · %1$s · %2$s</string>
+    <string name="delete_reminder">¿Borrar este recordatorio?</string>
+    <string name="delete">Borrar</string>
+    <string name="reminder_not_deleted">No se borró el recordatorio: %1$s</string>
+    <string name="reminder_deleted">Recordatorio borrado · %1$s</string>
+    <string name="waiting_for_you_confirm">Esperando tu confirmación…</string>
+    <string name="no_thanks">No, gracias</string>
+    <string name="searching_web_for">Buscando “%1$s” en la web…</string>
+    <string name="reading_results">Leyendo los resultados</string>
+    <plurals name="searched_web_for_result">
+        <item quantity="one">Se buscó “%1$s” en la web · %2$s resultado</item>
+        <item quantity="many">Se buscó “%1$s” en la web · %2$s resultados</item>
+        <item quantity="other">Se buscó “%1$s” en la web · %2$s resultados</item>
+    </plurals>
+    <string name="web_search_for_failed">Falló la búsqueda de “%1$s” en la web: %2$s</string>
+    <string name="summarizing_earlier_messages">Resumiendo los mensajes anteriores</string>
+    <string name="earlier_messages_were_summarized_make">Se resumieron los mensajes anteriores para hacer espacio</string>
+    <string name="older_messages_were_dropped_make_room">Se quitaron los mensajes más antiguos para hacer espacio</string>
+    <string name="chat_cleared">Se borró el chat</string>
+    <string name="ask_anything_your_chat_saved_here_until">Pregunta lo que quieras. Tu chat se guarda aquí hasta que lo borres.</string>
+    <string name="report_answer_2">Denunciar esta respuesta</string>
+    <string name="reporting_isnt_available_in_version">En esta versión de Portal no se puede denunciar</string>
+    <string name="report_answer">¿Denunciar esta respuesta?</string>
+    <string name="sends_your_question_and_answer_portals">Se enviarán tu pregunta y esta respuesta al desarrollador de Portal, junto con el nombre del modelo de IA, el nombre del servidor y la versión de Portal, para que se puedan revisar las respuestas ofensivas o dañinas. No se envía nada más: ni tu clave ni nada sobre ti o esta TV.</string>
+    <string name="report">Denunciar</string>
+    <string name="reported_thank_you">Denunciada. Gracias</string>
+    <string name="thank_you_answer_reported">Gracias. Se denunció la respuesta</string>
+    <string name="couldnt_send_report_try_again_later">No se pudo enviar la denuncia. Vuelve a intentarlo más tarde</string>
+    <string name="cancel">Cancelar</string>
+    <string name="didnt_catch_try_again">No se entendió. Vuelve a intentarlo</string>
+    <string name="voice_input_isnt_available_right_now">La entrada de voz no está disponible en este momento</string>
+    <string name="listening">Escuchando…</string>
+
+    <!-- SearchSettings -->
+    <!-- Search is off for a profile. Short: it shares a row with "Apps only" and "Apps + AI". -->
+    <string name="search_off">No</string>
+    <string name="apps_only">Solo apps</string>
+    <string name="apps_ai">Apps + IA</string>
+    <string name="after_voice">Después de hablar</string>
+    <string name="always">Siempre</string>
+    <string name="add_your_api_key_first">Primero agrega tu clave de API de %1$s</string>
+
+    <!-- Speaker -->
+    <string name="voice">Voz %1$s (%2$s)</string>
+    <string name="online">" · en línea"</string>
+
+    <!-- Tools -->
+    <string name="ai_model_cant_use_tools">este modelo de IA no puede usar herramientas</string>
+    <string name="open_app_open_youtube_put_on_netflix">**Abrir una app.** \"Abre YouTube\", \"Pon Netflix\"</string>
+    <string name="see_your_app_names_suggest_or_find_one">**Ver los nombres de tus apps** para sugerir o encontrar una. \"¿Qué apps tengo para escuchar música?\"</string>
+    <string name="turned_off_in_settings_search">desactivado en Configuración, Búsqueda</string>
+    <string name="search_web_for_news_and_current_facts">**Buscar en la web** noticias y datos actuales. \"¿Cómo va a estar el clima en Ciudad de México este fin de semana?\"</string>
+    <string name="not_on_kids_profile">no está disponible en un perfil infantil</string>
+    <string name="set_up_web_search_service_in_settings">configura un servicio de búsqueda web en Configuración, Búsqueda</string>
+    <string name="reminders_add_list_change_and_delete_them">**Recordatorios:** agregarlos, mostrarlos, cambiarlos y borrarlos. \"Recuérdame a las 7 sacar la pizza del horno\"</string>
+    <string name="using_with">En uso: **%1$s** con **%2$s**.</string>
+    <string name="using">En uso: **%1$s**.</string>
+    <string name="what_ai_can_do">**Lo que puede hacer la IA**</string>
+    <string name="can_answer_questions_but_cant_use_any">Puede responder preguntas, pero ahora no puede usar ninguna herramienta.</string>
+    <string name="besides_answering_questions_can">Además de responder preguntas, puede:\n</string>
+    <string name="not_available_now">No disponible ahora:\n</string>
+    <string name="portal_always_asks_before_adds_changes_or">Portal siempre pregunta antes de agregar, cambiar o borrar un recordatorio.</string>
+
+    <!-- WebSearch -->
+    <string name="searxng_your_own">SearXNG (el tuyo)</string>
+    <string name="brave_search">Brave Search</string>
+    <string name="web_search_off">La búsqueda web está desactivada</string>
+    <string name="search_service_refused_request">El servicio de búsqueda rechazó la solicitud (%1$s)</string>
+    <string name="search_service_busy_try_again_in_moment">El servicio de búsqueda está ocupado. Vuelve a intentarlo en un momento</string>
+    <string name="search_service_answered_with_error">El servicio de búsqueda respondió con el error %1$s</string>
+    <string name="search_service_took_too_long">El servicio de búsqueda tardó demasiado</string>
+    <string name="couldnt_reach_search_service">No se pudo acceder al servicio de búsqueda</string>
+
+    <!-- HomeLayout -->
+    <string name="top_left">Arriba izq.</string>
+    <string name="top_right">Arriba der.</string>
+    <string name="bottom_left">Abajo izq.</string>
+    <string name="bottom_right">Abajo der.</string>
+
+    <!-- VideoSound -->
+    <string name="low">Bajo</string>
+    <string name="normal">Normal</string>
+
+    <!-- AvatarArt -->
+    <string name="sun">Sol</string>
+    <string name="moon">Luna</string>
+    <string name="mountain">Montaña</string>
+    <string name="wave">Ola</string>
+    <string name="leaf">Hoja</string>
+    <string name="star">Estrella</string>
+    <string name="planet">Planeta</string>
+    <string name="bolt">Rayo</string>
+    <string name="cloud">Nube</string>
+    <string name="flame">Llama</string>
+    <string name="gem">Gema</string>
+    <string name="pine">Pino</string>
+    <string name="rainbow">Arcoíris</string>
+    <string name="heart">Corazón</string>
+    <string name="rocket">Cohete</string>
+    <string name="sailboat">Velero</string>
+    <string name="cat">Gato</string>
+    <string name="dog">Perro</string>
+    <string name="bunny">Conejito</string>
+    <string name="bear">Oso</string>
+    <string name="fox">Zorro</string>
+    <string name="panda">Panda</string>
+    <string name="owl">Búho</string>
+    <string name="frog">Rana</string>
+    <string name="pig">Cerdito</string>
+    <string name="lion">León</string>
+    <string name="penguin">Pingüino</string>
+    <string name="duck">Pato</string>
+    <string name="mouse">Ratón</string>
+    <string name="koala">Koala</string>
+    <string name="turtle">Tortuga</string>
+    <string name="monkey">Mono</string>
+    <string name="unicorn">Unicornio</string>
+    <string name="dragon">Dragón</string>
+    <string name="wizard">Mago</string>
+    <string name="fairy">Hada</string>
+    <string name="knight">Caballero</string>
+    <string name="castle">Castillo</string>
+    <string name="crown">Corona</string>
+    <string name="ghost">Fantasma</string>
+    <string name="alien">Extraterrestre</string>
+    <string name="antenna_alien">Extraterrestre con antena</string>
+    <string name="monster">Monstruo</string>
+    <string name="robot">Robot</string>
+    <string name="astronaut">Astronauta</string>
+    <string name="ufo">Ovni</string>
+    <string name="comet">Cometa</string>
+    <string name="earth">Tierra</string>
+
+    <!-- CatalogPages -->
+    <string name="by">de %1$s</string>
+    <string name="from_google_play">De Google Play</string>
+    <string name="google_play_sells_and_delivers_portal">Google Play la vende y la entrega. Portal no recibe el pago, no puede ver lo que compras y no revisa el archivo.</string>
+    <string name="app_on_tv_isnt_signed_by_person_catalog">La app que está en esta TV no está firmada por quien indica el catálogo, así que no es la extensión de la lista.</string>
+    <string name="asks_allowed">\nPide permiso para:</string>
+    <string name="nothing_you_would_still_choose_what_may">"•  nada (de todos modos, tú decidirías qué puede hacer)"</string>
+    <string name="nothing_allowed_until_you_allow_after">Después de instalarla, nada está permitido hasta que tú lo permitas.</string>
+    <string name="signed_by_version">"Firmada por %1$s  ·  versión %2$s  ·  %3$s"</string>
+    <string name="signed_by_from_google_play">"Firmada por %1$s  ·  de Google Play"</string>
+    <string name="source">Origen: %1$s</string>
+    <string name="close">Cerrar</string>
+    <string name="get_on_google_play">Obtener en Google Play</string>
+    <string name="install">Instalar</string>
+    <string name="update_2">Actualizar</string>
+    <string name="cant_install">No se puede instalar %1$s</string>
+    <string name="allow_portal_install_apps">Permite que Portal instale apps</string>
+    <string name="android_needs_you_allow_portal_install">Android necesita que permitas que Portal instale apps antes de poder instalar una extensión. Abre la opción, actívala para Portal y luego vuelve.</string>
+    <string name="open_setting">Abrir la opción</string>
+    <string name="parent_pin_install_extension">PIN parental para instalar una extensión</string>
+    <string name="parent_pin_needed_install_extensions">Se necesita un PIN parental para instalar extensiones. %1$s dígitos.</string>
+    <string name="starting">Empezando…</string>
+    <string name="installing">Instalando %1$s</string>
+    <string name="downloading">"Descargando…  %1$s%%"</string>
+    <string name="couldnt_install">No se pudo instalar %1$s</string>
+    <string name="installed_2">%1$s está instalada</string>
+    <string name="nothing_allowed_yet_review_what_asks_for">Todavía no se permite nada. Revisa lo que pide y activa solo lo que quieras.</string>
+    <string name="review">Revisar</string>
+    <string name="later">Más tarde</string>
+    <string name="install_cancelled">Se canceló la instalación</string>
+
+    <!-- ExtensionBackgroundView -->
+    <string name="didnt_answer_in_time">No respondió a tiempo.</string>
+    <string name="cant_used_2">No se puede usar.</string>
+    <string name="stopped">Se detuvo.</string>
+    <string name="didnt_offer_background">No ofreció ningún fondo.</string>
+    <string name="portal_couldnt_connect">Portal no pudo conectarse a ella.</string>
+    <string name="sent_nothing_show">No envió nada para mostrar.</string>
+    <string name="portal_couldnt_reach">Portal no pudo comunicarse con ella.</string>
+
+    <!-- ExtensionCatalogFragment -->
+    <string name="checking_for_newer_list">Buscando una lista más reciente…</string>
+    <string name="list_from_earlier_visit">" · lista de una visita anterior"</string>
+    <string name="list_from">" · lista del %1$s"</string>
+    <string name="loading_list">Cargando la lista…</string>
+    <string name="up_date">" · al día"</string>
+    <string name="couldnt_loaded">No se pudo cargar</string>
+    <string name="couldnt_update_showing_last_copy">" · no se pudo actualizar (%1$s), se muestra la última copia"</string>
+    <string name="couldnt_load_list">No se pudo cargar la lista: %1$s</string>
+    <string name="tag">Etiqueta: %1$s</string>
+    <string name="tag_all">Etiqueta: todas</string>
+    <string name="of">%1$s de %2$s</string>
+    <string name="installing_paused_catalog_hasnt_been">" · la instalación está en pausa, este catálogo no se actualiza desde hace tiempo"</string>
+    <string name="nothing_matches_try_other_words_or_tag">" · nada coincide, prueba con otras palabras o con Etiqueta: todas"</string>
+    <string name="nothing_listed_yet_extension_you_install">\nTodavía no hay nada en la lista. Las extensiones que instales de otra forma también aparecen en Configuración, Extensiones.</string>
+    <string name="all_tags">Todas las etiquetas</string>
+    <string name="show_only">Mostrar solo</string>
+    <string name="by_select_for_details">%1$s de %2$s. %3$s Selecciona para ver los detalles.</string>
+
+    <!-- ExtensionItemViews -->
+    <string name="from">%1$s, de %2$s</string>
+
+    <!-- ExtensionsPage -->
+    <string name="isnt_extension_portal_can_use">No es una extensión que Portal pueda usar</string>
+    <string name="browse_extensions">Explorar extensiones</string>
+    <string name="browse_extensions_in_catalog_select_open">Explorar las extensiones del catálogo. Selecciona para abrir.</string>
+    <string name="kids_and_animated_backgrounds">Niños y fondos animados</string>
+    <string name="kid_can_choose_extensions_animated">Un niño puede elegir el fondo animado de una extensión solo si lo activas aquí para su perfil.</string>
+    <string name="on">Activado</string>
+    <string name="animated_background_select_change">%1$s: fondo animado %2$s. Selecciona para cambiar.</string>
+    <string name="no_extensions_installed">No hay extensiones</string>
+    <string name="nothing_asks_for_allowed_yet">" Todavía no se permite nada de lo que pide."</string>
+    <string name="only_things_asks_for_allowed">" Solo se permiten %1$s de las %2$s cosas que pide."</string>
+    <string name="select_for_details">%1$s, %2$s.%3$s Selecciona para ver los detalles.</string>
+    <string name="withdrawn">Retirada</string>
+    <string name="solid_shield_nothing_asks_for_allowed_yet">Escudo sólido: todavía no se permite nada de lo que pide</string>
+    <string name="half_shield_only_some_what_asks_for">Medio escudo: solo se permite una parte de lo que pide</string>
+    <string name="version">Versión %1$s</string>
+    <string name="available">"  ·  %1$s está disponible"</string>
+    <string name="open_settings">Abrir la configuración de %1$s</string>
+    <string name="update_3">Actualizar a %1$s</string>
+    <string name="update_select_open_catalog">Actualizar %1$s a %2$s. Selecciona para abrir el catálogo.</string>
+    <string name="verified">"✔  Verificada"</string>
+    <string name="made_by_portal">"  ·  Hecha por Portal"</string>
+    <string name="not_verified">"⚠  Sin verificar"</string>
+    <string name="in_catalog_but_signed_by_someone_else_2">"Está en el catálogo, pero firmada por otra persona, así que no es la que aparece en la lista. "</string>
+    <string name="isnt_in_catalog">"No está en el catálogo. "</string>
+    <string name="nobody_has_looked_at_anything_can_do_can">Nadie la ha revisado. Todo lo que puede hacer, lo puede hacer en tu TV y delante de tu familia. Permítela solo si la obtuviste de alguien en quien confías.</string>
+    <string name="not_checked_yet_open_browse_extensions">Todavía no se verificó. Abre Explorar extensiones una vez para verificarla.</string>
+    <string name="nothing_turned_on_yet_choose_what_can_do">Todavía no hay nada activado. Elige abajo lo que puede hacer y luego Guardar.</string>
+    <string name="reason_given">Motivo indicado: %1$s</string>
+    <string name="no_reason_given">No se indicó ningún motivo.</string>
+    <string name="has_been_switched_off_and_what_you">\n\nSe desactivó y se olvidó lo que habías permitido. Desinstálala abajo.</string>
+    <string name="needs_newer_version_portal_than_one">\nNecesita una versión de Portal más reciente que esta. Actualiza Portal y vuelve a revisar.</string>
+    <string name="app_allowed_before_but_now_signed_by">\nEsta app ya se había permitido, pero ahora la firma otra persona. Permítela de nuevo solo si esperabas ese cambio.</string>
+    <string name="would_put_on_your_home_screen">\nPondría en tu pantalla principal:</string>
+    <string name="button">botón</string>
+    <string name="text">texto</string>
+    <string name="top_bar">barra superior</string>
+    <string name="area_under_time_and_weather">área debajo de la hora y el clima</string>
+    <string name="allow_3">\nPermitirle:</string>
+    <string name="deselect_all">Quitar toda la selección</string>
+    <string name="select_all">Seleccionar todo</string>
+    <string name="also_asks_for_things_portal_doesnt_know">"También pide cosas que este Portal no conoce, que nunca se permiten: "</string>
+    <string name="uninstall_extension">Desinstalar esta extensión</string>
+    <string name="allow_2">¿Permitir %1$s?</string>
+    <plurals name="isnt_in_catalog_nobody_has_looked_at_you">
+        <item quantity="one">No está en el catálogo, así que nadie la ha revisado. Estás por permitir %1$s cosa. Continúa solo si confías en su origen.</item>
+        <item quantity="many">No está en el catálogo, así que nadie la ha revisado. Estás por permitir %1$s cosas. Continúa solo si confías en su origen.</item>
+        <item quantity="other">No está en el catálogo, así que nadie la ha revisado. Estás por permitir %1$s cosas. Continúa solo si confías en su origen.</item>
+    </plurals>
+    <string name="allow">Permitir</string>
+    <string name="extension_changed_or_cant_changed_right">Esa extensión cambió o no se puede modificar en este momento. Ábrela de nuevo para verla como está ahora</string>
+    <string name="its_settings_arent_available_any_more">Su configuración ya no está disponible</string>
+    <string name="couldnt_open_its_settings">No se pudo abrir su configuración</string>
+    <string name="parent_pin_change_extensions">PIN parental para cambiar las extensiones</string>
+    <string name="parent_pin_needed_change_what_extensions">Se necesita un PIN parental para cambiar lo que pueden hacer las extensiones. %1$s dígitos.</string>
+
+    <!-- HolidaysFragment -->
+    <string name="holidays">Feriados</string>
+    <string name="saved_for_profile">Guardado para el perfil de %1$s</string>
+    <string name="play_holidays_videos_on_its_days">Reproducir los videos de un feriado en sus días</string>
+    <string name="holiday_videos_off_your_holidays_kept_for">Los videos de feriados están desactivados. Tus feriados se conservan para cuando los vuelvas a activar.</string>
+    <string name="no_holidays_yet">Todavía no hay feriados</string>
+    <plurals name="next_in_day">
+        <item quantity="one">Próximo: %1$s, %2$s (en %3$s día)</item>
+        <item quantity="many">Próximo: %1$s, %2$s (en %3$s días)</item>
+        <item quantity="other">Próximo: %1$s, %2$s (en %3$s días)</item>
+    </plurals>
+    <string name="add_video_3">Agregar un video</string>
+    <string name="next">PRÓXIMO</string>
+    <string name="no_videos">sin videos</string>
+    <plurals name="video">
+        <item quantity="one">%1$s video</item>
+        <item quantity="many">%1$s videos</item>
+        <item quantity="other">%1$s videos</item>
+    </plurals>
+    <string name="add_holiday_2">Agregar feriado</string>
+    <string name="year">%1$s · %2$s este año</string>
+    <string name="videos_different_one_each_day">Videos (uno distinto cada día)</string>
+    <string name="videos">Videos</string>
+    <string name="remove_3">✕ Quitar</string>
+    <string name="remove_from">%1$s, quitar de %2$s</string>
+    <string name="add_video_2">Agregar un video a %1$s</string>
+    <string name="add_video">+ Agregar video</string>
+    <string name="nothing_plays_on_holiday_until_you_add">En este feriado no se reproduce nada hasta que agregues un video.</string>
+    <string name="done">Listo</string>
+    <string name="change_date_2">Cambiar la fecha…</string>
+    <string name="remove_holiday">Quitar el feriado</string>
+    <string name="remove_2">¿Quitar %1$s?</string>
+    <string name="its_videos_stay_on_tv_you_can_add_back">Sus videos se quedan en la TV. Puedes volver a agregar %1$s más adelante.</string>
+    <string name="remove">Quitar</string>
+    <string name="choose_as_many_as_you_like_different_one">Elige todos los que quieras. Cada día se reproduce uno distinto.</string>
+    <string name="want_more_search_manage_videos_can">¿Quieres más? En Buscar/Administrar videos puedes descargar videos para este feriado.</string>
+    <string name="videos_for">Videos para %1$s</string>
+    <string name="search_videos">Buscar videos…</string>
+    <string name="make_your_own_holiday_2">Crear tu propio feriado…</string>
+    <string name="put_back">"  (volver a poner)"</string>
+    <string name="add_holiday">Agregar un feriado</string>
+    <string name="pick_one_start_from_or_make_your_own">Elige uno para empezar o crea el tuyo.</string>
+    <string name="holiday_name">Nombre del feriado</string>
+    <string name="easter_sunday_worked_out_each_year">Domingo de Pascua, se calcula cada año.</string>
+    <string name="same_date_each_year">La misma fecha cada año</string>
+    <string name="weekday_month">Un día de la semana del mes</string>
+    <string name="month">Mes</string>
+    <string name="day">Día</string>
+    <string name="which">Cuál</string>
+    <string name="n4th">cuarto</string>
+    <string name="last_2">último</string>
+    <string name="weekday">Día de la semana</string>
+    <string name="of_2">De</string>
+    <string name="up_and_down_change_value">Arriba y Abajo cambian el valor.</string>
+    <string name="starts">Empieza</string>
+    <string name="on_day">El mismo día</string>
+    <string name="week_before">Una semana antes</string>
+    <plurals name="day_before">
+        <item quantity="one">%1$s día antes</item>
+        <item quantity="many">%1$s días antes</item>
+        <item quantity="other">%1$s días antes</item>
+    </plurals>
+    <string name="make_your_own_holiday">Crea tu propio feriado</string>
+    <string name="change_date">%1$s: cambiar la fecha</string>
+    <string name="my_holiday">Mi feriado</string>
+
+    <!-- HomeFragment -->
+    <string name="profile">Perfil</string>
+    <string name="weather_page_isnt_available_see_settings">La página del clima no está disponible. Revisa Configuración, Clima.</string>
+    <string name="isnt_allowed_open_any_more">%1$s ya no tiene permiso para abrirse</string>
+    <string name="couldnt_open">No se pudo abrir %1$s</string>
+    <string name="added_by_extension_isnt_part_portal_adult">Lo agregó la extensión %1$s (%2$s). No es parte de Portal. Un adulto puede desactivarla en Configuración, Extensiones.</string>
+    <string name="text_2">%1$s y %2$s</string>
+    <string name="open">Abrir</string>
+    <string name="move_start">Mover al inicio</string>
+    <string name="move_earlier">Mover un lugar antes</string>
+    <string name="move_later">Mover un lugar después</string>
+    <string name="hide_from_home_screen">Ocultar de la pantalla principal</string>
+    <string name="app_info">Información de la app</string>
+    <string name="uninstall">Desinstalar</string>
+    <string name="bedtime_until">Hora de dormir hasta: %1$s</string>
+    <string name="times_up_for_today">Se acabó el tiempo de hoy</string>
+    <string name="bedtime">Hora de dormir</string>
+    <string name="apps_off_until">Las apps están desactivadas hasta: %1$s.</string>
+    <string name="times_up">Se acabó el tiempo</string>
+    <string name="youve_used_all_todays_time_ask_parent_if">Ya usaste todo el tiempo de hoy. Pídele a un adulto si necesitas más.</string>
+
+    <!-- KidsScheduleDialogs -->
+    <string name="daily_limit_2">Límite diario: %1$s</string>
+    <string name="daily_limit">Límite diario</string>
+    <string name="bedtime_starts_2">Hora de dormir: desde %1$s</string>
+    <string name="bedtime_off">Hora de dormir: desactivada</string>
+    <string name="bedtime_starts">La hora de dormir empieza</string>
+    <string name="wake_up_time">Hora de despertar: %1$s</string>
+    <string name="apps_come_back_at">Las apps vuelven a las</string>
+    <string name="remove_all_limits">Quitar todos los límites</string>
+    <string name="schedule">Horario de %1$s</string>
+    <plurals name="minute">
+        <item quantity="one">%1$s minuto</item>
+        <item quantity="many">%1$s minutos</item>
+        <item quantity="other">%1$s minutos</item>
+    </plurals>
+    <plurals name="hour">
+        <item quantity="one">%1$s hora</item>
+        <item quantity="many">%1$s horas</item>
+        <item quantity="other">%1$s horas</item>
+    </plurals>
+    <string name="hr_min">%1$s h %2$s min</string>
+    <string name="parent_pin_unlock">PIN parental para desbloquear</string>
+    <string name="add_more_time">Agregar más tiempo</string>
+    <string name="dismiss_lock_until_morning">Quitar el bloqueo hasta la mañana</string>
+    <string name="switch_profile_keeps_lock">Cambiar de perfil (mantiene el bloqueo)</string>
+    <string name="unlock">Desbloquear a %1$s</string>
+    <string name="add_how_much_time">¿Cuánto tiempo quieres agregar?</string>
+
+    <!-- LocationPicker -->
+    <string name="city_or_zip_code">Ciudad o código postal</string>
+    <string name="searching">Buscando…</string>
+    <string name="weather_location">Ubicación del clima</string>
+    <string name="search">Buscar</string>
+    <string name="couldnt_search_check_connection">No se pudo buscar: revisa la conexión</string>
+    <string name="no_places_match">Ningún lugar coincide con \"%1$s\"</string>
+    <string name="choose_place">Elige un lugar</string>
+
+    <!-- OnboardingFragment -->
+    <string name="portal_still_isnt_allowed_install_apps">Portal todavía no tiene permiso para instalar apps. Elige Instalar para volver a intentarlo u Omitir.</string>
+    <string name="step">PASO %1$s DE %2$s</string>
+    <string name="welcome_portal">Te damos la bienvenida a Portal</string>
+    <string name="few_quick_steps_get_your_tv_ready_then">Unos pasos rápidos para preparar tu TV y luego crearás tu primer perfil.</string>
+    <string name="get_started">Comenzar</string>
+    <string name="turn_on_developer_options">Activa las opciones para desarrolladores</string>
+    <string name="portal_needs_once_finish_setting_up_your">Portal las necesita una sola vez, para terminar de configurar tu TV. Dice exactamente qué va a cambiar, y pregunta, antes de cambiar algo. Abre Acerca de y selecciona Compilación siete veces. Presiona Atrás para volver aquí.</string>
+    <string name="developer_options_on">Las opciones para desarrolladores están activadas</string>
+    <string name="developer_options_off">Las opciones para desarrolladores están desactivadas</string>
+    <string name="couldnt_turn_them_on_continue_anyway_and">¿No pudiste activarlas? Continúa de todos modos y Portal lo intentará.</string>
+    <string name="continue_text">Continuar</string>
+    <string name="open_about">Abrir Acerca de</string>
+    <string name="turn_on_wireless_debugging">Activa la depuración inalámbrica</string>
+    <string name="in_developer_options_turn_on_wireless">En Opciones para desarrolladores, activa la Depuración inalámbrica. Portal la usa solo para terminar esta configuración, y después puedes desactivarla. Presiona Atrás para volver aquí.</string>
+    <string name="wireless_debugging_on">La depuración inalámbrica está activada</string>
+    <string name="wireless_debugging_off">La depuración inalámbrica está desactivada</string>
+    <string name="not_available_wireless_debugging_needs_wi">¿No está disponible? La depuración inalámbrica necesita una conexión Wi-Fi. Continúa de todos modos y Portal lo intentará.</string>
+    <string name="open_developer_options">Abrir Opciones para desarrolladores</string>
+    <string name="let_portal_set_up_your_tv">Deja que Portal configure tu TV</string>
+    <string name="portal_connects_tvs_own_debugging_service">"Portal se conecta al servicio de depuración de esta misma TV. La conexión se queda dentro de la TV; nada pasa por Internet. Con ella, Portal va a:\n\u2022  desactivar la pantalla principal propia de la TV y hacer de Portal la app de inicio\n\u2022  permitir que Portal muestre alertas sobre otras apps y use el micrófono para la búsqueda por voz\n\u2022  hacer de Portal el protector de pantalla de la TV y permitirle cambiar cuándo empieza\nPuedes deshacer todo en Configuración, Sistema, Restaurar la pantalla principal de la TV. Si la TV pide permitir la depuración, elige Permitir siempre."</string>
+    <string name="portal_sets_up_tv_over_its_own_debugging">Portal configura esta TV con su propio servicio de depuración, que se queda dentro de la TV. Puedes deshacerlo en Configuración, Sistema, Restaurar la pantalla principal de la TV.</string>
+    <string name="done_portal_your_home_screen_with_alerts">Listo. Portal es tu pantalla principal, con las alertas y la búsqueda por voz permitidas.</string>
+    <string name="you_can_turn_wireless_debugging_off_now">Ya puedes desactivar la depuración inalámbrica.</string>
+    <string name="working">Trabajando…</string>
+    <string name="try_again_2">Reintentar</string>
+    <string name="set_up_another_way">Configurar de otra forma</string>
+    <string name="set_up_my_tv">Configurar mi TV</string>
+    <string name="not_now">Ahora no</string>
+    <string name="make_portal_your_home_screen">Haz de Portal tu pantalla principal</string>
+    <string name="home_button_on_your_remote_opens_portal">Para que el botón de inicio de tu control remoto abra Portal.</string>
+    <string name="portal_your_home_screen">Portal es tu pantalla principal</string>
+    <string name="portal_set_but_tvs_own_launcher_still">Portal está configurado, pero la pantalla principal propia de la TV todavía responde al botón de inicio. Para terminar, ejecuta scripts/install.sh desde una computadora.</string>
+    <string name="not_your_home_screen_yet">Todavía no es tu pantalla principal</string>
+    <string name="set_as_home_screen">Usar como pantalla principal</string>
+    <string name="show_alerts_over_other_apps">Mostrar alertas sobre otras apps</string>
+    <string name="severe_weather_warnings_and_kids_time">Las alertas de clima severo y los límites de tiempo de los niños aparecen sobre cualquier app que esté abierta.</string>
+    <string name="allowed_2">Permitido</string>
+    <string name="not_allowed_yet">Todavía no se permite</string>
+    <string name="voice_search">Búsqueda por voz</string>
+    <string name="lets_you_speak_portals_search_with">Te permite hablarle a la búsqueda de Portal con el micrófono del control remoto.</string>
+    <string name="tv_has_no_speech_recognizer_voice_search">Esta TV no tiene reconocimiento de voz, así que la búsqueda por voz no aparecerá</string>
+    <string name="wheres_your_weather">¿Dónde está tu clima?</string>
+    <string name="automatic_uses_rough_location_your">La opción Automática usa la ubicación aproximada de tu conexión a Internet. Elige una ciudad para tener un pronóstico preciso y alertas locales.</string>
+    <string name="weather_for">Clima de %1$s</string>
+    <string name="weather_from_your_connections_location">Clima según la ubicación de tu conexión</string>
+    <string name="automatic">Automática</string>
+    <string name="choose_city">Elegir una ciudad…</string>
+    <string name="create_your_profile">Crea tu perfil</string>
+    <string name="add_first_profile_choose_portal_profile">Agrega el primer perfil. Elige un perfil de Portal o accede con una cuenta de Google.</string>
+    <string name="create_profile">Crear perfil</string>
+    <string name="get_weather">Obtén el clima</string>
+    <string name="weather_extension_installed_portal_shows">La extensión del clima está instalada. Portal muestra el clima, las alertas y el radar que ella le da.</string>
+    <string name="show_weather_portal_needs_its_weather">Para mostrar el clima, Portal necesita su extensión Portal TV Weather, gratis en Google Play. Obtiene el pronóstico de Open-Meteo y las alertas de EE.\u00A0UU. del Servicio Meteorológico Nacional, y se le dice dónde está tu TV (con una precisión de alrededor de 1 km). Instálala y presiona Atrás para volver aquí. También puedes obtenerla después en Configuración, Clima.</string>
+    <string name="skip_2">Omitir</string>
+    <string name="show_weather_portal_needs_extension">Para mostrar el clima, Portal necesita la extensión Portal TV Weather, que ya viene incluida. Obtiene el pronóstico de Open-Meteo y las alertas de EE.\u00A0UU. del Servicio Meteorológico Nacional, y se le dice dónde está tu TV (con una precisión de alrededor de 1 km). Android puede pedirte que permitas instalar \"apps desconocidas\" (las que no vienen de Play Store) y que confirmes. También puedes instalarla después en Configuración, Clima.</string>
+    <string name="add_more_with_extensions">Agrega más con las extensiones</string>
+    <string name="extensions_separate_apps_add_portal_such">"Las extensiones son apps independientes que agregan cosas a Portal, como páginas, mosaicos y fuentes del clima. Portal revisa cada una, y un adulto elige lo que puede hacer. "</string>
+    <string name="they_come_from_google_play">"Vienen de Google Play. "</string>
+    <string name="have_look_now_or_skip_you_can_browse_them">Dales un vistazo ahora u omite este paso: puedes explorarlas cuando quieras en Configuración, Extensiones.</string>
+    <string name="all_set">Todo listo</string>
+    <string name="setup_finished_you_can_run_again_from">La configuración terminó. Puedes repetirla en Configuración, Sistema.</string>
+    <string name="youre_all_set">Ya está todo listo</string>
+    <string name="finish">Finalizar</string>
+    <string name="welcome_portal_ready">Hola, %1$s. Portal está listo.</string>
+    <string name="portal_ready">Portal está listo.</string>
+    <string name="portal_free_if_you_like_you_can_support">%1$s\nPortal es gratis. Si te gusta, puedes apoyarlo: deja una calificación en su página de Google Play o una propina en Configuración, Acerca de.</string>
+    <string name="open_google_play">Abrir Google Play</string>
+    <string name="portal_free_if_you_like_scan_code_buy_me">%1$s\nPortal es gratis. Si te gusta, escanea el código para invitarme un café.</string>
+    <string name="open_settings_system_about_yourself_then">Abre Configuración, Sistema, Acerca de en la TV y selecciona Compilación siete veces.</string>
+    <string name="open_settings_system_developer_options">Abre Configuración, Sistema, Opciones para desarrolladores en la TV y activa la Depuración inalámbrica.</string>
+    <string name="tv_cant_do_from_app_run_scripts_install">Esta TV no puede hacer esto desde una app. Ejecuta scripts/install.sh desde una computadora para configurarla.</string>
+    <string name="tv_has_no_screen_for_from_computer_run">Esta TV no tiene una pantalla para esto. Desde una computadora, ejecuta:\nadb shell appops set %1$s SYSTEM_ALERT_WINDOW allow</string>
+    <string name="install_portal_tv_weather_on_google_play">Instala Portal TV Weather en Google Play y luego presiona Atrás.</string>
+    <string name="confirm_install_on_screen_android_shows">Confirma la instalación en la pantalla que muestra Android.</string>
+    <string name="androids_next_screen_called_install">La siguiente pantalla de Android se llama \"Instalar apps desconocidas\". Selecciona el interruptor de Portal para activarlo y luego presiona Atrás.</string>
+    <string name="tv_has_no_screen_for_you_can_skip_and">Esta TV no tiene una pantalla para esto. Puedes omitir este paso e instalarla después.</string>
+    <string name="another_app_using_weather_extensions_name">Otra app usa el nombre de la extensión del clima, así que Portal no la tocó. Puedes omitir este paso.</string>
+    <string name="copy_portal_doesnt_have_weather_extension">Esta copia de Portal no tiene la extensión del clima. Puedes omitir este paso.</string>
+    <string name="look_at_your_tv_and_choose_always_allow">Mira tu TV y elige Permitir siempre cuando pregunte por la depuración…</string>
+    <string name="couldnt_connect_make_sure_wireless">No se pudo conectar: %1$s Asegúrate de que la depuración inalámbrica esté activada y elige Permitir siempre cuando la TV pregunte.</string>
+    <string name="setting_up_your_tv">Configurando tu TV…</string>
+    <string name="setup_stopped">La configuración se detuvo: %1$s</string>
+    <string name="finishing_up">Terminando…</string>
+
+    <!-- PinDialogs -->
+    <string name="portal_asks_for_pin_only_here_in_its_own">Portal pide este PIN solo aquí, en su propia Configuración y en las pantallas de perfiles. Si otra app o página te lo pide, no lo ingreses.</string>
+    <string name="enter_parent_pin">Ingresa el PIN parental</string>
+    <string name="wrong_pin">PIN incorrecto</string>
+    <string name="set_parent_pin">Crea un PIN parental</string>
+    <string name="set_digit_parent_pin_asked_leave_kid">Crea un PIN parental de %1$s dígitos, que se pide para salir de un perfil infantil o cambiar los perfiles</string>
+    <string name="pin_must_at_least_digits">El PIN debe tener al menos %1$s dígitos</string>
+    <string name="confirm_pin">Confirma el PIN</string>
+    <string name="pins_dont_match">Los PIN no coinciden</string>
+    <string name="cant_remove_pin_yet">Todavía no se puede quitar el PIN</string>
+    <string name="pin_unlocks_kid_profiles_delete_them_or">El PIN desbloquea los perfiles infantiles (%1$s). Primero bórralos o conviértelos en perfiles de adulto.</string>
+    <string name="enter_pin_remove">Ingresa el PIN para quitarlo</string>
+    <string name="pin_removed">Se quitó el PIN</string>
+    <string name="enter_current_pin">Ingresa el PIN actual</string>
+    <string name="choose_new_pin">Elige un PIN nuevo</string>
+    <string name="set_new_digit_parent_pin_asked_leave_kid">Crea un PIN parental nuevo de %1$s dígitos, que se pide para salir de un perfil infantil o cambiar los perfiles</string>
+    <string name="pin_changed">Se cambió el PIN</string>
+    <string name="set_code_for">Crea un código para %1$s</string>
+    <string name="set_digit_code_asked_when_opening_profile">Crea un código de %1$s dígitos que se pide al abrir este perfil</string>
+    <string name="code_must_at_least_digits">El código debe tener al menos %1$s dígitos</string>
+    <string name="confirm_code">Confirma el código</string>
+    <string name="codes_dont_match">Los códigos no coinciden</string>
+    <string name="code_set">Se creó el código</string>
+    <string name="code_removed">Se quitó el código</string>
+
+    <!-- PinPad -->
+    <string name="up_and_down_pick_row_left_ok_or_right">Arriba y Abajo eligen una fila. Izquierda, OK o Derecha eligen un número.\nEn la fila de arriba, Arriba elige el 2. En la fila de abajo, Abajo elige el 0.</string>
+
+    <!-- PlayStore -->
+    <string name="get_on_google_play_2">Obtén %1$s en Google Play</string>
+    <string name="tv_cant_open_google_play_open_address_on">Esta TV no puede abrir Google Play. Abre esta dirección en un teléfono o una computadora e instálala en esta TV desde ahí.</string>
+
+    <!-- ProfilePickerFragment -->
+    <string name="must_on_tv_add_as_profile">%1$s debe estar en esta TV para agregarla como perfil</string>
+    <string name="you_added_tv_but_signed_in_as_try_again">Agregaste %1$s a la TV, pero accediste como %2$s. Vuelve a intentarlo.</string>
+    <string name="choose_or_create_profile_continue">Elige o crea un perfil para continuar</string>
+    <string name="hello">¡Hola, %1$s!</string>
+    <string name="add_profile">Agregar perfil</string>
+    <string name="portal_profile">Perfil de Portal</string>
+    <string name="google_account">Cuenta de Google</string>
+    <string name="new_profile">Perfil nuevo</string>
+    <string name="create">Crear</string>
+    <string name="name_cant_empty">El nombre no puede estar vacío</string>
+    <string name="portal_didnt_check_on_tv_as_tvs_account">Portal no verificó que %1$s esté en esta TV, porque el selector de cuentas de la TV está desactivado</string>
+    <string name="almost_done">Ya casi terminas</string>
+    <string name="portal_will_check_on_tv_because_apps_like">Portal verificará que %1$s esté en esta TV, porque apps como YouTube y Play Store usan las cuentas de Google de la TV.\n\nSi todavía no está, se te pedirá que accedas una vez más con esta misma cuenta.</string>
+    <string name="not_added">No se agregó %1$s</string>
+    <string name="client_id">ID de cliente</string>
+    <string name="client_secret">Secreto del cliente</string>
+    <string name="link_google_account_optional">Vincular una cuenta de Google (opcional)</string>
+    <string name="profile_linked_google_account_uses_your">Un perfil vinculado a una cuenta de Google usa tu nombre y tu foto de Google. La mayoría puede elegir Omitir y crear un perfil de Portal.\n\nPara configurarlo, crea un cliente de OAuth del tipo \"TVs and Limited Input devices\" en Google Cloud (consulta el README) e ingrésalo aquí. Se queda en esta TV, encriptado.</string>
+    <string name="both_needed">Se necesitan los dos</string>
+    <string name="contacting_google">Conectando con Google…</string>
+    <string name="add_google_account">Agregar cuenta de Google</string>
+    <string name="scan_code_with_your_phone_or_go_and_enter">Escanea el código con tu teléfono o ve a\n%1$s\n\ne ingresa este código:\n\n%2$s</string>
+    <string name="already_profile">%1$s ya es un perfil</string>
+    <string name="kid_profile">¿Es un perfil infantil?</string>
+    <string name="will_only_see_apps_you_allow">%1$s solo verá las apps que permitas.</string>
+    <string name="no">No</string>
+    <string name="yes">Sí</string>
+    <string name="rename">Cambiar el nombre</string>
+    <string name="change_avatar">Cambiar el avatar</string>
+    <string name="manage_apps">Administrar apps</string>
+    <string name="change_code">Cambiar el código</string>
+    <string name="remove_code">Quitar el código</string>
+    <string name="set_profile_code">Crear un código para el perfil</string>
+    <string name="make_adult_profile">Convertir en perfil de adulto</string>
+    <string name="make_kid_profile">Convertir en perfil infantil</string>
+    <string name="extension_can_open_other_apps">"%1$s  ·  extensión (puede abrir otras apps)"</string>
+    <string name="apps_for">Apps para %1$s</string>
+    <string name="rename_profile">Cambiar el nombre del perfil</string>
+    <string name="delete_2">¿Borrar %1$s?</string>
+    <string name="profiles_usage_history_and_settings_will">Se eliminarán el historial de uso y la configuración de este perfil.</string>
+    <string name="choose_kids_avatar">Elige un avatar infantil</string>
+    <string name="choose_avatar">Elige un avatar</string>
+    <string name="kid_profile_only_allowed_apps">Perfil infantil (solo las apps permitidas)</string>
+    <string name="profile_name">Nombre del perfil</string>
+
+    <!-- ReminderDialogs -->
+    <string name="what_remind_you">Qué quieres recordar</string>
+    <string name="tone_3">"Tono: "</string>
+    <string name="dismiss_manual">Descartar: manual</string>
+    <string name="dismiss_automatic">Descartar: automático</string>
+    <string name="snooze">"Posponer: "</string>
+    <string name="hour_2">Hora</string>
+    <string name="minute_2">Minuto</string>
+    <string name="am_or_pm">a.m. o p.m.</string>
+    <string name="repeat">Repetir</string>
+    <string name="tone_2">Tono</string>
+    <string name="card_on_screen">La tarjeta en la pantalla</string>
+    <string name="goes_away_by_itself_after_30_seconds">Desaparece sola después de 30 segundos</string>
+    <string name="stays_until_i_dismiss">Permanece hasta que la descarte</string>
+    <string name="snooze_button">Botón para posponer</string>
+    <string name="no_snooze_button">Sin botón para posponer</string>
+    <string name="snooze_for_minutes">Posponer %1$s minutos</string>
+    <string name="change_reminder_2">Cambiar recordatorio</string>
+    <string name="add">Agregar</string>
+    <string name="say_what_remind_you">Escribe qué quieres recordar</string>
+    <string name="time_has_already_passed">Esa hora ya pasó</string>
+
+    <!-- ScreensaverVideosFragment -->
+    <string name="by_on">De %1$s en %2$s</string>
+    <string name="comes_with_portal">Viene con Portal</string>
+    <string name="keep_at_least_one_video">Conserva al menos un video</string>
+    <string name="included_in_screen_saver_2">%1$s de %2$s incluidos en el protector de pantalla</string>
+    <string name="included_in_screen_saver">Incluido en el protector de pantalla</string>
+    <string name="not_included_2">No incluido</string>
+    <string name="included">%1$s, incluido</string>
+    <string name="not_included">%1$s, no incluido</string>
+
+    <!-- SettingsFragment -->
+    <string name="hidden_apps_2">Apps ocultas</string>
+    <string name="hidden_apps">Apps ocultas (%1$s)</string>
+    <string name="no_hidden_apps">No hay apps ocultas</string>
+    <string name="select_app_show_again">Selecciona una app para volver a mostrarla</string>
+    <string name="app_order_reset_alphabetical">Las apps volvieron al orden alfabético</string>
+    <string name="for_whole_tv_whichever_profile_in_use">Para toda la TV, sin importar el perfil en uso</string>
+    <string name="shared_by_every_profile">Compartido por todos los perfiles</string>
+    <string name="speak_ais_replies_profile">Leer en voz alta las respuestas de la IA (perfil de %1$s)</string>
+    <string name="how_replies_will_sound">Así van a sonar las respuestas.</string>
+    <string name="voice_on_tv">Voz (%1$s en esta TV)</string>
+    <string name="hello_how_i_sound">Hola, así es como sueno.</string>
+    <string name="not_set_example_http_192_168_1_5_11434_v1">Sin definir. Ejemplo: http://192.168.1.5:11434/v1</string>
+    <string name="not_needed_for_most_local_servers">La mayoría de los servidores locales no lo necesita</string>
+    <string name="not_set_pick_one_from_list">Sin definir. Elige uno de la lista</string>
+    <string name="api_key">Clave de API</string>
+    <string name="api_key_optional">Clave de API (opcional)</string>
+    <string name="tokens">%,d tokens</string>
+    <string name="add_address">"  (agrega una dirección)"</string>
+    <string name="add_key">"  (agrega una clave)"</string>
+    <string name="not_set_example_http_192_168_1_20_8080">Sin definir. Ejemplo: http://192.168.1.20:8080</string>
+    <string name="saved_securely">"●●●●●●●●●●●●  Guardada de forma segura"</string>
+    <string name="not_set">Sin definir</string>
+    <string name="on_ai_can_ask_for_names_your_apps_not">Activado · La IA puede pedir los nombres de tus apps (no de las ocultas)</string>
+    <string name="off_ai_can_still_open_app_you_name">Desactivado · La IA igual puede abrir una app que menciones</string>
+    <string name="not_set_needed_for">Sin definir. Se necesita para %1$s</string>
+    <string name="not_set_optional">Sin definir (opcional)</string>
+    <string name="saved_from_your_phone">Guardada desde tu teléfono</string>
+    <string name="tv_isnt_on_home_network_type_here_instead">La TV no está en una red doméstica, así que escríbela aquí</string>
+    <string name="no_key_yet_scan_first_code_make_one">"¿Todavía no tienes una clave? Escanea el primer código para crearla. "</string>
+    <string name="then_scan_second_code_with_your_phone_on">"Luego escanea el segundo código con tu teléfono (en la misma red Wi-Fi que la TV), "</string>
+    <string name="scan_code_with_your_phone_on_same_wi_fi">"Escanea este código con tu teléfono (en la misma red Wi-Fi que la TV), "</string>
+    <string name="paste_key_and_press_save_works_once_and">pega la clave y presiona Guardar. Funciona una sola vez y durante cinco minutos, y la clave viaja por tu red doméstica.</string>
+    <string name="n1_make_key">1. Crea una clave</string>
+    <string name="n2_send_tv">2. Envíala a la TV</string>
+    <string name="send_key_tv">Envía la clave a la TV</string>
+    <string name="enter_on_your_phone">Ingresarla en el teléfono</string>
+    <string name="type_here">Escribirla aquí</string>
+    <string name="remove_saved_key">Quitar la clave guardada</string>
+    <string name="paste_or_type_key">Pega o escribe la clave</string>
+    <string name="turn_on_ai_for">¿Activar la IA para %1$s?</string>
+    <string name="search_finds_apps_only_turn_on_apps_ai">La búsqueda de %1$s solo encuentra apps. Activa Apps + IA para preguntarle a la IA desde la búsqueda. Los demás perfiles se pueden cambiar abajo, en la búsqueda de cada perfil.</string>
+    <string name="turn_on">Activar</string>
+    <string name="ai_on_for">La IA está activada para %1$s</string>
+    <string name="your_api_key">Tu clave de API de %1$s</string>
+    <string name="ai_service">Servicio de IA</string>
+    <string name="ai_server_address">Dirección del servidor de IA</string>
+    <string name="model_optional">Modelo (opcional)</string>
+    <string name="server_2">al servidor</string>
+    <string name="asking">Preguntando a %1$s…</string>
+    <string name="server_didnt_list_its_models_type_name">El servidor no dio una lista de sus modelos. Escribe un nombre</string>
+    <string name="server_default_no_name">Predeterminado del servidor (sin nombre)</string>
+    <string name="type_name">Escribir un nombre…</string>
+    <string name="model">Modelo</string>
+    <string name="your_ai_server">tu servidor de IA</string>
+    <string name="let_ai_see_your_app_names">¿Dejar que la IA vea los nombres de tus apps?</string>
+    <string name="when_question_needs_names_apps_on_tv_sent">Cuando una pregunta lo necesita, los nombres de las apps de esta TV se envían a %1$s para que la IA pueda sugerir o encontrar una. Solo los nombres: no se incluyen las apps ocultas de la pantalla principal de un perfil ni las que un perfil infantil no tiene permitidas.</string>
+    <string name="web_search_service">Servicio de búsqueda web</string>
+    <string name="searxng_address">Dirección de SearXNG</string>
+    <string name="brave_search_key">Clave de Brave Search</string>
+    <string name="context_size">Tamaño del contexto</string>
+    <string name="testing">Probando…</string>
+    <string name="connected">Conectado</string>
+    <string name="kid">"  (infantil)"</string>
+    <string name="set_up_ai_service_on_search_page_use">Configura el servicio de IA en la página Búsqueda para usarla</string>
+    <string name="parent_pin_change_search">PIN parental para cambiar la búsqueda de %1$s</string>
+    <string name="parent_pin_needed_change_kids_search">Se necesita un PIN parental para cambiar la búsqueda de un niño. %1$s dígitos.</string>
+    <string name="timer_over_apps_on">Temporizador sobre las apps: activado</string>
+    <string name="timer_over_apps_off_select_allow">Temporizador sobre las apps: desactivado. Selecciona para permitirlo</string>
+    <string name="time_left_shows_on_top_whatever_app_kid">El tiempo que queda se muestra sobre cualquier app que un niño tenga abierta.</string>
+    <string name="lets_portal_show_time_left_on_top_app_and">Deja que Portal muestre el tiempo que queda sobre una app y haga volver al niño cuando se acaba.</string>
+    <string name="allow_display_over_other_apps">Permitir mostrar sobre otras apps</string>
+    <string name="tv_has_no_screen_for_permission_from">Esta TV no tiene una pantalla para este permiso. Desde una computadora, ejecuta:\n\n%1$s</string>
+    <string name="parent_pin_change_videos">PIN parental para cambiar los videos de %1$s</string>
+    <string name="parent_pin_needed_change_what_kid_can_do">Se necesita un PIN parental para cambiar lo que puede hacer un niño. %1$s dígitos.</string>
+    <string name="no_kid_profiles_yet">Todavía no hay perfiles infantiles</string>
+    <string name="parent_pin_needed_change_kids_schedule">Se necesita un PIN parental para cambiar el horario de un niño y para desbloquearlo. %1$s dígitos.</string>
+    <string name="extension_2">Extensión</string>
+    <string name="shader">"Animación · "</string>
+    <string name="video_random">Video · Aleatorio</string>
+    <string name="today_3">" (%1$s hoy)"</string>
+    <string name="video_2">Video</string>
+    <string name="random">Aleatorio</string>
+    <string name="holidays_off">" · feriados desactivados"</string>
+    <plurals name="holiday">
+        <item quantity="one">" · %1$s feriado"</item>
+        <item quantity="many">" · %1$s feriados"</item>
+        <item quantity="other">" · %1$s feriados"</item>
+    </plurals>
+    <string name="icons">Íconos</string>
+    <string name="list">Lista</string>
+    <string name="icon_title">Ícono + título</string>
+    <string name="grouped">" · agrupadas"</string>
+    <string name="hidden">" · %1$s ocultas"</string>
+    <string name="ai_not_set_up">" · IA sin configurar"</string>
+    <string name="after_min">Después de %1$s min</string>
+    <string name="none_yet">Ninguno todavía</string>
+    <plurals name="reminder_3">
+        <item quantity="one">%1$s recordatorio</item>
+        <item quantity="many">%1$s recordatorios</item>
+        <item quantity="other">%1$s recordatorios</item>
+    </plurals>
+    <plurals name="birthday_2">
+        <item quantity="one">%1$s cumpleaños</item>
+        <item quantity="many">%1$s cumpleaños</item>
+        <item quantity="other">%1$s cumpleaños</item>
+    </plurals>
+    <string name="pin_set">" · con PIN"</string>
+    <string name="pin_not_set">" · sin PIN"</string>
+    <string name="n5_min">5 min</string>
+    <string name="n10_min">10 min</string>
+    <string name="n30_min">30 min</string>
+    <string name="couldnt_change_tvs_start_time_turn_on">No se pudo cambiar cuándo empieza en la TV: %1$s Activa la depuración inalámbrica y elígelo de nuevo.</string>
+    <string name="dim">Tenue</string>
+    <string name="black">Negro</string>
+    <string name="moving">En movimiento</string>
+    <string name="corners">Esquinas</string>
+    <string name="show_weather">Mostrar el clima</string>
+    <string name="no_weather">Sin clima</string>
+    <string name="clock">Reloj: %1$s</string>
+    <string name="choose_videos_included">"Elegir videos…   %1$s de %2$s incluidos"</string>
+    <string name="screen_saver_shader">Animación del protector de pantalla</string>
+    <string name="shaders">Animaciones</string>
+    <string name="also_over_other_apps_on">También sobre otras apps: activado</string>
+    <string name="also_over_other_apps_off">También sobre otras apps: desactivado</string>
+    <string name="portals_screen_saver_also_starts_when">El protector de pantalla de Portal también empieza cuando otra app lleva inactiva el tiempo de Empezar después de. Selecciona para volver a usar el protector de pantalla propio de la TV.</string>
+    <string name="start_after_off_screen_saver_wont_start">Empezar después de está desactivado, así que el protector de pantalla no va a empezar. Elige un tiempo arriba para activarlo.</string>
+    <string name="without_screen_saver_starts_only_from">Sin esto, el protector de pantalla empieza solo desde la pantalla principal de Portal. Selecciona para activarlo: Portal se conecta al servicio de depuración de la propia TV (solo dentro de la TV) para cambiar la configuración del protector de pantalla. Necesita la depuración inalámbrica activada, y es posible que la TV te pida permitirlo.</string>
+    <string name="pick_start_after_time_first">Primero elige un tiempo en Empezar después de.</string>
+    <string name="couldnt_change">No se pudo cambiar: %1$s</string>
+    <string name="city">Ciudad: %1$s</string>
+    <string name="choose_city_2">Elegir ciudad…</string>
+    <string name="built_in">Integrada</string>
+    <string name="confirm_install_on_screen_android_shows_2">Confirma la instalación en la pantalla que muestra Android</string>
+    <string name="installed_allow_under_extensions">Está instalada. Permítela en Extensiones.</string>
+    <string name="allow_portal_install_apps_then_choose">Permite que Portal instale apps y luego vuelve a elegir Instalar el clima</string>
+    <string name="another_app_uses_weather_extensions_name">Otra app usa el nombre de la extensión del clima, así que Portal no la tocó</string>
+    <string name="portal_doesnt_have_weather_extension">Este Portal no incluye la extensión del clima</string>
+    <string name="provides_weather_and_weather_page_install">%1$s da el clima y la página del clima. Instala otra extensión de fuente o de página del clima para elegir entre ellas.</string>
+    <string name="weather_comes_from">El clima viene de %1$s.</string>
+    <string name="weather_page">La página del clima es %1$s.</string>
+    <string name="install_another_weather_source_or_page">Instala otra extensión de fuente o de página del clima para elegir entre ellas.</string>
+    <string name="weather_from">Clima de</string>
+    <string name="comes_with_portal_forecast_from_open">Viene con Portal: el pronóstico de Open-Meteo y las alertas de EE.\u00A0UU. del Servicio Meteorológico Nacional.</string>
+    <string name="portals_weather_isnt_installed_here_or_2">El clima de Portal no está instalado o no está permitido. Elige Instalar el clima y confirma en la pantalla que muestra Android. Hasta entonces, el clima no se actualizará.</string>
+    <string name="source_you_chose_isnt_available_removed">La fuente que elegiste no está disponible (se quitó, se desactivó o no está permitida). El clima no se actualizará hasta que elijas otra.</string>
+    <string name="extension_you_chose_told_where_tv_roughly">Una extensión que elegiste. Se le dice dónde está aproximadamente esta TV (con una precisión de alrededor de 1 km) y Portal muestra lo que responde, incluidas las alertas.</string>
+    <string name="get_weather_2">Obtener el clima</string>
+    <string name="install_weather">Instalar el clima</string>
+    <string name="weather_page_by">Página del clima de</string>
+    <string name="comes_with_portal_weather_page_alerts_and">Viene con Portal: la página del clima, las alertas y el radar. Todos los perfiles, incluidos los infantiles, usan la página que se elige aquí.</string>
+    <string name="portals_weather_isnt_installed_here_or">El clima de Portal no está instalado o no está permitido. Elige Instalar el clima y confirma en la pantalla que muestra Android. Hasta entonces, el panel de la hora y el clima no abre nada.</string>
+    <string name="page_you_chose_isnt_available_removed">La página que elegiste no está disponible (se quitó, se desactivó o no está permitida), así que el panel de la hora y el clima no abre nada. Elige otra.</string>
+    <string name="extension_you_chose_opens_when_you_press">Una extensión que elegiste se abre cuando presionas la hora y el clima, en todos los perfiles, incluidos los infantiles. Puede leer el pronóstico, las alertas, el radar y dónde está aproximadamente esta TV, con el nombre de la ciudad.</string>
+    <string name="weather_isnt_set_up_on_tv_yet_parent_can">El clima todavía no está configurado en esta TV. Un adulto puede configurarlo en Configuración, Clima.</string>
+    <string name="portal_needs_weather_provider_show_3">Portal necesita un proveedor para mostrar el clima y no hay ninguno instalado. Portal TV Weather es el proveedor predeterminado, gratis en Google Play. Obtiene el pronóstico de Open-Meteo y las alertas de EE.\u00A0UU. del Servicio Meteorológico Nacional. También puedes obtener otro en Extensiones, Explorar extensiones.</string>
+    <string name="portal_needs_weather_provider_show_2">Portal necesita un proveedor para mostrar el clima y no hay ninguno instalado. Portal TV Weather es el proveedor predeterminado y viene con Portal. Obtiene el pronóstico de Open-Meteo y las alertas de EE.\u00A0UU. del Servicio Meteorológico Nacional. También puedes instalar otro en Extensiones, Explorar extensiones.</string>
+    <string name="portal_needs_weather_provider_show">Portal necesita un proveedor para mostrar el clima y no hay ninguno instalado. Portal TV Weather es el proveedor predeterminado. Abre Extensiones, elige Explorar extensiones (el catálogo) e instala un proveedor del clima ahí.</string>
+    <string name="off_severe_alerts_show_only_on_home">Desactivado: las alertas severas se muestran solo en la pantalla principal y en la página del clima.</string>
+    <string name="needs_permission_display_over_other_apps">Necesita permiso para mostrarse sobre otras apps. Permítelo en Configuración, Familia, \"Temporizador sobre las apps\" (sirve para los dos).</string>
+    <string name="red_banner_and_tone_for_about_30_seconds">Un aviso rojo y un tono, durante unos 30 segundos, por cada alerta severa nueva. El clima que viene con Portal solo tiene alertas de EE.\u00A0UU.</string>
+    <string name="background_drawn_by">Fondo dibujado por %1$s</string>
+    <string name="change_pin">Cambiar el PIN</string>
+    <string name="set_pin">Crear un PIN</string>
+    <string name="profile_2">este perfil</string>
+    <string name="remember_pin">Recordar el PIN: %1$s</string>
+    <string name="n1_hour">1 hora</string>
+    <string name="remember_pin_for">Recordar el PIN durante %1$s</string>
+    <string name="after_pin_entered_on_profile_isnt_asked">Después de ingresar el PIN en el perfil de %1$s, no se vuelve a pedir durante %2$s o hasta que se cambie de perfil. Para cambiar o quitar el PIN, siempre se pide. Guardado para el perfil de %1$s.</string>
+    <string name="pin_asked_for_every_time_on_profile_saved">El PIN se pide todas las veces en el perfil de %1$s. Guardado para el perfil de %1$s.</string>
+    <string name="once_day_portal_asks_google_play_whether">Una vez al día, Portal le pregunta a Google Play si hay una versión más reciente y, si la hay, muestra un botón Actualizar en la pantalla principal. Google Play se encarga de actualizar.</string>
+    <string name="update_on_google_play">Actualizar en Google Play</string>
+    <string name="newer_version_on_google_play_you_have">Hay una versión más reciente en Google Play. Tienes la %1$s.</string>
+    <string name="you_have_version">Tienes la versión %1$s.</string>
+    <string name="version_up_date_checked">La versión %1$s está al día. Última verificación: %2$s.</string>
+    <string name="checking_google_play">Consultando a Google Play…</string>
+    <string name="couldnt_ask_google_play_try_again_or_open">No se pudo consultar a Google Play. Vuelve a intentarlo o abre ahí la página de Portal.</string>
+    <string name="download_and_install">Descargar e instalar %1$s%2$s</string>
+    <string name="version_available_you_have">La versión %1$s está disponible. Tienes la %2$s.</string>
+    <string name="checking_for_updates">Buscando actualizaciones…</string>
+    <string name="couldnt_check_for_updates">No se pudieron buscar actualizaciones: %1$s</string>
+    <string name="whats_new_in">Novedades de %1$s</string>
+    <string name="downloading_3">Descargando %1$s…</string>
+    <string name="downloading_2">Descargando %1$s…%2$s</string>
+    <string name="allowing_portal_install_updates">Permitiendo que Portal instale actualizaciones…</string>
+    <string name="portal_isnt_allowed_install_apps_yet_turn">Portal todavía no tiene permiso para instalar apps. Activa la depuración inalámbrica y vuelve a intentarlo, o permite Portal en la configuración de la TV: Apps, Acceso especial de apps, Instalar apps desconocidas.</string>
+    <string name="installing_portal_will_restart">Instalando %1$s. Portal se va a reiniciar…</string>
+    <string name="couldnt_update">No se pudo actualizar: %1$s</string>
+    <string name="restore_tvs_own_home_screen">¿Restaurar la pantalla principal de la TV?</string>
+    <string name="turns_tvs_own_launcher_and_screen_saver">Esto vuelve a activar la pantalla principal y el protector de pantalla propios de la TV, y el botón de inicio los abre de nuevo. Necesita la depuración inalámbrica activada, y es posible que la TV te pida permitirlo. Desde una computadora también puedes ejecutar scripts/install.sh --restore.</string>
+    <string name="restore">Restaurar</string>
+    <string name="restoring">Restaurando…</string>
+    <string name="couldnt_restore">No se pudo restaurar: %1$s</string>
+    <string name="done_home_button_opens_tvs_own_home">Listo. El botón de inicio vuelve a abrir la pantalla principal de la TV.</string>
+    <string name="debug">" (depuración)"</string>
+    <string name="version_2">Versión %1$s%2$s</string>
+    <string name="leave_tip_through_google_play_portal">Deja una propina a través de Google Play. Portal es gratis de cualquier manera.</string>
+    <string name="your_privacy">Tu privacidad</string>
+    <string name="scan_read_portals_privacy_policy">Escanea para leer la política de privacidad de Portal</string>
+    <string name="cant_open_system_settings">No se puede abrir la configuración del sistema</string>
+    <string name="icon_size">Tamaño de los íconos</string>
+    <string name="clock_and_weather">Reloj y clima</string>
+    <string name="clock_and_weather_position">Posición del reloj y el clima</string>
+    <string name="profile_search_and_settings_position">Posición del perfil, la búsqueda y la configuración</string>
+    <string name="profile_search_and_settings_buttons">Botones de perfil, búsqueda y configuración</string>
+    <string name="full_size">Tamaño completo</string>
+    <string name="one_avatar">Un avatar</string>
+    <string name="background_shader">Animación de fondo</string>
+    <string name="colors_cycling">" · colores en ciclo"</string>
+    <string name="brightness">Brillo %1$s</string>
+    <string name="no_birthdays_yet">Todavía no hay cumpleaños</string>
+    <string name="select_remove">%1$s, %2$s. Selecciona para quitar.</string>
+    <string name="remove_birthday">¿Quitar el cumpleaños de %1$s?</string>
+    <string name="name">Nombre</string>
+    <string name="add_birthday">Agregar cumpleaños</string>
+    <string name="reminders_3">Recordatorios de %1$s</string>
+    <string name="no_reminders_yet">Todavía no hay recordatorios</string>
+    <string name="via">"  ·  mediante "</string>
+    <string name="select_change_or_delete">%1$s, %2$s. Selecciona para cambiar o borrar.</string>
+    <string name="reminder_came_due_while_tv_off">Un recordatorio que debía aparecer con la TV apagada</string>
+    <string name="reminders_over_apps_on">Recordatorios sobre las apps: activado</string>
+    <string name="reminders_over_apps_off_select_allow">Recordatorios sobre las apps: desactivado. Selecciona para permitirlo</string>
+    <string name="card_shows_on_top_whatever_app_open">Se muestra una tarjeta sobre cualquier app que esté abierta.</string>
+    <string name="without_reminder_ordinary_notification">Sin esto, un recordatorio es una notificación común, que es fácil de pasar por alto mientras miras algo.</string>
+    <string name="switches_between_them">Alterna\nentre ellos</string>
+    <string name="next_2">Próximo: %1$s, %2$s</string>
+    <string name="new_video_each_day">Un video nuevo\ncada día</string>
+    <string name="select">Seleccionar</string>
+    <string name="browse_all_videos">Ver todos\nlos videos</string>
+    <string name="today_2">Hoy: %1$s</string>
+    <string name="todays_video">El video de hoy, %1$s</string>
+
+    <!-- ShaderPalettes -->
+    <string name="ocean">Océano</string>
+    <string name="forest">Bosque</string>
+    <string name="ember">Brasa</string>
+    <string name="rose">Rosa</string>
+    <string name="gold">Dorado</string>
+    <string name="slate">Pizarra</string>
+    <string name="indigo">Índigo</string>
+    <string name="violet">Violeta</string>
+    <string name="teal">Turquesa</string>
+    <string name="arctic">Ártico</string>
+    <string name="lime">Lima</string>
+    <string name="sunset">Atardecer</string>
+    <string name="copper">Cobre</string>
+    <string name="crimson">Carmesí</string>
+
+    <!-- ShaderPickerDialog -->
+    <string name="color">Color</string>
+    <string name="color_cycling">Ciclo de colores</string>
+    <string name="slowly_turns_colors_round_wheel_starting">Recorre lentamente la rueda de colores, a partir del que elegiste.</string>
+
+    <!-- ShaderStyles -->
+    <string name="flow">Flujo</string>
+    <string name="waves">Olas</string>
+    <string name="nebula">Nebulosa</string>
+    <string name="orbs">Orbes</string>
+    <string name="plasma">Plasma</string>
+    <string name="lava">Lava</string>
+    <string name="ripples">Ondas</string>
+    <string name="curtains">Cortinas</string>
+    <string name="bokeh">Bokeh</string>
+    <string name="tunnel">Túnel</string>
+
+    <!-- SoundBadge -->
+    <string name="has_sound">Tiene sonido</string>
+
+    <!-- SupportDialogs -->
+    <string name="tips_arent_available">Las propinas no están disponibles</string>
+    <string name="google_play_isnt_offering_tips_on_tv">Google Play no ofrece propinas en esta TV en este momento. Gracias por la intención.</string>
+    <string name="support_portal">Apoyar a Portal</string>
+    <string name="portal_free_and_stays_free_tip_through">Portal es gratis y va a seguir siéndolo. Una propina a través de Google Play ayuda a mantenerlo en marcha y no desbloquea nada.</string>
+    <string name="thank_you_tip">"%1$s  ·  Una propina de agradecimiento"</string>
+    <string name="tip_with_name_you_choose_on_thank_you">"%1$s  ·  Una propina, con un nombre que elijas en la página de agradecimientos"</string>
+    <string name="enjoying_portal_help_keep_going">¿Te gusta Portal? Ayuda a mantenerlo en marcha</string>
+    <string name="rate_on_google_play">Calificarlo en Google Play</string>
+    <string name="leave_tip">Dejar una propina</string>
+    <string name="dont_ask_again">No volver a preguntar</string>
+    <string name="thank_you">¡Gracias!</string>
+    <string name="your_tip_helps_keep_portal_going">Tu propina ayuda a mantener Portal en marcha.</string>
+    <string name="google_play_will_finish_payment_portal">Google Play va a completar el pago. Portal te dará las gracias como corresponde cuando se haya procesado.</string>
+    <string name="your_tip_helps_keep_portal_going_adding">Tu propina ayuda a mantener Portal en marcha. Todavía no se pueden agregar nombres a la página de agradecimientos; podrás agregar el tuyo más adelante en Acerca de.</string>
+    <string name="your_name_as_should_shown">Tu nombre, como quieres que aparezca</string>
+    <string name="thank_you_add_your_name">¡Gracias! ¿Quieres agregar tu nombre?</string>
+    <string name="your_name_can_go_on_thank_you_page_at">Tu nombre puede aparecer en la página de agradecimientos en getportaltv.net/thanks y en Acerca de Portal. Usa el nombre que quieras, como tu nombre de pila o un apodo: será público. El desarrollador de Portal lee cada uno antes de publicarlo.</string>
+    <string name="send">Enviar</string>
+    <string name="no_name_send_you_can_add_one_from_about">No hay ningún nombre para enviar. Puedes agregarlo después en Acerca de.</string>
+    <string name="thanks_your_name_will_listed_once_has">¡Gracias, %1$s! Tu nombre aparecerá cuando se haya revisado.</string>
+    <string name="couldnt_send_your_name_you_can_try_again">No se pudo enviar tu nombre. Puedes volver a intentarlo en Acerca de.</string>
+    <string name="dont_list_me">No incluirme</string>
+    <string name="thank_you_supporters">Gracias a quienes nos apoyan</string>
+    <string name="these_people_left_tip_keep_portal_going">Estas personas dejaron una propina para mantener Portal en marcha:\n\n</string>
+
+    <!-- VideoBrowserFragment -->
+    <string name="downloaded">Descargados</string>
+    <string name="videos_from_nasas_image_and_video_library">Videos de la biblioteca de imágenes y videos de la NASA, en general de dominio público. La NASA no respalda a Portal.</string>
+    <string name="videos_from_each_free_use_creator">Videos de %1$s. Todos son de uso gratuito; se da crédito al creador en cada descarga.</string>
+    <string name="search_nasa_such_as_aurora_earth_or_moon">Busca en la NASA en inglés, como aurora, earth o moon (vacío muestra la Tierra desde el espacio)</string>
+    <string name="search_for_videos_such_as_aurora">Busca videos, como aurora, chimenea u océano</string>
+    <string name="add_your_free_key_search_get_one_at">Agrega tu clave gratuita de %1$s para buscar. Obtén una en %2$s.</string>
+    <string name="key_added">Se agregó la clave de %1$s</string>
+    <string name="no_key_yet">Todavía no hay clave de %1$s</string>
+    <string name="change_key">Cambiar la clave</string>
+    <string name="add_key_2">Agregar clave</string>
+    <string name="no_videos_found_try_another_word">No se encontraron videos. Prueba con otra palabra.</string>
+    <string name="couldnt_search">No se pudo buscar: %1$s</string>
+    <string name="something_went_wrong_2">algo salió mal</string>
+    <string name="nothing_downloaded_yet_find_video_on">Todavía no hay descargas. Encuentra un video en Pexels o Pixabay y selecciónalo.</string>
+    <string name="select_video_use_as_background_or_delete">Selecciona un video para usarlo como fondo o borrarlo.</string>
+    <string name="key">Clave de %1$s</string>
+    <string name="free_key_from_stays_on_tv_stored">Una clave gratuita de %1$s. Se queda en esta TV, guardada con encriptación.</string>
+    <string name="remove_key">Quitar la clave</string>
+    <string name="couldnt_get_video">No se pudo obtener ese video</string>
+    <string name="one_too_big">Ese es demasiado grande (%1$s)</string>
+    <string name="by_on_3">De %1$s en %2$s\n</string>
+    <string name="download">Descargar</string>
+    <string name="plays_on_home_screen_on_ordinary_days">Se reproduce en la pantalla principal los días comunes.</string>
+    <string name="plays_on_someones_birthday">Se reproduce en el cumpleaños de alguien.</string>
+    <string name="plays_on_days_around">Se reproduce en los días cercanos a %1$s.</string>
+    <string name="what_for">¿Para qué es?</string>
+    <string name="special_days">Días especiales</string>
+    <string name="of_3">" de %1$s"</string>
+    <string name="by_on_for">%1$s\nDe %2$s en %3$s\nPara: %4$s</string>
+    <string name="use_as_background">Usar como fondo</string>
+    <string name="download_cancelled">Se canceló la descarga</string>
+    <string name="download_failed_2">Falló la descarga: %1$s</string>
+    <string name="will_play_on_home_screen">Se reproducirá en la pantalla principal</string>
+    <string name="change_what_its_for">Cambiar para qué es</string>
+    <string name="by_on_2">%1$s\nDe %2$s en %3$s · %4$s</string>
+    <string name="more_results">Más resultados</string>
+    <string name="next_page">Página siguiente</string>
+
+    <!-- VideoPickerDialog -->
+    <string name="in_use">%1$s, en uso</string>
+    <string name="choose_video">Elige un video</string>
+
+    <!-- WeatherOffer -->
+    <string name="weather_now_extension">El clima ahora es una extensión</string>
+    <string name="portals_weather_now_comes_from_extension">El clima de Portal ahora viene de una extensión que se incluye con Portal: Portal TV Weather. Obtiene el pronóstico de Open-Meteo y las alertas de EE.\u00A0UU. del Servicio Meteorológico Nacional, y se le dice dónde está aproximadamente tu TV (con una precisión de alrededor de 1 km). Sin ella no hay clima en la pantalla principal.\n\nAndroid te pedirá que confirmes la instalación y es posible que primero te pida permitir que Portal instale apps (las llama \"apps desconocidas\" porque no vienen de Play Store). Puedes instalarla después en Configuración, Clima.</string>
+    <string name="weather_extension_already_installed">La extensión del clima ya está instalada</string>
+    <string name="select_portals_switch_turn_on_then_press">Selecciona el interruptor de Portal para activarlo y luego presiona Atrás</string>
+    <string name="copy_portal_doesnt_have_weather_extension_2">Esta copia de Portal no tiene la extensión del clima</string>
+
+    <!-- UpdateClient -->
+    <string name="github_busy_just_now_try_again_in_little">GitHub está ocupado en este momento. Vuelve a intentarlo en un rato</string>
+    <string name="github_answered">GitHub respondió %1$s</string>
+    <string name="update_isnt_offered_over_secure">La actualización no se ofrece a través de una conexión segura</string>
+    <string name="download_incomplete_try_again">La descarga estaba incompleta. Vuelve a intentarlo</string>
+    <string name="download_didnt_match_its_checksum_thrown_2">La descarga no coincidió con su suma de verificación, así que se descartó</string>
+    <string name="download_different_app">La descarga es una app distinta</string>
+    <string name="download_isnt_newer_than_version">La descarga no es más reciente que esta versión</string>
+    <string name="download_isnt_signed_with_portals_key">La descarga no está firmada con la clave de Portal, así que no puede reemplazar esta app</string>
+
+    <!-- UpdateInstaller -->
+    <string name="android_wouldnt_take_update">Android no aceptó la actualización</string>
+    <string name="update_cancelled">Se canceló la actualización.</string>
+    <string name="couldnt_install_update">No se pudo instalar la actualización%1$s</string>
+
+    <!-- Updates -->
+    <string name="no_release_notes">No hay notas de la versión.</string>
+
+    <!-- DownloadedVideos -->
+    <string name="regular_background">Fondo habitual</string>
+    <string name="birthdays">Cumpleaños</string>
+    <string name="downloaded_file_cant_played_bytes">No se puede reproducir el archivo descargado (%1$s bytes)</string>
+    <string name="videos_format_cant_played_on_loop_on_tv">El formato de este video no se puede reproducir en bucle en esta TV</string>
+    <string name="couldnt_save_video">No se pudo guardar el video</string>
+    <string name="server_answered">El servidor respondió %1$s</string>
+    <string name="server_sent_web_page_not_video">El servidor envió una página web, no un video (%1$s)</string>
+    <string name="video_too_big_2">Ese video es demasiado grande (%1$s)</string>
+    <string name="video_too_big">Ese video es demasiado grande</string>
+    <string name="download_cut_short_bytes">La descarga se interrumpió (%1$s de %2$s bytes)</string>
+
+    <!-- VideoCatalog -->
+    <string name="pexels_video">Video de Pexels</string>
+    <string name="unknown">Desconocido</string>
+    <string name="pixabay_video">Video de Pixabay</string>
+    <string name="nasa_video">Video de la NASA</string>
+    <string name="unknown_size">tamaño desconocido</string>
+
+    <!-- VideoCatalogClient -->
+    <string name="add_your_key_first">Primero agrega tu clave de %1$s</string>
+    <string name="video_has_no_file_can_downloaded">Este video no tiene ningún archivo que se pueda descargar</string>
+    <string name="video_too_big_download">Este video es demasiado grande para descargarlo</string>
+    <string name="key_refused_check_and_try_again">Se rechazó la clave. Revísala y vuelve a intentarlo</string>
+    <string name="too_many_searches_just_now_try_again_in">Demasiadas búsquedas en este momento. Vuelve a intentarlo en un rato</string>
+    <string name="service_didnt_like_search_may_have">El servicio no aceptó esa búsqueda (es posible que haya rechazado la clave)</string>
+    <string name="service_answered">El servicio respondió %1$s</string>
+
+    <!-- ExtensionWeatherProvider -->
+    <string name="isnt_available">No está disponible</string>
+    <string name="didnt_answer">No respondió</string>
+    <string name="had_no_answer">No tuvo respuesta</string>
+    <string name="portal_couldnt_reach_2">Portal no pudo comunicarse con ella</string>
+    <string name="stopped_2">Se detuvo</string>
+    <string name="didnt_offer_weather">No ofreció el clima</string>
+    <string name="portal_couldnt_connect_2">Portal no pudo conectarse a ella</string>
+    <string name="its_weather_couldnt_used">No se pudo usar su clima</string>
+
+    <!-- TipStore -->
+    <string name="google_play_isnt_offering_tips_right_now">Google Play no ofrece propinas en este momento</string>
+    <string name="couldnt_reach_google_play">No se pudo acceder a Google Play</string>
+    <string name="google_play_didnt_say">Google Play no respondió</string>
+    <string name="google_play_couldnt_take_tip">Google Play no pudo recibir la propina</string>
+
+    <!-- dialog_about -->
+    <string name="version_3">Versión</string>
+    <string name="home_screen_for_your_tv">Una pantalla principal para tu TV</string>
+    <string name="like_portal">¿Te gusta Portal?</string>
+    <string name="scan_buy_me_coffee">Escanea para invitarme un café</string>
+    <string name="add_your_name_thank_you_page">Agrega tu nombre a la página de agradecimientos</string>
+    <string name="our_supporters">Quienes nos apoyan</string>
+    <string name="ok">OK</string>
+
+    <!-- dialog_search -->
+    <string name="kid_friendly_answers">Respuestas aptas para niños</string>
+    <string name="apps">Apps</string>
+    <string name="stop_talking">Dejar de hablar</string>
+    <string name="voice_input">Entrada de voz</string>
+    <string name="what_ai_can_do_2">Lo que puede hacer la IA</string>
+    <string name="clear_chat">Borrar el chat</string>
+
+    <!-- fragment_extension_catalog -->
+    <string name="search_by_name_description_or_tag">Busca por nombre, descripción o etiqueta</string>
+    <string name="refresh">Actualizar</string>
+    <string name="each_listed_extension_looked_at_by_person">Una persona revisó cada extensión de la lista. Es una revisión, no una garantía, y las hacen otras personas. Esta lista no envía nada sobre tu TV; el sitio que la aloja ve tu dirección, como cualquier sitio web.</string>
+
+    <!-- fragment_home -->
+    <string name="frequently_used">Las más usadas</string>
+    <string name="all_apps">Todas las apps</string>
+    <string name="weather">Clima</string>
+    <string name="retry">Reintentar</string>
+    <string name="settings">Configuración</string>
+
+    <!-- fragment_onboarding -->
+    <string name="qr_code_for_buymeacoffee_com_portal_tv">Código QR de buymeacoffee.com/portal.tv</string>
+
+    <!-- fragment_profile_picker -->
+    <string name="whos_watching">¿Quién está mirando?</string>
+    <string name="create_profile_get_started">Crea un perfil para comenzar</string>
+    <string name="hold_ok_on_profile_rename_change_its">Mantén presionado OK sobre un perfil para cambiarle el nombre o el avatar, ponerle un código o borrarlo</string>
+
+    <!-- fragment_screensaver_videos -->
+    <string name="screen_saver_videos">Videos del protector de pantalla</string>
+    <string name="include_all">Incluir todos</string>
+    <string name="press_ok_include_or_remove_video_screen">Presiona OK para incluir o quitar un video. El protector de pantalla reproduce los incluidos en orden aleatorio.</string>
+
+    <!-- fragment_settings -->
+    <string name="background_2">Fondo</string>
+    <string name="search_2">Búsqueda</string>
+    <string name="screen_saver">Protector de pantalla</string>
+    <string name="extensions">Extensiones</string>
+    <string name="family">Familia</string>
+    <string name="system">Sistema</string>
+    <string name="type">Tipo</string>
+    <string name="shader_2">Animación</string>
+    <string name="speed">Velocidad</string>
+    <string name="brightness_2">Brillo</string>
+    <string name="sound">Sonido</string>
+    <string name="follows_tvs_volume_silent_while_another">Sigue el volumen de la TV. En silencio mientras otra app reproduce sonido.</string>
+    <string name="choose_video_itself_and_holiday_and">Elige el video, y los de feriados y cumpleaños, en Videos.</string>
+    <string name="choose_shader">Elegir animación…</string>
+    <string name="video_plays_when_background_video">Video (se reproduce cuando el fondo es Video)</string>
+    <string name="search_manage_videos">Buscar/Administrar videos…</string>
+    <string name="holidays_2">Feriados…</string>
+    <string name="birthday_video_pick_one_or_portal">Video de cumpleaños (elige uno o Portal alterna entre ellos)</string>
+    <string name="kids_who_can_choose_their_video_they_cant">Niños que pueden elegir su video (no pueden buscar más)</string>
+    <string name="layout">Diseño</string>
+    <string name="icon_only">Solo ícono</string>
+    <string name="grouping">Agrupación</string>
+    <string name="frequently_used_all">Las más usadas + todas</string>
+    <string name="one_list">Una sola lista</string>
+    <string name="group_labels">Títulos de los grupos</string>
+    <string name="show_titles">Mostrar títulos</string>
+    <string name="hide_titles">Ocultar títulos</string>
+    <string name="manage_apps_hold_select_on_app_hide_or">Administrar apps (mantén presionado OK sobre una app para ocultarla o moverla)</string>
+    <string name="reset_order">Restablecer el orden</string>
+    <string name="speak_ais_replies">Leer en voz alta las respuestas de la IA</string>
+    <string name="voice_2">Voz</string>
+    <string name="how_much_conversation_your_model_can_hold">Cuánta conversación admite tu modelo. Portal resume los mensajes más antiguos antes de que se llene.</string>
+    <string name="web_search_for_ai">Búsqueda web para la IA</string>
+    <string name="lets_ai_look_things_up_not_offered_kid">Permite que la IA busque información. No se ofrece a los perfiles infantiles. La IA también puede abrir apps por su cuenta.</string>
+    <string name="service">Servicio</string>
+    <string name="let_ai_see_your_app_names_2">Dejar que la IA vea los nombres de tus apps</string>
+    <string name="test_connection">Probar la conexión</string>
+    <string name="questions_you_ask_sent_server_any_openai">Las preguntas que haces se envían a este servidor. Funciona cualquier dirección compatible con OpenAI, incluso una de tu propia red.</string>
+    <string name="install_portal_tv_weather">Instalar Portal TV Weather</string>
+    <string name="open_extensions">Abrir Extensiones</string>
+    <string name="units">Unidades</string>
+    <string name="metric_c_km_h">Métrico (°C, km/h)</string>
+    <string name="imperial_f_mph">Imperial (°F, mph)</string>
+    <string name="weather_alerts">Alertas del clima</string>
+    <string name="show_2">Mostrar</string>
+    <string name="hide">Ocultar</string>
+    <string name="severe_alerts_over_apps_tornado_and">Alertas severas sobre las apps (tornados y avisos similares)</string>
+    <string name="animated_sky_behind_weather_page">Cielo animado detrás de la página del clima</string>
+    <string name="location">Ubicación</string>
+    <string name="weather_source">Fuente del clima</string>
+    <string name="weather_page_2">Página del clima</string>
+    <string name="start_after">Empezar después de</string>
+    <string name="from_home_screen_and_over_other_apps_too">Desde la pantalla principal y también sobre otras apps cuando También sobre otras apps está activado.</string>
+    <string name="at_night_10_pm_6_am">De noche (de 10 p.m. a 6 a.m.)</string>
+    <string name="time_and_weather">Hora y clima</string>
+    <string name="follows_tvs_volume_silent_overnight">Sigue el volumen de la TV. En silencio durante la noche, a menos que la opción nocturna sea Normal.</string>
+    <string name="preview_screen_saver">Vista previa del protector de pantalla</string>
+    <string name="reminder_shows_on_screen_when_due_whoever">Un recordatorio aparece en la pantalla cuando llega la hora, sin importar quién use la TV ni qué se esté reproduciendo, con el nombre y la imagen del perfil que lo creó.</string>
+    <string name="your_reminders">Tus recordatorios</string>
+    <string name="over_other_apps">Sobre otras apps</string>
+    <string name="extensions_separate_apps_add_tiles">Las extensiones son apps independientes que agregan mosaicos, opciones de configuración y más a Portal. Nada de lo que pide una extensión sucede hasta que lo permitas aquí, una cosa a la vez.</string>
+    <string name="on_tv">En esta TV</string>
+    <string name="extensions_made_by_other_people_portal">Las extensiones las hacen otras personas. Portal no puede responder por ellas, y su promesa de no tener anuncios ni rastreo no las incluye.</string>
+    <string name="add_birthday_2">Agregar cumpleaños</string>
+    <string name="parent_pin">PIN parental</string>
+    <string name="remove_pin">Quitar el PIN</string>
+    <string name="dont_ask_for_pin_again_for_while">No volver a pedir el PIN por un tiempo</string>
+    <string name="how_long">Cuánto tiempo</string>
+    <string name="kids_schedule_bedtime_and_daily_limit">Horario infantil (hora de dormir y límite diario)</string>
+    <string name="search_for_each_profile">Búsqueda de cada perfil</string>
+    <string name="kids_start_with_search_off_with_apps_ai">Los perfiles infantiles empiezan con la búsqueda desactivada. Con Apps + IA, se le dice a la IA que el usuario es un niño y que dé respuestas apropiadas para su edad. Eso ayuda, pero no es una garantía.</string>
+    <string name="updates">Actualizaciones</string>
+    <string name="check_for_updates">Buscar actualizaciones</string>
+    <string name="whats_new">Novedades</string>
+    <string name="download_and_install_2">Descargar e instalar</string>
+    <string name="check_automatically">Buscar automáticamente</string>
+    <string name="once_day_portal_asks_github_whether_there">Una vez al día, Portal le pregunta a GitHub si hay una versión más reciente y, si la hay, muestra un botón Actualizar en la pantalla principal. Nunca descarga ni instala nada por su cuenta.</string>
+    <string name="open_system_settings">Abrir la configuración del sistema</string>
+    <string name="run_setup_again">Repetir la configuración inicial</string>
+    <string name="restore_tvs_own_home_screen_2">Restaurar la pantalla principal de la TV</string>
+    <string name="about_portal">Acerca de Portal</string>
+
+    <!-- fragment_video_browser -->
+    <string name="search_manage_videos_2">Buscar/Administrar videos</string>
+
+    <!-- include_kid_lock -->
+    <string name="parent_unlock">Desbloqueo parental</string>
+
+    <!-- item_app -->
+    <string name="app_icon">Ícono de la app</string>
+
+    <!-- item_profile -->
+    <string name="kids_profile">Perfil infantil</string>
+
+    <!-- item_profile_add -->
+    <string name="add_new">Agregar</string>
+</resources>

@@ -1,5 +1,8 @@
 package com.portal.tv.ui
 
+import com.portal.tv.R
+import com.portal.tv.text.str
+
 /**
  * The animated shader backgrounds. Every style is a GLSL fragment shader that is drawn in the
  * colors of the chosen [ShaderPalettes.Palette], so any style can be any color. A style only has
@@ -9,7 +12,9 @@ package com.portal.tv.ui
  */
 object ShaderStyles {
 
-    class Style(val id: String, val label: String, val scene: String)
+    class Style(val id: String, private val labelRes: Int, val scene: String) {
+        val label: String get() = str(labelRes)
+    }
 
     const val DEFAULT_ID = "aurora"
 
@@ -75,7 +80,7 @@ void main() {
 
     val all: List<Style> = listOf(
         // The original: slow bands of color drifting over a dark gradient.
-        Style("aurora", "Aurora", """
+        Style("aurora", R.string.aurora, """
 vec3 scene(vec2 uv, vec2 p, float t) {
     vec3 base = mix(uBase1, uBase2, dot(uv, vec2(0.7, 0.3)));
     float s = t * 0.3;
@@ -86,7 +91,7 @@ vec3 scene(vec2 uv, vec2 p, float t) {
 }
 """),
         // Colors that swirl and fold into each other, like ink in water.
-        Style("flow", "Flow", """
+        Style("flow", R.string.flow, """
 vec3 scene(vec2 uv, vec2 p, float t) {
     vec2 q = p * 1.6;
     float s = t * 0.07;
@@ -100,7 +105,7 @@ vec3 scene(vec2 uv, vec2 p, float t) {
 }
 """),
         // Rolling bands, front to back, like layers of hills or swell.
-        Style("waves", "Waves", """
+        Style("waves", R.string.waves, """
 vec3 scene(vec2 uv, vec2 p, float t) {
     vec3 c = mix(uBase2, uBase1, uv.y);
     for (int i = 0; i < 5; i++) {
@@ -119,7 +124,7 @@ vec3 scene(vec2 uv, vec2 p, float t) {
 }
 """),
         // Slow clouds of gas with stars that twinkle.
-        Style("nebula", "Nebula", """
+        Style("nebula", R.string.nebula, """
 vec3 scene(vec2 uv, vec2 p, float t) {
     float s = t * 0.025;
     float a = fbm(p * 2.2 + vec2(s, -s * 0.6));
@@ -138,7 +143,7 @@ vec3 scene(vec2 uv, vec2 p, float t) {
 }
 """),
         // Big soft glows drifting around, slowly passing in front of one another.
-        Style("orbs", "Orbs", """
+        Style("orbs", R.string.orbs, """
 vec3 scene(vec2 uv, vec2 p, float t) {
     float aspect = uRes.x / uRes.y;
     vec3 c = mix(uBase1, uBase2, dot(uv, vec2(0.6, 0.4)));
@@ -157,7 +162,7 @@ vec3 scene(vec2 uv, vec2 p, float t) {
 }
 """),
         // Classic plasma: sine waves added together and turned into color.
-        Style("plasma", "Plasma", """
+        Style("plasma", R.string.plasma, """
 vec3 scene(vec2 uv, vec2 p, float t) {
     float s = t * 0.18;
     vec2 q = p * 3.0;
@@ -172,7 +177,7 @@ vec3 scene(vec2 uv, vec2 p, float t) {
 }
 """),
         // Soft blobs that merge and pull apart, like a lava lamp.
-        Style("lava", "Lava", """
+        Style("lava", R.string.lava, """
 vec3 scene(vec2 uv, vec2 p, float t) {
     float aspect = uRes.x / uRes.y;
     float f = 0.0;
@@ -193,7 +198,7 @@ vec3 scene(vec2 uv, vec2 p, float t) {
 }
 """),
         // Rings spreading out across the screen, as if from raindrops on still water.
-        Style("ripples", "Ripples", """
+        Style("ripples", R.string.ripples, """
 vec3 scene(vec2 uv, vec2 p, float t) {
     float aspect = uRes.x / uRes.y;
     vec3 col = mix(uBase1, uBase2, uv.y);
@@ -212,7 +217,7 @@ vec3 scene(vec2 uv, vec2 p, float t) {
 }
 """),
         // Tall curtains of light that sway, like the northern lights.
-        Style("curtains", "Curtains", """
+        Style("curtains", R.string.curtains, """
 vec3 scene(vec2 uv, vec2 p, float t) {
     vec3 col = mix(uBase2, uBase1, uv.y);
     float s = t * 0.12;
@@ -230,7 +235,7 @@ vec3 scene(vec2 uv, vec2 p, float t) {
 }
 """),
         // Out-of-focus lights floating slowly upward.
-        Style("bokeh", "Bokeh", """
+        Style("bokeh", R.string.bokeh, """
 vec3 scene(vec2 uv, vec2 p, float t) {
     float aspect = uRes.x / uRes.y;
     vec3 col = mix(uBase1, uBase2, uv.y);
@@ -250,7 +255,7 @@ vec3 scene(vec2 uv, vec2 p, float t) {
 }
 """),
         // Rings of light rushing toward you down a tunnel.
-        Style("tunnel", "Tunnel", """
+        Style("tunnel", R.string.tunnel, """
 vec3 scene(vec2 uv, vec2 p, float t) {
     float aspect = uRes.x / uRes.y;
     vec2 q = p - vec2(aspect * 0.5, 0.5);

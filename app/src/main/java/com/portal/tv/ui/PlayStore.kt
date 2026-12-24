@@ -8,6 +8,8 @@ import android.view.Gravity
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import com.portal.tv.R
+import com.portal.tv.text.str
 
 /** Opening an app's Google Play page: what the Google Play build does where the GitHub build would install. */
 object PlayStore {
@@ -42,10 +44,10 @@ object PlayStore {
             })
         }
         PortalDialog.Builder(context)
-            .setTitle("Get $name on Google Play")
-            .setMessage("This TV can't open Google Play. Open this address on a phone or computer and install it on this TV from there.")
+            .setTitle(str(R.string.get_on_google_play_2, name))
+            .setMessage(str(R.string.tv_cant_open_google_play_open_address_on))
             .setView(box)
-            .setNegativeButton("Close", null)
+            .setNegativeButton(str(R.string.close), null)
             .show()
     }
 }

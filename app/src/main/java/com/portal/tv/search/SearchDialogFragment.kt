@@ -27,10 +27,13 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
 import com.portal.tv.R
+import com.portal.tv.text.Dates
 import com.portal.tv.data.AppInfo
 import com.portal.tv.data.Profile
 import com.portal.tv.repo.AppRepository
 import com.portal.tv.repo.ProfileManager
+import com.portal.tv.text.str
+import com.portal.tv.text.strCount
 import com.portal.tv.ui.HomeFragment
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -111,7 +114,7 @@ class SearchDialogFragment : DialogFragment() {
 
     private val micPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-            if (granted) startListening() else showStatus("Allow the microphone to use voice input")
+            if (granted) startListening() else showStatus(str(R.string.allow_microphone_use_voice_input))
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -190,12 +193,12 @@ class SearchDialogFragment : DialogFragment() {
         }
 
         // What the profile may use decides what the panel shows.
-        view.findViewById<TextView>(R.id.search_title).text = if (level.usesAi) "Ask AI" else "Search apps"
+        view.findViewById<TextView>(R.id.search_title).text = if (level.usesAi) str(R.string.ask_ai_2) else str(R.string.search_apps)
         view.findViewById<View>(R.id.search_sparkle).visibility = if (level.usesAi) View.VISIBLE else View.GONE
         view.findViewById<View>(R.id.search_kid_badge).visibility =
             if (level.usesAi && profile.isKids) View.VISIBLE else View.GONE
         chatScroll.visibility = if (level.usesAi) View.VISIBLE else View.GONE
-        input.hint = if (level.usesAi) "Search apps or ask a question" else "Search apps"
+        input.hint = if (level.usesAi) str(R.string.search_apps_or_ask_question) else str(R.string.search_apps)
 
         if (level.usesAi) {
             ChatHistory.load(context, profile.id).let { saved ->
@@ -272,7 +275,7 @@ class SearchDialogFragment : DialogFragment() {
 
         val ask = view.findViewById<TextView>(R.id.search_ask)
         ask.visibility = if (level.usesAi && query.isNotEmpty()) View.VISIBLE else View.GONE
-        ask.text = "Ask AI: \"$query\""
+        ask.text = str(R.string.ask_ai, query)
     }
 
     private fun open(app: AppInfo) {
@@ -288,7 +291,7 @@ class SearchDialogFragment : DialogFragment() {
         when {
             best != null -> { askedByVoice = false; open(best) }
             level.usesAi -> ask(query)
-            else -> showStatus("No apps match \"$query\"")
+            else -> showStatus(str(R.string.no_apps_match, query))
         }
     }
 
@@ -299,11 +302,11 @@ class SearchDialogFragment : DialogFragment() {
         if (question.isEmpty() || !level.usesAi) return
         val context = requireContext()
         if (streamJob?.isActive == true) {
-            showStatus("Still answering the last question")
+            showStatus(str(R.string.still_answering_last_question))
             return
         }
         if (!SearchSettings.isAiConfigured(context)) {
-            showStatus("The AI isn't set up yet. Add a server in Settings, Search")
+            showStatus(str(R.string.ai_isnt_set_up_yet_add_server_in_settings))
             return
         }
 
@@ -325,7 +328,7 @@ class SearchDialogFragment : DialogFragment() {
         updateClearButton()
 
         val bubble = addBubble("assistant", "")
-        startDots(bubble, "Thinking")
+        startDots(bubble, str(R.string.thinking))
         replyBubble = bubble
         replyRaw = ""
         wordCursor = 0
@@ -359,7 +362,7 @@ class SearchDialogFragment : DialogFragment() {
             } catch (e: LlmClient.LlmException) {
                 Speaker.stop()
                 stopDots()
-                bubble.text = "${e.message}. Try again."
+                bubble.text = str(R.string.try_again, e.message)
                 // The question went unanswered, so don't keep it in the chat; put it back to retry.
                 if (history.lastOrNull()?.role == "user") history.removeAt(history.lastIndex)
                 saveChat()
@@ -385,14 +388,15 @@ class SearchDialogFragment : DialogFragment() {
             val listApps = openApp && SearchSettings.shareAppNames(context)
             val tools = Tools.definitions(openApp, web, reminders, listApps)
             val messages = ChatPrompt.build(
-                history, profile.isKids, summary.ifEmpty { null }, Tools.note(openApp, web, reminders, listApps)
+                history, profile.isKids, summary.ifEmpty { null }, Tools.note(openApp, web, reminders, listApps),
+                language = Dates.answerLanguage()
             ).toMutableList()
             try {
                 return runChat(bubble, base, model, key, messages, tools, web)
             } catch (e: LlmClient.ToolsNotSupportedException) {
                 // This server can't do tools: remember that, say so once, and chat without them.
                 SearchSettings.markToolsUnsupported(context)
-                addNote("This server can't use tools, so opening apps and web search are off", bubble)
+                addNote(str(R.string.server_cant_use_tools_opening_apps_and), bubble)
             } catch (e: LlmClient.ContextTooLongException) {
                 if (retried) throw e
                 retried = true
@@ -420,7 +424,7 @@ class SearchDialogFragment : DialogFragment() {
         val (openApp, web, reminders) = toolsNow()
         val provider = SearchSettings.provider(context)
         val text = Tools.help(
-            service = if (provider == AiProvider.CUSTOM) "your own server" else provider.label,
+            service = if (provider == AiProvider.CUSTOM) str(R.string.your_own_server_2) else provider.label,
             model = SearchSettings.model(context),
             openApp = openApp, webSearch = web, reminders = reminders,
             toolsSupported = SearchSettings.toolsSupported(context),
@@ -488,9 +492,9 @@ class SearchDialogFragment : DialogFragment() {
             for (call in reply.toolCalls) {
                 messages += ChatMessage("tool", runTool(call, bubble, web), toolCallId = call.id)
             }
-            startDots(bubble, "Thinking")
+            startDots(bubble, str(R.string.thinking))
         }
-        throw LlmClient.LlmException("The model kept asking for tools")
+        throw LlmClient.LlmException(str(R.string.model_kept_asking_for_tools))
     }
 
     /** Runs one tool call and returns what to tell the model. Failures are reported to the model, not thrown. */
@@ -515,7 +519,7 @@ class SearchDialogFragment : DialogFragment() {
     private fun listAppsTool(bubble: TextView): String {
         if (!SearchSettings.shareAppNames(requireContext())) return "Listing apps is turned off."
         val names = listedAppNames()
-        addNote("Shared the names of your ${names.size} app${if (names.size == 1) "" else "s"} with the AI", bubble)
+        addNote(strCount(R.plurals.shared_name_your_app_with_ai, names.size, names.size), bubble)
         return Tools.appList(names)
     }
 
@@ -532,7 +536,7 @@ class SearchDialogFragment : DialogFragment() {
             }
         }
         stopDots()
-        bubble.text = "Opening ${app.label}…"
+        bubble.text = str(R.string.opening, app.label)
         pendingLaunch = app
         return "Opening ${app.label} now."
     }
@@ -557,11 +561,11 @@ class SearchDialogFragment : DialogFragment() {
                 mine.firstOrNull { it.atMillis == p.atMillis && it.title.equals(p.title, ignoreCase = true) }
                     ?.let { return "That reminder already exists (id ${it.id})." }
                 val draft = com.portal.tv.reminders.Reminder(0, profile.id, p.title, p.atMillis, p.repeat, p.tone, p.manual, p.snoozeMinutes)
-                if (!confirmReminder(bubble, "Set this reminder?", ReminderTool.summary(draft, now) + "  ·  for ${profile.name}", "Add reminder")) {
-                    return declined(bubble, "Reminder not set: ${p.title}")
+                if (!confirmReminder(bubble, str(R.string.set_reminder), ReminderTool.summary(draft, now) + str(R.string.for_text, profile.name), str(R.string.add_reminder))) {
+                    return declined(bubble, str(R.string.reminder_not_set, p.title))
                 }
                 com.portal.tv.reminders.ReminderStore.add(context, profile.id, p.title, p.atMillis, p.repeat, like = draft)
-                addNote("Reminder set · ${p.title} · ${com.portal.tv.reminders.ReminderLogic.whenLabel(p.atMillis, now)}", bubble)
+                addNote(str(R.string.reminder_set, p.title, com.portal.tv.reminders.ReminderLogic.whenLabel(p.atMillis, now)), bubble)
                 "Reminder set for ${com.portal.tv.reminders.ReminderLogic.whenLabel(p.atMillis, now)}: \"${p.title}\"." + overlayWarning(context)
             }
             Tools.UPDATE_REMINDER -> {
@@ -571,22 +575,22 @@ class SearchDialogFragment : DialogFragment() {
                 }
                 val old = mine.firstOrNull { it.id == u.id } ?: return noSuchReminder(u.id)
                 val changed = ReminderTool.apply(old, u.edits)
-                if (!confirmReminder(bubble, "Change this reminder?",
-                        ReminderTool.summary(old, now) + "\n\nTo:\n" + ReminderTool.summary(changed, now), "Change it")) {
-                    return declined(bubble, "Reminder not changed: ${old.title}")
+                if (!confirmReminder(bubble, str(R.string.change_reminder),
+                        ReminderTool.summary(old, now) + str(R.string.to) + ReminderTool.summary(changed, now), str(R.string.change))) {
+                    return declined(bubble, str(R.string.reminder_not_changed, old.title))
                 }
                 com.portal.tv.reminders.ReminderStore.update(context, changed)
-                addNote("Reminder changed · ${changed.title} · ${com.portal.tv.reminders.ReminderLogic.whenLabel(changed.atMillis, now)}", bubble)
+                addNote(str(R.string.reminder_changed, changed.title, com.portal.tv.reminders.ReminderLogic.whenLabel(changed.atMillis, now)), bubble)
                 "Reminder ${old.id} changed." + overlayWarning(context)
             }
             Tools.DELETE_REMINDER -> {
                 val id = ReminderTool.parseId(call.arguments) ?: return "No reminder id was given. Use ${Tools.LIST_REMINDERS} to find it."
                 val old = mine.firstOrNull { it.id == id } ?: return noSuchReminder(id)
-                if (!confirmReminder(bubble, "Delete this reminder?", ReminderTool.summary(old, now), "Delete", destructive = true)) {
-                    return declined(bubble, "Reminder not deleted: ${old.title}")
+                if (!confirmReminder(bubble, str(R.string.delete_reminder), ReminderTool.summary(old, now), str(R.string.delete), destructive = true)) {
+                    return declined(bubble, str(R.string.reminder_not_deleted, old.title))
                 }
                 com.portal.tv.reminders.ReminderStore.remove(context, old.id)
-                addNote("Reminder deleted · ${old.title}", bubble)
+                addNote(str(R.string.reminder_deleted, old.title), bubble)
                 "Reminder ${old.id} (\"${old.title}\") deleted."
             }
             else -> "Unknown tool ${call.name}."
@@ -601,7 +605,7 @@ class SearchDialogFragment : DialogFragment() {
 
     private fun declined(bubble: TextView, note: String): String {
         addNote(note, bubble)
-        startDots(bubble, "Thinking")
+        startDots(bubble, str(R.string.thinking))
         return "The user declined, so nothing was changed."
     }
 
@@ -609,7 +613,7 @@ class SearchDialogFragment : DialogFragment() {
     private suspend fun confirmReminder(bubble: TextView, title: String, message: String, yes: String, destructive: Boolean = false): Boolean {
         val context = requireContext()
         stopDots()
-        bubble.text = "Waiting for you to confirm…"
+        bubble.text = str(R.string.waiting_for_you_confirm)
         return kotlinx.coroutines.suspendCancellableCoroutine { cont ->
             var answered = false
             fun answer(value: Boolean) {
@@ -621,7 +625,7 @@ class SearchDialogFragment : DialogFragment() {
                 .setTitle(title)
                 .setMessage(message)
                 .setPositiveButton(yes) { _, _ -> answer(true) }
-                .setNegativeButton("No thanks") { _, _ -> answer(false) }
+                .setNegativeButton(str(R.string.no_thanks)) { _, _ -> answer(false) }
                 .setOnCancelListener { answer(false) }
                 .setOnDismissListener { answer(false) }
             if (destructive) builder.setDestructive()
@@ -634,17 +638,17 @@ class SearchDialogFragment : DialogFragment() {
         val query = Tools.argument(call.arguments, "query") ?: return "No search query was given."
         val context = requireContext()
         // The search stays on screen above the answer, so you can see what was looked up and how it went.
-        val note = addNote("Searching the web for “$query”…", bubble)
-        startDots(bubble, "Reading the results")
+        val note = addNote(str(R.string.searching_web_for, query), bubble)
+        startDots(bubble, str(R.string.reading_results))
         val provider = SearchSettings.webProvider(context)
         val searxng = SearchSettings.searxngUrl(context)
         val brave = SearchSettings.braveKey(context)
         return try {
             val results = withContext(Dispatchers.IO) { WebSearch.search(provider, query, searxng, brave) }
-            note.text = "Searched the web for “$query” · ${results.size} result${if (results.size == 1) "" else "s"}"
+            note.text = strCount(R.plurals.searched_web_for_result, results.size, query, results.size)
             WebSearch.format(query, results)
         } catch (e: WebSearch.SearchException) {
-            note.text = "Web search for “$query” failed: ${e.message}"
+            note.text = str(R.string.web_search_for_failed, query, e.message)
             "Web search failed: ${e.message}."
         }
     }
@@ -664,7 +668,7 @@ class SearchDialogFragment : DialogFragment() {
             return
         }
         val (older, recent) = parts
-        startDots(bubble, "Summarizing earlier messages")
+        startDots(bubble, str(R.string.summarizing_earlier_messages))
         val request = Compaction.summaryRequest(summary.ifEmpty { null }, older)
         val newSummary = try {
             withContext(Dispatchers.IO) { LlmClient.stream(base, model, key, request) {} }.trim()
@@ -679,8 +683,8 @@ class SearchDialogFragment : DialogFragment() {
             history.clear(); history.addAll(trimmed)
         }
         saveChat()
-        startDots(bubble, "Thinking")
-        addNote(if (newSummary != null) "Earlier messages were summarized to make room" else "Older messages were dropped to make room", bubble)
+        startDots(bubble, str(R.string.thinking))
+        addNote(if (newSummary != null) str(R.string.earlier_messages_were_summarized_make) else str(R.string.older_messages_were_dropped_make_room), bubble)
     }
 
     private fun saveChat() = ChatHistory.save(requireContext(), profile.id, ChatHistory.Chat(summary, history.toList()))
@@ -694,7 +698,7 @@ class SearchDialogFragment : DialogFragment() {
         ChatHistory.clear(requireContext(), profile.id)
         renderHistory()
         updateClearButton()
-        showStatus("Chat cleared")
+        showStatus(str(R.string.chat_cleared))
     }
 
     private fun updateClearButton() {
@@ -706,14 +710,14 @@ class SearchDialogFragment : DialogFragment() {
         chat.removeAllViews()
         if (history.isEmpty() && summary.isEmpty()) {
             chat.addView(TextView(requireContext()).apply {
-                text = "Ask anything. Your chat is saved here until you clear it."
+                text = str(R.string.ask_anything_your_chat_saved_here_until)
                 textSize = 17f
                 setTextColor(resources.getColor(R.color.text_secondary, null))
                 setPadding(0, dp(8), 0, 0)
             })
             return
         }
-        if (summary.isNotEmpty()) addNote("Earlier messages were summarized to make room")
+        if (summary.isNotEmpty()) addNote(str(R.string.earlier_messages_were_summarized_make))
         var question = ""
         history.forEach { message ->
             val bubble = addBubble(message.role, message.content)
@@ -751,7 +755,7 @@ class SearchDialogFragment : DialogFragment() {
     private fun addReportLink(bubble: TextView, question: String, answer: String) {
         if (answer.isBlank()) return
         val link = TextView(requireContext()).apply {
-            text = "Report this answer"
+            text = str(R.string.report_answer_2)
             textSize = 14f
             setTextColor(resources.getColor(R.color.text_secondary, null))
             setPadding(dp(12), dp(4), dp(12), dp(4))
@@ -771,17 +775,15 @@ class SearchDialogFragment : DialogFragment() {
     private fun confirmReport(bubble: TextView, link: TextView, question: String, answer: String) {
         val context = requireContext()
         if (!AiReport.isAvailable()) {
-            Toast.makeText(context, "Reporting isn't available in this version of Portal", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, str(R.string.reporting_isnt_available_in_version), Toast.LENGTH_LONG).show()
             return
         }
         com.portal.tv.ui.PortalDialog.Builder(context)
-            .setTitle("Report this answer?")
+            .setTitle(str(R.string.report_answer))
             .setMessage(
-                "This sends your question and this answer to Portal's developer, with the AI model's name, the server's name " +
-                    "and Portal's version, so offensive or harmful answers can be looked into. Nothing else is sent: not your " +
-                    "key, and nothing about you or this TV."
+                str(R.string.sends_your_question_and_answer_portals)
             )
-            .setPositiveButton("Report") { _, _ ->
+            .setPositiveButton(str(R.string.report)) { _, _ ->
                 val app = context.applicationContext
                 val model = SearchSettings.model(app)
                 val base = SearchSettings.baseUrl(app)
@@ -791,14 +793,14 @@ class SearchDialogFragment : DialogFragment() {
                     }
                     if (sent) {
                         bubble.alpha = 0.45f
-                        link.text = "Reported. Thank you"
+                        link.text = str(R.string.reported_thank_you)
                         link.isFocusable = false
                         link.setOnClickListener(null)
                     }
-                    Toast.makeText(app, if (sent) "Thank you. The answer was reported" else "Couldn't send the report. Try again later", Toast.LENGTH_LONG).show()
+                    Toast.makeText(app, if (sent) str(R.string.thank_you_answer_reported) else str(R.string.couldnt_send_report_try_again_later), Toast.LENGTH_LONG).show()
                 }
             }
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton(str(R.string.cancel), null)
             .show()
     }
 
@@ -907,7 +909,7 @@ class SearchDialogFragment : DialogFragment() {
             setRecognitionListener(object : RecognitionListener {
                 override fun onResults(results: Bundle?) {
                     val text = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
-                    if (text.isNullOrBlank()) { showStatus("Didn't catch that. Try again"); return }
+                    if (text.isNullOrBlank()) { showStatus(str(R.string.didnt_catch_try_again)); return }
                     hideStatus()
                     input.setText(text)
                     input.setSelection(text.length)
@@ -923,12 +925,12 @@ class SearchDialogFragment : DialogFragment() {
                 override fun onError(error: Int) {
                     showStatus(
                         if (error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT)
-                            "Didn't catch that. Try again"
-                        else "Voice input isn't available right now"
+                            str(R.string.didnt_catch_try_again)
+                        else str(R.string.voice_input_isnt_available_right_now)
                     )
                 }
 
-                override fun onReadyForSpeech(params: Bundle?) = showStatus("Listening…")
+                override fun onReadyForSpeech(params: Bundle?) = showStatus(str(R.string.listening))
                 override fun onBeginningOfSpeech() {}
                 override fun onRmsChanged(rmsdB: Float) {}
                 override fun onBufferReceived(buffer: ByteArray?) {}

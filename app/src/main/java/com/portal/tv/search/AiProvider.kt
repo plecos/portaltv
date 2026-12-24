@@ -1,5 +1,7 @@
 package com.portal.tv.search
 
+import com.portal.tv.R
+import com.portal.tv.text.str
 import java.net.URI
 
 /**
@@ -7,7 +9,7 @@ import java.net.URI
  * person's own server. Free of Android types so it can be unit tested.
  */
 enum class AiProvider(
-    val label: String,
+    private val brand: String,
     /** The service's OpenAI-compatible address; null for [CUSTOM], where the person types their own. */
     val baseUrl: String?,
     /** Where to make a key, shown as a QR code since the TV can't open it. */
@@ -19,7 +21,10 @@ enum class AiProvider(
     ANTHROPIC("Anthropic (Claude)", "https://api.anthropic.com/v1", "https://platform.claude.com/keys/api-keys", 128_000),
     GEMINI("Google Gemini", "https://generativelanguage.googleapis.com/v1beta/openai", "https://aistudio.google.com/apikey", 128_000),
     OPENROUTER("OpenRouter", "https://openrouter.ai/api/v1", "https://openrouter.ai/settings/keys", 128_000),
-    CUSTOM("Your own server", null, null, 8_000);
+    CUSTOM("", null, null, 8_000);
+
+    /** What it is called in Settings: the service's own name, or "Your own server". */
+    val label: String get() = if (this == CUSTOM) str(R.string.your_own_server) else brand
 
     /** Hosted services always need a key; many servers on a home network need none. */
     val needsKey: Boolean get() = this != CUSTOM
@@ -28,7 +33,7 @@ enum class AiProvider(
     val reportsStatus: Boolean get() = this == CUSTOM
 
     /** The name to use in messages: "OpenAI", or "The server" for the person's own. */
-    val speaker: String get() = if (this == CUSTOM) "The server" else label.substringBefore(" (")
+    val speaker: String get() = if (this == CUSTOM) str(R.string.server) else brand.substringBefore(" (")
 
     companion object {
         /** The service an address belongs to, so a typed-in "https://api.openai.com/v1" is treated as OpenAI. */

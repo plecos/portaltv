@@ -1,13 +1,17 @@
 package com.portal.tv.search
 
 import android.content.Context
+import com.portal.tv.R
 import com.portal.tv.data.Profile
+import com.portal.tv.text.str
 
 /** How much of search a profile may use. */
-enum class SearchLevel(val label: String) {
-    OFF("Off"),
-    APPS("Apps only"),
-    APPS_AI("Apps + AI");
+enum class SearchLevel(private val labelRes: Int) {
+    OFF(R.string.search_off),
+    APPS(R.string.apps_only),
+    APPS_AI(R.string.apps_ai);
+
+    val label: String get() = str(labelRes)
 
     val findsApps get() = this != OFF
     val usesAi get() = this == APPS_AI
@@ -40,8 +44,10 @@ object SearchSettings {
     // ---------- Spoken replies ----------
 
     /** When the AI's replies are read aloud. Each profile has its own choice. */
-    enum class SpokenReplies(val label: String) {
-        OFF("Off"), AFTER_VOICE("After voice"), ALWAYS("Always")
+    enum class SpokenReplies(private val labelRes: Int) {
+        OFF(R.string.off), AFTER_VOICE(R.string.after_voice), ALWAYS(R.string.always);
+
+        val label: String get() = str(labelRes)
     }
 
     fun spoken(context: Context, profileId: Int): SpokenReplies {
@@ -183,7 +189,7 @@ object SearchSettings {
     fun setupProblem(context: Context): String? {
         val provider = provider(context)
         return when {
-            provider.needsKey && !hasApiKey(context) -> "Add your ${provider.speaker} API key first"
+            provider.needsKey && !hasApiKey(context) -> str(R.string.add_your_api_key_first, provider.speaker)
             provider.needsKey -> null
             else -> Endpoint.problem(customUrl(context))
         }

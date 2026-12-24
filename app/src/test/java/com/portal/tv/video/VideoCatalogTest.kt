@@ -1,10 +1,13 @@
 package com.portal.tv.video
 
+import com.portal.tv.text.TestStrings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class VideoCatalogTest {
+
+    init { TestStrings.use() }
 
     private val pexels = """{"page":1,"per_page":2,"videos":[
       {"id":3045163,"width":4096,"height":2160,"duration":14,"url":"https://www.pexels.com/video/aurora-over-a-lake-3045163/",
@@ -73,6 +76,11 @@ class VideoCatalogTest {
             "https://pixabay.com/api/videos/?key=K&q=aurora&safesearch=true&per_page=24&page=1",
             VideoCatalog.pixabayUrl("https://pixabay.com", "K", "aurora", 1, 24)
         )
+    }
+
+    @Test fun `Spanish searches say they are in Spanish`() {
+        assertTrue(VideoCatalog.pexelsUrl("https://api.pexels.com/v1", "chimenea", 1, 24, "es").endsWith("&page=1&locale=es-ES"))
+        assertTrue(VideoCatalog.pixabayUrl("https://pixabay.com", "K", "chimenea", 1, 24, "es").endsWith("&page=1&lang=es"))
     }
 
     @Test fun `durations and sizes read well`() {

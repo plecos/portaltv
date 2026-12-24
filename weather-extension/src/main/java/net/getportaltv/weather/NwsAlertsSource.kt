@@ -1,5 +1,6 @@
 package net.getportaltv.weather
 
+import com.portal.tv.text.str
 import com.portal.tv.weather.AlertSeverity
 import com.portal.tv.weather.WeatherAlert
 import com.portal.tv.weather.WeatherPlace
@@ -22,11 +23,11 @@ internal class NwsAlertsSource(private val base: String = DEFAULT_BASE) {
         return when {
             // A 404 or 400 means a place the service doesn't cover, which is simply no alerts.
             response.code == 404 || response.code == 400 -> Fetched.Ok(emptyList())
-            !response.ok -> Fetched.Failed(response.failure ?: "Server error")
+            !response.ok -> Fetched.Failed(response.failure ?: str(R.string.server_error))
             else -> try {
                 Fetched.Ok(parse(response.body!!))
             } catch (e: Exception) {
-                Fetched.Failed("Weather error")
+                Fetched.Failed(str(R.string.weather_error))
             }
         }
     }
@@ -54,7 +55,7 @@ internal class NwsAlertsSource(private val base: String = DEFAULT_BASE) {
                 }
                 val ends = listOf("ends", "expires").firstNotNullOfOrNull { time(it) }
                 if (ends != null && ends.isBefore(now)) return@mapNotNull null
-                val event = p.optString("event").ifEmpty { "Weather alert" }
+                val event = p.optString("event").ifEmpty { str(R.string.weather_alert) }
                 val severity = when (p.optString("severity")) {
                     "Extreme" -> AlertSeverity.EXTREME
                     "Severe" -> AlertSeverity.SEVERE

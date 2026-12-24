@@ -1,11 +1,14 @@
 package com.portal.tv.search
 
+import com.portal.tv.text.TestStrings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class WebSearchTest {
+
+    init { TestStrings.use() }
 
     @Test
     fun searxngResultsAreRead() {

@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.BitmapFactory
 import android.graphics.Paint
+import com.portal.tv.text.str
 import com.portal.tv.weather.RadarFrame
 import com.portal.tv.weather.RadarIndex
 import com.portal.tv.weather.RadarTiles
@@ -37,34 +38,34 @@ internal class RadarSource {
         }
         val rainviewer = Http.get(INDEX_URL).body?.let { runCatching { RadarTiles.parseIndex(it) }.getOrNull() }
             ?.takeIf { it.host == RAINVIEWER_HOST }
-            ?: return Fetched.Failed("No radar")
+            ?: return Fetched.Failed(str(R.string.no_radar))
         return Fetched.Ok(
             RadarIndex(
                 RadarTiles.Source.RAINVIEWER.credit, RadarTiles.Source.RAINVIEWER.maxZoom, RadarTiles.Source.RAINVIEWER.detailZoom, 600,
                 rainviewer.frames.mapNotNull { f -> if (PATH.matches(f.path)) RadarFrame(f.time, RV + f.path) else null }
             )
-        ).takeIf { it.value.frames.isNotEmpty() } ?: Fetched.Failed("No radar")
+        ).takeIf { it.value.frames.isNotEmpty() } ?: Fetched.Failed(str(R.string.no_radar))
     }
 
     /** One PNG of the radar for [ref], of the window ([w] by [h] pixels) whose top left is ([x0], [y0]) in zoom-[zoom] world pixels. */
     fun image(ref: String, zoom: Int, x0: Double, y0: Double, w: Int, h: Int): Fetched<ByteArray> {
         if (zoom !in 0..12 || w !in 1..SIDE || h !in 1..SIDE || x0.isNaN() || y0.isNaN() || Math.abs(x0) > 1e8 || Math.abs(y0) > 1e8) {
-            return Fetched.Failed("Bad window")
+            return Fetched.Failed(str(R.string.bad_window))
         }
         val bytes: ByteArray? = when {
             ref.startsWith(NWS) -> {
                 val iso = ref.removePrefix(NWS)
-                if (!ISO.matches(iso)) return Fetched.Failed("Bad picture")
+                if (!ISO.matches(iso)) return Fetched.Failed(str(R.string.bad_picture))
                 Http.bytes(RadarTiles.wmsUrl(RadarTiles.Frame(0L, iso), zoom, x0, y0, w, h))
             }
             ref.startsWith(RV) -> {
                 val path = ref.removePrefix(RV)
-                if (!PATH.matches(path)) return Fetched.Failed("Bad picture")
+                if (!PATH.matches(path)) return Fetched.Failed(str(R.string.bad_picture))
                 compose(path, zoom, x0, y0, w, h)
             }
-            else -> return Fetched.Failed("Bad picture")
+            else -> return Fetched.Failed(str(R.string.bad_picture))
         }
-        return if (bytes == null) Fetched.Failed("No picture") else Fetched.Ok(bytes)
+        return if (bytes == null) Fetched.Failed(str(R.string.no_picture)) else Fetched.Ok(bytes)
     }
 
     /** RainViewer's tiles drawn into one picture of the window, as PNG; null if none of them could be fetched. */

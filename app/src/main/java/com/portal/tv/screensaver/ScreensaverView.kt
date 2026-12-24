@@ -25,6 +25,7 @@ import com.portal.tv.ui.ShaderBackgroundView
 import com.portal.tv.ui.ShaderPalettes
 import com.portal.tv.ui.ShaderStyles
 import com.portal.tv.settings.BirthdayStore
+import com.portal.tv.text.str
 import com.portal.tv.ui.AlertStyle
 import com.portal.tv.ui.WeatherIcons
 import com.portal.tv.weather.WeatherAlert
@@ -590,7 +591,7 @@ class ScreensaverView(context: Context) : FrameLayout(context) {
         }
         val who = if (names.size == 1) names[0]
         else names.dropLast(1).joinToString(", ") + " & " + names.last()
-        greetingText.text = "Happy Birthday, $who!"
+        greetingText.text = str(R.string.happy_birthday, who)
         greetingText.visibility = View.VISIBLE
     }
 
