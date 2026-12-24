@@ -67,7 +67,7 @@ class BackgroundRepository(
 
         /** What a video is called on screen: [labelFor], with the names of the ones that come with Portal in the TV's language. */
         internal fun nameFor(asset: String): String {
-            val label = labelFor(asset)
+            val label = labelFor(asset.substringAfterLast('/'))
             val number = label.takeLastWhile { it.isDigit() }
             val word = when (label.dropLast(number.length).trim().lowercase()) {
                 "aquarium" -> str(R.string.aquarium)

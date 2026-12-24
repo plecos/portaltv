@@ -7,7 +7,7 @@ import com.portal.tv.text.str
 
 /** How much of search a profile may use. */
 enum class SearchLevel(private val labelRes: Int) {
-    OFF(R.string.off),
+    OFF(R.string.search_off),
     APPS(R.string.apps_only),
     APPS_AI(R.string.apps_ai);
 

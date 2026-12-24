@@ -35,7 +35,7 @@
     <string name="christmas">Navidad</string>
     <string name="halloween">Halloween</string>
     <string name="new_years">Año Nuevo</string>
-    <string name="thanksgiving">Día de Acción de Gracias</string>
+    <string name="thanksgiving">Acción de Gracias</string>
     <string name="birthday">Cumpleaños</string>
 
     <!-- Holidays -->
@@ -346,6 +346,8 @@
     <string name="listening">Escuchando…</string>
 
     <!-- SearchSettings -->
+    <!-- Search is off for a profile. Short: it shares a row with "Apps only" and "Apps + AI". -->
+    <string name="search_off">No</string>
     <string name="apps_only">Solo apps</string>
     <string name="apps_ai">Apps + IA</string>
     <string name="after_voice">Después de hablar</string>
@@ -384,10 +386,10 @@
     <string name="couldnt_reach_search_service">No se pudo acceder al servicio de búsqueda</string>
 
     <!-- HomeLayout -->
-    <string name="top_left">Arriba a la izquierda</string>
-    <string name="top_right">Arriba a la derecha</string>
-    <string name="bottom_left">Abajo a la izquierda</string>
-    <string name="bottom_right">Abajo a la derecha</string>
+    <string name="top_left">Arriba izq.</string>
+    <string name="top_right">Arriba der.</string>
+    <string name="bottom_left">Abajo izq.</string>
+    <string name="bottom_right">Abajo der.</string>
 
     <!-- VideoSound -->
     <string name="low">Bajo</string>
@@ -513,7 +515,7 @@
     <string name="kid_can_choose_extensions_animated">Un niño puede elegir el fondo animado de una extensión solo si lo activas aquí para su perfil.</string>
     <string name="on">Activado</string>
     <string name="animated_background_select_change">%1$s: fondo animado %2$s. Selecciona para cambiar.</string>
-    <string name="no_extensions_installed">No hay extensiones instaladas</string>
+    <string name="no_extensions_installed">No hay extensiones</string>
     <string name="nothing_asks_for_allowed_yet">" Todavía no se permite nada de lo que pide."</string>
     <string name="only_things_asks_for_allowed">" Solo se permiten %1$s de las %2$s cosas que pide."</string>
     <string name="select_for_details">%1$s, %2$s.%3$s Selecciona para ver los detalles.</string>
@@ -738,9 +740,9 @@
     <string name="create_profile">Crear perfil</string>
     <string name="get_weather">Obtén el clima</string>
     <string name="weather_extension_installed_portal_shows">La extensión del clima está instalada. Portal muestra el clima, las alertas y el radar que ella le da.</string>
-    <string name="show_weather_portal_needs_its_weather">Para mostrar el clima, Portal necesita su extensión del clima, Portal TV Weather. Es gratis en Google Play. Obtiene el pronóstico de Open-Meteo y las alertas de EE. UU. del Servicio Meteorológico Nacional, y se le dice dónde está aproximadamente tu TV (con una precisión de alrededor de 1 km). Instálala y presiona Atrás para volver aquí. También puedes obtenerla después en Configuración, Clima.</string>
+    <string name="show_weather_portal_needs_its_weather">Para mostrar el clima, Portal necesita su extensión Portal TV Weather, gratis en Google Play. Obtiene el pronóstico de Open-Meteo y las alertas de EE. UU. del Servicio Meteorológico Nacional, y se le dice dónde está tu TV (con una precisión de alrededor de 1 km). Instálala y presiona Atrás para volver aquí. También puedes obtenerla después en Configuración, Clima.</string>
     <string name="skip_2">Omitir</string>
-    <string name="show_weather_portal_needs_extension">Para mostrar el clima, Portal necesita esta extensión: Portal TV Weather. Viene con Portal. Obtiene el pronóstico de Open-Meteo y las alertas de EE. UU. del Servicio Meteorológico Nacional, y se le dice dónde está aproximadamente tu TV (con una precisión de alrededor de 1 km). Es posible que Android primero te pida permitir que Portal instale apps (las llama \"apps desconocidas\" porque no vienen de Play Store) y luego confirmar la instalación. También puedes instalarla después en Configuración, Clima.</string>
+    <string name="show_weather_portal_needs_extension">Para mostrar el clima, Portal necesita la extensión Portal TV Weather, que ya viene incluida. Obtiene el pronóstico de Open-Meteo y las alertas de EE. UU. del Servicio Meteorológico Nacional, y se le dice dónde está tu TV (con una precisión de alrededor de 1 km). Android puede pedirte que permitas instalar \"apps desconocidas\" (las que no vienen de Play Store) y que confirmes. También puedes instalarla después en Configuración, Clima.</string>
     <string name="add_more_with_extensions">Agrega más con las extensiones</string>
     <string name="extensions_separate_apps_add_portal_such">"Las extensiones son apps independientes que agregan cosas a Portal, como páginas, mosaicos y fuentes del clima. Portal revisa cada una, y un adulto elige lo que puede hacer. "</string>
     <string name="they_come_from_google_play">"Vienen de Google Play. "</string>
@@ -893,7 +895,7 @@
     <string name="voice_on_tv">Voz (%1$s en esta TV)</string>
     <string name="hello_how_i_sound">Hola, así es como sueno.</string>
     <string name="not_set_example_http_192_168_1_5_11434_v1">Sin definir. Ejemplo: http://192.168.1.5:11434/v1</string>
-    <string name="not_needed_for_most_local_servers">La mayoría de los servidores locales no la necesita</string>
+    <string name="not_needed_for_most_local_servers">La mayoría de los servidores locales no lo necesita</string>
     <string name="not_set_pick_one_from_list">Sin definir. Elige uno de la lista</string>
     <string name="api_key">Clave de API</string>
     <string name="api_key_optional">Clave de API (opcional)</string>
