@@ -206,7 +206,7 @@ class DayNoteTest {
     @Test fun `Spanish says the same things in its own order`() = TestStrings.inSpanish {
         assertEquals("64% de probabilidad de lluvia ligera, 2 a 8 p.m., aprox. 7.3 mm",
             DayNote.summary(wetDay(mask = hours(14, 15, 16, 17, 18, 19), rain = 64, mm = 7.3), "Nublado", "lluvia ligera", true))
-        assertEquals("Nublado, con algo de llovizna hacia la 1 p.m.",
+        assertEquals("Nublado, con llovizna hacia la 1 p.m.",
             DayNote.summary(wetDay(mask = hours(13), mm = 0.1), "Nublado", "llovizna", true))
         assertEquals("Lluvia a ratos", DayNote.summary(wetDay(mask = hours(2, 9, 15, 21), mm = 0.1), "Nublado", "lluvia", true))
     }

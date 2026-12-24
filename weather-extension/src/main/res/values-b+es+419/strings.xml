@@ -52,7 +52,7 @@
     <string name="about">, aprox. %1$s</string>
     <string name="from_changing_around">%1$s desde %2$s, luego %3$s desde %4$s</string>
     <string name="changing_around">%1$s, luego %2$s desde %3$s</string>
-    <string name="with_brief_around">%1$s, con algo de %2$s hacia %3$s</string>
+    <string name="with_brief_around">%1$s, con %2$s hacia %3$s</string>
     <string name="most_day">%1$s la mayor parte del día</string>
     <string name="on_and_off_mostly">%1$s a ratos, sobre todo de %2$s</string>
     <string name="on_and_off">%1$s a ratos</string>
