@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Latin American Spanish. Neutral wording for the whole region, speaking to the viewer as "tú". Brand names, commands and web addresses stay as they are. -->
 <resources>
-    <string name="ext_description">El clima que viene con Portal: la página del clima, el pronóstico de Open-Meteo, las alertas de EE. UU. del Servicio Meteorológico Nacional y el radar.</string>
+    <string name="ext_description">El clima que viene con Portal: la página del clima, el pronóstico de Open-Meteo, las alertas de EE.\u00A0UU. del Servicio Meteorológico Nacional y el radar.</string>
 
     <!-- Geocoder -->
     <string name="search_failed">No se pudo buscar</string>
@@ -40,7 +40,7 @@
 
     <!-- DayNote -->
     <string name="chance">%1$s%% de probabilidad de %2$s</string>
-    <string name="around">%1$s alrededor de %2$s</string>
+    <string name="around">%1$s hacia %2$s</string>
     <string name="about_2">%1$s, aprox. %2$s</string>
     <string name="inches_tenths">%.1f pulg</string>
     <string name="inches_hundredths">%.2f pulg</string>
@@ -50,12 +50,12 @@
     <string name="snow_2">nieve</string>
     <string name="rain_2">lluvia</string>
     <string name="about">, aprox. %1$s</string>
-    <string name="from_changing_around">%1$s desde %2$s, que cambia a %3$s alrededor de %4$s</string>
-    <string name="changing_around">%1$s, que cambia a %2$s alrededor de %3$s</string>
-    <string name="with_brief_around">%1$s, con %2$s por poco tiempo alrededor de %3$s</string>
+    <string name="from_changing_around">%1$s desde %2$s, luego %3$s desde %4$s</string>
+    <string name="changing_around">%1$s, luego %2$s desde %3$s</string>
+    <string name="with_brief_around">%1$s, con algo de %2$s hacia %3$s</string>
     <string name="most_day">%1$s la mayor parte del día</string>
-    <string name="on_and_off_mostly">%1$s por momentos, sobre todo de %2$s</string>
-    <string name="on_and_off">%1$s por momentos</string>
+    <string name="on_and_off_mostly">%1$s a ratos, sobre todo de %2$s</string>
+    <string name="on_and_off">%1$s a ratos</string>
     <string name="rain">%1$s de lluvia</string>
     <string name="snow">%1$s de nieve</string>
     <string name="and">" y "</string>
@@ -138,7 +138,7 @@
     <string name="very_high">Muy alto</string>
     <string name="extreme">Extremo</string>
     <string name="good">Buena</string>
-    <string name="unhealthy_for_sensitive_groups">Dañina para grupos sensibles</string>
+    <string name="unhealthy_for_sensitive_groups">Mala para sensibles</string>
     <string name="unhealthy">Dañina</string>
     <string name="very_unhealthy">Muy dañina</string>
     <string name="hazardous">Peligrosa</string>
@@ -156,7 +156,7 @@
     <string name="app_portal_tvs_weather_has_no_screen_its">Esta app es el clima de Portal TV. No tiene una pantalla propia: abre Portal TV y ahí está el clima.</string>
     <string name="today_and_week_ahead_on_portals_home">Hoy y la próxima semana en la pantalla principal de Portal</string>
     <string name="full_weather_page_with_radar_press_away">Una página completa del clima con radar, a un botón de distancia</string>
-    <string name="severe_weather_alerts_over_any_app_us">Alertas de clima severo sobre cualquier app (EE. UU.)</string>
+    <string name="severe_weather_alerts_over_any_app_us">Alertas de clima severo sobre cualquier app (EE.\u00A0UU.)</string>
     <string name="qr_code_for_portal_tv_on_google_play">Código QR de Portal TV en Google Play</string>
     <string name="qr_code_for_getportaltv_net">Código QR de getportaltv.net</string>
 

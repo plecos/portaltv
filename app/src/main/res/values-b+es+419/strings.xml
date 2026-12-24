@@ -43,10 +43,10 @@
     <string name="st_patricks_day">Día de San Patricio</string>
     <string name="easter">Pascua</string>
     <string name="mothers_day">Día de la Madre</string>
-    <string name="memorial_day">Memorial Day (EE. UU.)</string>
+    <string name="memorial_day">Memorial Day (EE.\u00A0UU.)</string>
     <string name="fathers_day">Día del Padre</string>
-    <string name="independence_day">Independencia de EE. UU.</string>
-    <string name="labor_day">Labor Day (EE. UU.)</string>
+    <string name="independence_day">Independencia de EE.\u00A0UU.</string>
+    <string name="labor_day">Labor Day (EE.\u00A0UU.)</string>
     <string name="n1st">primer</string>
     <string name="n2nd">segundo</string>
     <string name="n3rd">tercer</string>
@@ -740,9 +740,9 @@
     <string name="create_profile">Crear perfil</string>
     <string name="get_weather">Obtén el clima</string>
     <string name="weather_extension_installed_portal_shows">La extensión del clima está instalada. Portal muestra el clima, las alertas y el radar que ella le da.</string>
-    <string name="show_weather_portal_needs_its_weather">Para mostrar el clima, Portal necesita su extensión Portal TV Weather, gratis en Google Play. Obtiene el pronóstico de Open-Meteo y las alertas de EE. UU. del Servicio Meteorológico Nacional, y se le dice dónde está tu TV (con una precisión de alrededor de 1 km). Instálala y presiona Atrás para volver aquí. También puedes obtenerla después en Configuración, Clima.</string>
+    <string name="show_weather_portal_needs_its_weather">Para mostrar el clima, Portal necesita su extensión Portal TV Weather, gratis en Google Play. Obtiene el pronóstico de Open-Meteo y las alertas de EE.\u00A0UU. del Servicio Meteorológico Nacional, y se le dice dónde está tu TV (con una precisión de alrededor de 1 km). Instálala y presiona Atrás para volver aquí. También puedes obtenerla después en Configuración, Clima.</string>
     <string name="skip_2">Omitir</string>
-    <string name="show_weather_portal_needs_extension">Para mostrar el clima, Portal necesita la extensión Portal TV Weather, que ya viene incluida. Obtiene el pronóstico de Open-Meteo y las alertas de EE. UU. del Servicio Meteorológico Nacional, y se le dice dónde está tu TV (con una precisión de alrededor de 1 km). Android puede pedirte que permitas instalar \"apps desconocidas\" (las que no vienen de Play Store) y que confirmes. También puedes instalarla después en Configuración, Clima.</string>
+    <string name="show_weather_portal_needs_extension">Para mostrar el clima, Portal necesita la extensión Portal TV Weather, que ya viene incluida. Obtiene el pronóstico de Open-Meteo y las alertas de EE.\u00A0UU. del Servicio Meteorológico Nacional, y se le dice dónde está tu TV (con una precisión de alrededor de 1 km). Android puede pedirte que permitas instalar \"apps desconocidas\" (las que no vienen de Play Store) y que confirmes. También puedes instalarla después en Configuración, Clima.</string>
     <string name="add_more_with_extensions">Agrega más con las extensiones</string>
     <string name="extensions_separate_apps_add_portal_such">"Las extensiones son apps independientes que agregan cosas a Portal, como páginas, mosaicos y fuentes del clima. Portal revisa cada una, y un adulto elige lo que puede hacer. "</string>
     <string name="they_come_from_google_play">"Vienen de Google Play. "</string>
@@ -1025,7 +1025,7 @@
     <string name="weather_page">La página del clima es %1$s.</string>
     <string name="install_another_weather_source_or_page">Instala otra extensión de fuente o de página del clima para elegir entre ellas.</string>
     <string name="weather_from">Clima de</string>
-    <string name="comes_with_portal_forecast_from_open">Viene con Portal: el pronóstico de Open-Meteo y las alertas de EE. UU. del Servicio Meteorológico Nacional.</string>
+    <string name="comes_with_portal_forecast_from_open">Viene con Portal: el pronóstico de Open-Meteo y las alertas de EE.\u00A0UU. del Servicio Meteorológico Nacional.</string>
     <string name="portals_weather_isnt_installed_here_or_2">El clima de Portal no está instalado o no está permitido. Elige Instalar el clima y confirma en la pantalla que muestra Android. Hasta entonces, el clima no se actualizará.</string>
     <string name="source_you_chose_isnt_available_removed">La fuente que elegiste no está disponible (se quitó, se desactivó o no está permitida). El clima no se actualizará hasta que elijas otra.</string>
     <string name="extension_you_chose_told_where_tv_roughly">Una extensión que elegiste. Se le dice dónde está aproximadamente esta TV (con una precisión de alrededor de 1 km) y Portal muestra lo que responde, incluidas las alertas.</string>
@@ -1037,12 +1037,12 @@
     <string name="page_you_chose_isnt_available_removed">La página que elegiste no está disponible (se quitó, se desactivó o no está permitida), así que el panel de la hora y el clima no abre nada. Elige otra.</string>
     <string name="extension_you_chose_opens_when_you_press">Una extensión que elegiste se abre cuando presionas la hora y el clima, en todos los perfiles, incluidos los infantiles. Puede leer el pronóstico, las alertas, el radar y dónde está aproximadamente esta TV, con el nombre de la ciudad.</string>
     <string name="weather_isnt_set_up_on_tv_yet_parent_can">El clima todavía no está configurado en esta TV. Un adulto puede configurarlo en Configuración, Clima.</string>
-    <string name="portal_needs_weather_provider_show_3">Portal necesita un proveedor para mostrar el clima y no hay ninguno instalado. Portal TV Weather es el proveedor predeterminado, gratis en Google Play. Obtiene el pronóstico de Open-Meteo y las alertas de EE. UU. del Servicio Meteorológico Nacional. También puedes obtener otro en Extensiones, Explorar extensiones.</string>
-    <string name="portal_needs_weather_provider_show_2">Portal necesita un proveedor para mostrar el clima y no hay ninguno instalado. Portal TV Weather es el proveedor predeterminado y viene con Portal. Obtiene el pronóstico de Open-Meteo y las alertas de EE. UU. del Servicio Meteorológico Nacional. También puedes instalar otro en Extensiones, Explorar extensiones.</string>
+    <string name="portal_needs_weather_provider_show_3">Portal necesita un proveedor para mostrar el clima y no hay ninguno instalado. Portal TV Weather es el proveedor predeterminado, gratis en Google Play. Obtiene el pronóstico de Open-Meteo y las alertas de EE.\u00A0UU. del Servicio Meteorológico Nacional. También puedes obtener otro en Extensiones, Explorar extensiones.</string>
+    <string name="portal_needs_weather_provider_show_2">Portal necesita un proveedor para mostrar el clima y no hay ninguno instalado. Portal TV Weather es el proveedor predeterminado y viene con Portal. Obtiene el pronóstico de Open-Meteo y las alertas de EE.\u00A0UU. del Servicio Meteorológico Nacional. También puedes instalar otro en Extensiones, Explorar extensiones.</string>
     <string name="portal_needs_weather_provider_show">Portal necesita un proveedor para mostrar el clima y no hay ninguno instalado. Portal TV Weather es el proveedor predeterminado. Abre Extensiones, elige Explorar extensiones (el catálogo) e instala un proveedor del clima ahí.</string>
     <string name="off_severe_alerts_show_only_on_home">Desactivado: las alertas severas se muestran solo en la pantalla principal y en la página del clima.</string>
     <string name="needs_permission_display_over_other_apps">Necesita permiso para mostrarse sobre otras apps. Permítelo en Configuración, Familia, \"Temporizador sobre las apps\" (sirve para los dos).</string>
-    <string name="red_banner_and_tone_for_about_30_seconds">Un aviso rojo y un tono, durante unos 30 segundos, por cada alerta severa nueva. El clima que viene con Portal solo tiene alertas de EE. UU.</string>
+    <string name="red_banner_and_tone_for_about_30_seconds">Un aviso rojo y un tono, durante unos 30 segundos, por cada alerta severa nueva. El clima que viene con Portal solo tiene alertas de EE.\u00A0UU.</string>
     <string name="background_drawn_by">Fondo dibujado por %1$s</string>
     <string name="change_pin">Cambiar el PIN</string>
     <string name="set_pin">Crear un PIN</string>
@@ -1221,7 +1221,7 @@
 
     <!-- WeatherOffer -->
     <string name="weather_now_extension">El clima ahora es una extensión</string>
-    <string name="portals_weather_now_comes_from_extension">El clima de Portal ahora viene de una extensión que se incluye con Portal: Portal TV Weather. Obtiene el pronóstico de Open-Meteo y las alertas de EE. UU. del Servicio Meteorológico Nacional, y se le dice dónde está aproximadamente tu TV (con una precisión de alrededor de 1 km). Sin ella no hay clima en la pantalla principal.\n\nAndroid te pedirá que confirmes la instalación y es posible que primero te pida permitir que Portal instale apps (las llama \"apps desconocidas\" porque no vienen de Play Store). Puedes instalarla después en Configuración, Clima.</string>
+    <string name="portals_weather_now_comes_from_extension">El clima de Portal ahora viene de una extensión que se incluye con Portal: Portal TV Weather. Obtiene el pronóstico de Open-Meteo y las alertas de EE.\u00A0UU. del Servicio Meteorológico Nacional, y se le dice dónde está aproximadamente tu TV (con una precisión de alrededor de 1 km). Sin ella no hay clima en la pantalla principal.\n\nAndroid te pedirá que confirmes la instalación y es posible que primero te pida permitir que Portal instale apps (las llama \"apps desconocidas\" porque no vienen de Play Store). Puedes instalarla después en Configuración, Clima.</string>
     <string name="weather_extension_already_installed">La extensión del clima ya está instalada</string>
     <string name="select_portals_switch_turn_on_then_press">Selecciona el interruptor de Portal para activarlo y luego presiona Atrás</string>
     <string name="copy_portal_doesnt_have_weather_extension_2">Esta copia de Portal no tiene la extensión del clima</string>
