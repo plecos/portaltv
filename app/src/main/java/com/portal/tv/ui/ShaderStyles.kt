@@ -1,6 +1,7 @@
 package com.portal.tv.ui
 
 import com.portal.tv.R
+import com.portal.tv.text.str
 
 /**
  * The animated shader backgrounds. Every style is a GLSL fragment shader that is drawn in the

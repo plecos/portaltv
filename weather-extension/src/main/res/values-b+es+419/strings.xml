@@ -42,8 +42,8 @@
     <string name="chance">%1$s%% de probabilidad de %2$s</string>
     <string name="around">%1$s alrededor de %2$s</string>
     <string name="about_2">%1$s, aprox. %2$s</string>
-    <string name="in">%.1f pulg</string>
-    <string name="in_2">%.2f pulg</string>
+    <string name="inches_tenths">%.1f pulg</string>
+    <string name="inches_hundredths">%.2f pulg</string>
     <string name="midnight">medianoche</string>
     <string name="to">%1$s a %2$s</string>
     <string name="rain_and_snow">lluvia y nieve</string>

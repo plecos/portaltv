@@ -8,6 +8,7 @@ import android.graphics.PixelFormat
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import com.portal.tv.R
+import com.portal.tv.text.str
 import kotlin.math.cos
 import kotlin.math.sin
 

@@ -58,7 +58,7 @@ object DayNote {
             if (mm >= 10) "${Math.round(mm)} mm" else "%.1f mm".format(Locale.US, mm)
         } else {
             val inches = mm / 25.4
-            if (inches >= 1) str(R.string.in).format(Locale.US, inches) else str(R.string.in_2).format(Locale.US, inches)
+            if (inches >= 1) str(R.string.inches_tenths).format(Locale.US, inches) else str(R.string.inches_hundredths).format(Locale.US, inches)
         }
     }
 
@@ -67,7 +67,7 @@ object DayNote {
         return if (metric) {
             if (cm >= 10) "${Math.round(cm)} cm" else "%.1f cm".format(Locale.US, cm)
         } else {
-            str(R.string.in).format(Locale.US, cm / 2.54)
+            str(R.string.inches_tenths).format(Locale.US, cm / 2.54)
         }
     }
 

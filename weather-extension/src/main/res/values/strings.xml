@@ -45,8 +45,8 @@
     <string name="chance">%1$s%% chance of %2$s</string>
     <string name="around">%1$s around %2$s</string>
     <string name="about_2">%1$s, about %2$s</string>
-    <string name="in">%.1f in</string>
-    <string name="in_2">%.2f in</string>
+    <string name="inches_tenths">%.1f in</string>
+    <string name="inches_hundredths">%.2f in</string>
     <string name="midnight">midnight</string>
     <string name="to">%1$s to %2$s</string>
     <string name="rain_and_snow">rain and snow</string>

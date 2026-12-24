@@ -1,6 +1,7 @@
 package com.portal.tv.settings
 
 import com.portal.tv.R
+import com.portal.tv.text.str
 
 /**
  * What a person can change about the home screen: how big the app icons are, whether the clock and weather show, which

@@ -6,6 +6,7 @@ import com.portal.tv.R
 import com.portal.tv.background.BackgroundRepository
 import com.portal.tv.repo.ProfileManager
 import com.portal.tv.settings.BackgroundSettings
+import com.portal.tv.text.str
 
 /**
  * The screen saver's settings. They belong to the TV, not to a profile: whoever is signed in, the screen saver starts

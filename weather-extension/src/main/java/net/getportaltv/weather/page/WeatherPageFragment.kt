@@ -444,7 +444,7 @@ class WeatherPageFragment : Fragment() {
         if (metric) "${Math.round(km)} km" else "${Math.round(km * 0.621371)} mi"
 
     private fun precip(mm: Double) =
-        if (metric) "%.1f mm".format(Locale.US, mm) else str(R.string.in_2).format(Locale.US, mm / 25.4)
+        if (metric) "%.1f mm".format(Locale.US, mm) else str(R.string.inches_hundredths).format(Locale.US, mm / 25.4)
 
     // ---------- Rows ----------
 

@@ -1,6 +1,7 @@
 package com.portal.tv.ui
 
 import com.portal.tv.R
+import com.portal.tv.text.str
 
 /** Color schemes for the animated shader background. */
 object ShaderPalettes {
