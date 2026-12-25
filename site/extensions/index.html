@@ -101,7 +101,7 @@
   var list = document.getElementById('list'), status = document.getElementById('status'), q = document.getElementById('q');
   var entries = [];
   // Extensions with a website of their own. Kept here, not in the signed catalog; scripts/render-extensions.py reads this line too.
-  var WEBSITES = {"net.getportaltv.scenic": "https://scenictravel.app/"};
+  var WEBSITES = {"net.getportaltv.scenic": "https://scenictravel.app/", "com.salterdiaz.kanopos": "https://kanopos.app/"};
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
   function safeLink(u) { try { var x = new URL(u); return x.protocol === 'https:' ? x.href : null; } catch (e) { return null; } }
   function card(x) {
