@@ -1,9 +1,30 @@
 {
-  "serial": 9,
-  "updated": "2026-12-15",
-  "expires": "2027-06-13",
+  "serial": 10,
+  "updated": "2026-12-25",
+  "expires": "2027-06-23",
   "format": 1,
   "extensions": [
+    {
+      "package": "com.salterdiaz.kanopos",
+      "name": "Kanopos",
+      "description": "The real night sky above you, as a Portal background. Free: 5,000 stars, planets, the Moon, 88 constellations. Plus (bought once, 7-day trial): satellites, meteor showers, comets, time travel.",
+      "author": "Salter Diaz Solutions LLC",
+      "source": "https://play.google.com/store/apps/details?id=com.salterdiaz.kanopos",
+      "license": "Proprietary",
+      "capabilities": [
+        "weather",
+        "settings",
+        "background"
+      ],
+      "tags": [
+        "background",
+        "astronomy"
+      ],
+      "icon": "icons/kanopos.png",
+      "signer": "f804aa53159356d271201e4f5318716187ea8f6a525d70aaab7784d19691703e",
+      "distribution": "play",
+      "price": "Free, with a paid upgrade"
+    },
     {
       "package": "net.getportaltv.scenic",
       "name": "Scenic Travel",

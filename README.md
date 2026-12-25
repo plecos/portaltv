@@ -157,7 +157,7 @@ The catalog is a list of extensions that people have submitted, at getportaltv.n
 - **Paid extensions** are listed as "Get it on Google Play" with their price. Portal never handles money.
 - **Extensions that aren't in the catalog** say so on their page, with a stronger warning before you allow something new.
 
-So far the catalog lists Portal TV Weather and Scenic Travel. To get an extension listed, follow [docs/CATALOG.md](docs/CATALOG.md); the entries live in [plecos/portaltv-extensions](https://github.com/plecos/portaltv-extensions).
+So far the catalog lists Portal TV Weather, Scenic Travel and Kanopos. To get an extension listed, follow [docs/CATALOG.md](docs/CATALOG.md); the entries live in [plecos/portaltv-extensions](https://github.com/plecos/portaltv-extensions).
 
 ### Trust
 
