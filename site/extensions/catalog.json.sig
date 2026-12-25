@@ -1,1 +1,1 @@
-{"key_id": "portal-catalog-1", "signature": "Pm4k+lkhZPMYyUGoKFUN3DxyZyJEGt3nxiilREU4XgeYTzJYbHBPKjsJiD44XvbD2LOD+9vynDyszjh79RjQCw=="}
+{"key_id": "portal-catalog-1", "signature": "eLbj1nXH6AEbyWHdWpmNy7MOe/IROCftTPUYWwsQoooDS8IcExd5fYgiVoQfNkq8mPuxp5fsUDwgoeMHMFx/AQ=="}
