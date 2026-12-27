@@ -87,6 +87,14 @@ All attributes are plain (no namespace). Text can be a literal or a `@string/...
 | `<background>` | `service` | yes | A service of yours that draws the home screen background. At most one. |
 | | `screenSaverKeys` | no | `"true"` to be sent the remote's up, down, left and right keys while you are the screen saver (see *Drawing the home screen background*). |
 
+**Builds with a different application ID.** `.Foo` and `Foo` are completed with the *application ID* of the installed app, not with the
+`namespace` in your build file. If a build changes the ID (an `applicationIdSuffix` for a debug or test copy, say), Portal looks for a
+class that isn't there and says "Its background service isn't there or isn't open to Portal." Write the full class name, such as
+`com.yourname.garage.BackgroundService`, and it works in every build.
+
+If you update your extension while Portal's Settings is open, leave Settings and open it again to see the new version
+([known issue](EXTENSIONS-ARCHITECTURE.md#13-known-issues)).
+
 At most 8 tiles, and at most 2 items for each area (the top bar and the clock area), in any mix of buttons and text. Elements Portal doesn't know are ignored, so a file can carry things for later contract versions.
 Anything wrong in the parts it does know is reported to the person looking at the extension, not guessed at.
 
