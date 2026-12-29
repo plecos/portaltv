@@ -1001,6 +1001,8 @@
     <string name="corners">Esquinas</string>
     <string name="show_weather">Mostrar el clima</string>
     <string name="no_weather">Sin clima</string>
+    <string name="show_seconds">Mostrar los segundos</string>
+    <string name="no_seconds">Sin segundos</string>
     <string name="clock">Reloj: %1$s</string>
     <string name="choose_videos_included">"Elegir videos…   %1$s de %2$s incluidos"</string>
     <string name="screen_saver_shader">Animación del protector de pantalla</string>
@@ -1084,6 +1086,7 @@
     <string name="cant_open_system_settings">No se puede abrir la configuración del sistema</string>
     <string name="icon_size">Tamaño de los íconos</string>
     <string name="clock_and_weather">Reloj y clima</string>
+    <string name="seconds_on_the_clock">Segundos en el reloj</string>
     <string name="clock_and_weather_position">Posición del reloj y el clima</string>
     <string name="profile_search_and_settings_position">Posición del perfil, la búsqueda y la configuración</string>
     <string name="profile_search_and_settings_buttons">Botones de perfil, búsqueda y configuración</string>

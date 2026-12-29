@@ -86,6 +86,13 @@ object AppSettings {
         prefs(context).edit().putBoolean("home_clock", show).apply()
     }
 
+    /** Whether this profile's home screen clock shows seconds; the screen saver has its own setting. */
+    fun showSeconds(context: Context): Boolean = prefs(context).getBoolean("home_clock_seconds", false)
+
+    fun setShowSeconds(context: Context, show: Boolean) {
+        prefs(context).edit().putBoolean("home_clock_seconds", show).apply()
+    }
+
     /** The corner the time and weather sit in. */
     fun getClockCorner(context: Context): HomeLayout.Corner =
         HomeLayout.Corner.fromKey(prefs(context).getString("home_clock_corner", null), HomeLayout.DEFAULT_CLOCK_CORNER)

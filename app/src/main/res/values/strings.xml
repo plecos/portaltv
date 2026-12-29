@@ -987,6 +987,8 @@
     <string name="corners">Corners</string>
     <string name="show_weather">Show weather</string>
     <string name="no_weather">No weather</string>
+    <string name="show_seconds">Show seconds</string>
+    <string name="no_seconds">No seconds</string>
     <string name="clock">%1$s clock</string>
     <string name="choose_videos_included">"Choose videos…   %1$s of %2$s included"</string>
     <string name="screen_saver_shader">Screen saver shader</string>
@@ -1070,6 +1072,7 @@
     <string name="cant_open_system_settings">Can\'t open system settings</string>
     <string name="icon_size">Icon size</string>
     <string name="clock_and_weather">Clock and weather</string>
+    <string name="seconds_on_the_clock">Seconds on the clock</string>
     <string name="clock_and_weather_position">Clock and weather position</string>
     <string name="profile_search_and_settings_position">Profile, search and settings position</string>
     <string name="profile_search_and_settings_buttons">Profile, search and settings buttons</string>

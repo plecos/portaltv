@@ -1181,11 +1181,12 @@ class SettingsFragment : Fragment() {
         )
 
         // The time and weather over the screen saver: moving round the screen, in a corner (a new one each minute), or not at all;
-        // and the weather under the time can be left off.
+        // the weather under the time can be left off, and the time can show seconds.
         fun refreshWeatherRow() {
             val visibility = if (ScreensaverSettings.clockMode(context) == ScreensaverSettings.CLOCK_OFF) View.GONE else View.VISIBLE
             view.findViewById<View>(R.id.screensaver_weather_row).visibility = visibility
             view.findViewById<View>(R.id.screensaver_clock_size_row).visibility = visibility
+            view.findViewById<View>(R.id.screensaver_seconds_row).visibility = visibility
         }
         choices(
             R.id.screensaver_clock_row,
@@ -1208,6 +1209,12 @@ class SettingsFragment : Fragment() {
             ScreensaverSettings.ClockSize.values().map { str(R.string.clock, it.label) to it },
             { ScreensaverSettings.clockSize(context) },
             { ScreensaverSettings.setClockSize(context, it) }
+        )
+        choices(
+            R.id.screensaver_seconds_row,
+            listOf(str(R.string.show_seconds) to true, str(R.string.no_seconds) to false),
+            { ScreensaverSettings.showSeconds(context) },
+            { ScreensaverSettings.setShowSeconds(context, it) }
         )
         refreshWeatherRow()
         choices(
@@ -2236,7 +2243,7 @@ class SettingsFragment : Fragment() {
     }
 
     /**
-     * How big the app icons are, whether the clock and weather show, which corner they and the profile buttons sit in, and
+     * How big the app icons are, whether the clock and weather show, whether the clock has seconds, which corner they and the profile buttons sit in, and
      * whether those buttons fold down to one avatar. All per profile; the home screen picks them up when it comes back.
      */
     private fun setupHomeOptions(view: View) {
@@ -2283,6 +2290,8 @@ class SettingsFragment : Fragment() {
             { AppSettings.getIconSize(context) }, { AppSettings.setIconSize(context, it) })
         section(str(R.string.clock_and_weather), listOf(str(R.string.on) to true, str(R.string.off) to false),
             { AppSettings.showClockAndWeather(context) }, { AppSettings.setShowClockAndWeather(context, it) })
+        section(str(R.string.seconds_on_the_clock), listOf(str(R.string.on) to true, str(R.string.off) to false),
+            { AppSettings.showSeconds(context) }, { AppSettings.setShowSeconds(context, it) })
         section(str(R.string.clock_and_weather_position), HomeLayout.Corner.values().map { it.label to it },
             { AppSettings.getClockCorner(context) }, { AppSettings.setClockCorner(context, it) })
         section(str(R.string.profile_search_and_settings_position), HomeLayout.Corner.values().map { it.label to it },
