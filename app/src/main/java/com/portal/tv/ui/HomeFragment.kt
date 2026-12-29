@@ -17,6 +17,7 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.portal.tv.R
+import com.portal.tv.text.ClockText
 import com.portal.tv.text.Dates
 import com.portal.tv.background.BackgroundPlayer
 import com.portal.tv.background.BackgroundRepository
@@ -68,11 +69,13 @@ class HomeFragment : Fragment() {
     private var windArrowView: android.widget.ImageView? = null
     private var windTextView: android.widget.TextView? = null
 
+    /** Whether this profile's clock shows seconds, read each time the home screen comes back. */
+    private var showSeconds = false
     private val timeHandler = Handler(Looper.getMainLooper())
     private val timeRunnable = object : Runnable {
         override fun run() {
             updateClock()
-            timeHandler.postDelayed(this, 1000)
+            timeHandler.postDelayed(this, ClockText.untilNextSecond(System.currentTimeMillis()))
         }
     }
 
@@ -963,8 +966,7 @@ class HomeFragment : Fragment() {
     }
 
     private fun updateClock() {
-        val format = SimpleDateFormat("h:mm a", Dates.locale())
-        timeTextView?.text = format.format(Date())
+        timeTextView?.text = ClockText.format(Date(), Dates.locale(), showSeconds, amPm = true)
     }
 
     private var weatherJob: Job? = null
@@ -1237,8 +1239,10 @@ class HomeFragment : Fragment() {
         com.portal.tv.alerts.SevereAlertService.homeShowing = true
         // Back from an app: let the launch animation go.
         launchAnimation?.dismiss()
-        updateClock()
-        timeHandler.postDelayed(timeRunnable, 1000)
+        showSeconds = AppSettings.showSeconds(requireContext())
+        timeTextView?.let { ClockText.style(it, showSeconds) }
+        timeHandler.removeCallbacks(timeRunnable)
+        timeRunnable.run()
         applySearchLevel()
         refreshUpdateButton()
         refreshExtensionItems()

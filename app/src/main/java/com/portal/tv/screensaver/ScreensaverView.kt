@@ -25,6 +25,7 @@ import com.portal.tv.ui.ShaderBackgroundView
 import com.portal.tv.ui.ShaderPalettes
 import com.portal.tv.ui.ShaderStyles
 import com.portal.tv.settings.BirthdayStore
+import com.portal.tv.text.ClockText
 import com.portal.tv.text.str
 import com.portal.tv.ui.AlertStyle
 import com.portal.tv.ui.WeatherIcons
@@ -39,7 +40,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.FileInputStream
-import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
@@ -102,8 +102,8 @@ class ScreensaverView(context: Context) : FrameLayout(context) {
 
     private val tick = object : Runnable {
         override fun run() {
-            timeText.text = SimpleDateFormat("h:mm", Locale.getDefault()).format(Date())
-            ui.postDelayed(this, 1000)
+            timeText.text = ClockText.format(Date(), Locale.getDefault(), showSeconds, amPm = false)
+            ui.postDelayed(this, ClockText.untilNextSecond(System.currentTimeMillis()))
         }
     }
     /** Once a minute, checks whether it has become (or stopped being) night. */
@@ -123,6 +123,8 @@ class ScreensaverView(context: Context) : FrameLayout(context) {
     private var lastFrameNanos = 0L
     /** How the time shows ([ScreensaverSettings.CLOCK_BOUNCE] and so on), read each time the screen saver starts. */
     private var clockMode = ScreensaverSettings.CLOCK_BOUNCE
+    /** Whether the time shows seconds, read each time the screen saver starts. */
+    private var showSeconds = false
     private var cornerIndex = -1
     private val drift = object : Runnable {
         override fun run() {
@@ -167,6 +169,8 @@ class ScreensaverView(context: Context) : FrameLayout(context) {
         showGreeting()
         applyClockSize()
         applyClockMode()
+        showSeconds = ScreensaverSettings.showSeconds(context)
+        ClockText.style(timeText, showSeconds)
         tick.run()
         ui.postDelayed(minuteTick, MINUTE_MS)
         applyNight()

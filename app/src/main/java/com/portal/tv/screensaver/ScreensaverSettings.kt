@@ -147,6 +147,13 @@ object ScreensaverSettings {
         prefs(context).edit().putString("clock_size", size.key).apply()
     }
 
+    /** Whether the time on the screen saver shows seconds. */
+    fun showSeconds(context: Context): Boolean = prefs(context).getBoolean("clock_seconds", false)
+
+    fun setShowSeconds(context: Context, on: Boolean) {
+        prefs(context).edit().putBoolean("clock_seconds", on).apply()
+    }
+
     /** Whether the weather shows under the time (it never does when the time is off). */
     fun showWeather(context: Context): Boolean = prefs(context).getBoolean("show_weather", true)
 

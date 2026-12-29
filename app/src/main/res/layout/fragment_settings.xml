@@ -1115,7 +1115,7 @@
             </LinearLayout>
 
 
-                <!-- Icon size, clock and weather, corners and folding the buttons: filled in by SettingsFragment.setupHomeOptions -->
+                <!-- Icon size, clock and weather, seconds, corners and folding the buttons: filled in by SettingsFragment.setupHomeOptions -->
                 <LinearLayout
                     android:id="@+id/home_screen_options"
                     android:layout_width="match_parent"
@@ -2087,6 +2087,13 @@
 
             <LinearLayout
                 android:id="@+id/screensaver_clock_size_row"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal" />
+
+            <LinearLayout
+                android:id="@+id/screensaver_seconds_row"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
