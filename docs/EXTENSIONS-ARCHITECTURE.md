@@ -555,3 +555,43 @@ Because the host API is open to every app on the TV, "refused" is something the 
   that runs inside Portal's process.
 - **Extensions are third-party apps.** They are not covered by Portal's no-ads, no-tracking promise, and Portal says so where an adult
   turns something on.
+
+---
+
+## 13. Known issues
+
+### The Extensions page keeps showing what it read before an update
+
+Found 2026-12-27. Not fixed yet.
+
+**What you see.** An extension is updated while Portal's Settings is open, for example over adb. Its page under Settings, Extensions
+still describes the old version. If the old version had a mistake that the update fixes, the warnings stay, such as:
+
+- "Its background service isn't there or isn't open to Portal."
+- "Its settings screen isn't there or isn't open to Portal."
+
+Closing the extension's page, or going to another category and back, does not help.
+
+**Work around it.** Leave Settings, back to the home screen, and open it again. Portal and the TV don't need restarting.
+
+**Why.** `ExtensionsPage.refresh` is the only thing that scans again. `SettingsFragment` calls it when its view is made
+(`setupExtensions`), in `onResume` and once for the weather settings, and `ExtensionsPage` calls it itself after some changes. Choosing a category only shows or hides
+views that are already there, and an update from outside doesn't pause Portal, so nothing scans again. Each row holds the `Extension`
+from that scan, and `showDetail` draws that one. The facts cache (section 3) is not at fault: its stamp changes with the update, so the
+next scan reads the new file. The lists refreshed by the same callback (backgrounds, weather sources, screen saver looks) can be
+out of date in the same way.
+
+Nothing is allowed by mistake because of it: `ExtensionRegistry.allow` reads the extension again and saves nothing if its signer or
+what it asks for has changed since it was shown.
+
+**What was checked.** On an emulator (Android 14, Portal 2.2.278): the warnings stayed after the update when the page was opened again,
+and were gone once Settings was closed and opened, with Portal's process still running. A small test app that made the same
+`PackageManager` calls saw the update at once. On a TV (Android 14, Portal 2.3.292) the warnings also stayed while Settings was open;
+opening Settings again was not tried there. The code described here is `main` on the day above.
+
+**Suggested fix.** Call `refreshExtensions` when the Extensions category is chosen, and while Settings is showing, listen for
+`ACTION_PACKAGE_ADDED`, `ACTION_PACKAGE_REPLACED` and `ACTION_PACKAGE_REMOVED` and refresh then too, keeping the remote's place in the
+list. `showDetail` could also ask `ExtensionRegistry.find` for the extension when its page opens.
+
+**Suggested test.** On an emulator, install an extension whose `<background>` names a service that doesn't exist, open its page and see
+the warning, install a corrected version with Settings still open, and check that the warning goes away.
