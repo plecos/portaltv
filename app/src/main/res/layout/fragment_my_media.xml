@@ -84,6 +84,21 @@
                 android:textSize="18sp" />
 
             <TextView
+                android:id="@+id/mm_kids"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:layout_marginEnd="12dp"
+                android:background="@drawable/bg_settings_tile"
+                android:focusable="true"
+                android:fontFamily="@font/inter"
+                android:gravity="center"
+                android:paddingStart="24dp"
+                android:paddingEnd="24dp"
+                android:text="@string/my_media_kids"
+                android:textColor="@color/text_primary"
+                android:textSize="18sp" />
+
+            <TextView
                 android:id="@+id/mm_delete_all"
                 android:layout_width="wrap_content"
                 android:layout_height="48dp"
@@ -95,6 +110,52 @@
                 android:paddingStart="24dp"
                 android:paddingEnd="24dp"
                 android:text="@string/my_media_delete_all"
+                android:textColor="@color/text_primary"
+                android:textSize="18sp" />
+
+            <!-- In place of the ones above while a parent ticks what a kid may use -->
+            <TextView
+                android:id="@+id/mm_allow_done"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:layout_marginEnd="12dp"
+                android:background="@drawable/bg_settings_tile"
+                android:focusable="true"
+                android:fontFamily="@font/inter"
+                android:gravity="center"
+                android:paddingStart="24dp"
+                android:paddingEnd="24dp"
+                android:text="@string/done"
+                android:textColor="@color/text_primary"
+                android:textSize="18sp" />
+
+            <TextView
+                android:id="@+id/mm_allow_all"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:layout_marginEnd="12dp"
+                android:background="@drawable/bg_settings_tile"
+                android:focusable="true"
+                android:fontFamily="@font/inter"
+                android:gravity="center"
+                android:paddingStart="24dp"
+                android:paddingEnd="24dp"
+                android:text="@string/my_media_allow_all"
+                android:textColor="@color/text_primary"
+                android:textSize="18sp" />
+
+            <TextView
+                android:id="@+id/mm_allow_none"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:layout_marginEnd="12dp"
+                android:background="@drawable/bg_settings_tile"
+                android:focusable="true"
+                android:fontFamily="@font/inter"
+                android:gravity="center"
+                android:paddingStart="24dp"
+                android:paddingEnd="24dp"
+                android:text="@string/my_media_allow_none"
                 android:textColor="@color/text_primary"
                 android:textSize="18sp" />
         </LinearLayout>

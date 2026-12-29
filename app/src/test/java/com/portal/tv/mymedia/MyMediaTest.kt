@@ -27,6 +27,15 @@ class MyMediaTest {
     }
 
     @Test
+    fun aKidGetsOnlyWhatWasAllowed() {
+        val all = MyMedia.itemsIn(listOf(photo, video))
+        assertTrue(MyMedia.allowed(all, emptySet()).isEmpty())
+        assertEquals(listOf(video), MyMedia.allowed(all, setOf(video, "gone.jpg")).map { it.name })
+        // A choice that is no longer allowed gives way to the ones that are, never to the rest.
+        assertEquals(listOf(video), MyMedia.shown(MyMedia.allowed(all, setOf(video)), photo).map { it.name })
+    }
+
+    @Test
     fun aFileIsRefusedWhenItWouldFillTheTv() {
         val room = 8_000_000_000L
         assertNull(MyMedia.refusal(5_000_000, room, 0))

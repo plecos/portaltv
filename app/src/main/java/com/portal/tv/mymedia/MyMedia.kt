@@ -11,6 +11,7 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.media.MediaMetadataRetriever
 import android.util.Log
+import com.portal.tv.repo.ProfileManager
 import com.portal.tv.settings.BackgroundSettings
 import com.portal.tv.video.DownloadedVideos
 import com.portal.tv.video.Mp4Fixer
@@ -76,8 +77,17 @@ object MyMedia {
 
     fun all(context: Context): List<Item> = itemsIn(dir(context).list().orEmpty().toList())
 
+    /** The items the active profile may use: all of them, or for a kid the ones a parent allowed. */
+    fun available(context: Context): List<Item> {
+        val profile = ProfileManager.getActive(context)
+        val all = all(context)
+        return if (profile?.isKids == true) allowed(all, BackgroundSettings.kidMyMedia(context, profile.id)) else all
+    }
+
+    internal fun allowed(all: List<Item>, names: Set<String>): List<Item> = all.filter { it.name in names }
+
     /** What this profile's home screen shows when its background is [MODE]. */
-    fun forBackground(context: Context): List<Item> = shown(all(context), BackgroundSettings.getMyMedia(context))
+    fun forBackground(context: Context): List<Item> = shown(available(context), BackgroundSettings.getMyMedia(context))
 
     fun remove(context: Context, item: Item) {
         file(context, item).delete()

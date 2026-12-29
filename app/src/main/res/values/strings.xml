@@ -1444,6 +1444,15 @@
     <string name="my_media_delete_one">Delete %1$s?</string>
     <string name="my_media_delete_all_title">Delete all your photos and videos from this TV?</string>
     <string name="my_media_delete_note">The ones on your phone aren\'t touched.</string>
+    <string name="my_media_kids">For a kid…</string>
+    <string name="my_media_which_kid">Which kid?</string>
+    <string name="my_media_kid_pin">Parent PIN to choose what %1$s can use</string>
+    <string name="my_media_allow_for">%1$s can use %2$s of %3$s as a background. Press OK on one to allow it or not.</string>
+    <string name="my_media_allow_all">Allow all</string>
+    <string name="my_media_allow_none">Allow none</string>
+    <string name="my_media_allowed">%1$s, allowed</string>
+    <string name="my_media_not_allowed">%1$s, not allowed</string>
+    <string name="my_media_all_in_turn">Show all of these in turn</string>
     <plurals name="my_media_items">
         <item quantity="one">%1$s item</item>
         <item quantity="other">%1$s items</item>

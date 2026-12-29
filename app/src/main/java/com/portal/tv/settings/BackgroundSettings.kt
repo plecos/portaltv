@@ -177,6 +177,17 @@ object BackgroundSettings {
     }
 
     /**
+     * The household's own photos and videos a parent lets a kid profile use as its background, by name; none until one does.
+     * Like the video choice, it is kept in the kid's own file and never falls back to another profile's.
+     */
+    fun kidMyMedia(context: Context, profileId: Int): Set<String> =
+        context.getSharedPreferences("$PREFS.profile_$profileId", Context.MODE_PRIVATE).getStringSet("kid_my_media", null).orEmpty().toSet()
+
+    fun setKidMyMedia(context: Context, profileId: Int, names: Set<String>) {
+        ProfilePrefs.write(context, PREFS, profileId) { putStringSet("kid_my_media", names) }
+    }
+
+    /**
      * Whether a parent has let a kid profile choose an extension's animated background. Like the video choice, it is kept in
      * the kid's own file but read and written for whichever profile is asked about, so a parent can set it.
      */

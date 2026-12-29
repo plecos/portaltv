@@ -604,8 +604,8 @@ class HomeFragment : Fragment() {
             }
             MyMedia.MODE -> {
                 val context = requireContext()
-                // A profile that became a kid's can't be left showing the family's photos, and there may be none any more.
-                if (com.portal.tv.repo.ProfileManager.isActiveKids(context) || MyMedia.forBackground(context).isEmpty()) {
+                // They may all have been deleted, or a parent may no longer allow a kid any of them.
+                if (MyMedia.forBackground(context).isEmpty()) {
                     showShader()
                 } else if (this.view == null) {
                     // The home screen's view is gone (Settings is open over it): this is done again when it is back.
@@ -662,6 +662,8 @@ class HomeFragment : Fragment() {
 
     private fun startMyMedia() {
         val context = context ?: return
+        // Behind a kid's lock it waits: hideScheduleLock starts it.
+        if (view?.findViewById<View>(R.id.kid_lock)?.visibility == View.VISIBLE) return
         myMedia?.start(viewLifecycleOwner.lifecycleScope, MyMedia.forBackground(context), MyMedia.pace(context))
     }
 
@@ -949,6 +951,7 @@ class HomeFragment : Fragment() {
         // Nothing behind the lock can be reached or seen: hide the content, stop the video.
         root.findViewById<View>(R.id.home_content).visibility = View.INVISIBLE
         backgroundPlayer?.stop()
+        myMedia?.stop()
         holdAudioFocus()
         val lock = root.findViewById<View>(R.id.kid_lock)
         if (lock.visibility != View.VISIBLE) {
@@ -1005,6 +1008,7 @@ class HomeFragment : Fragment() {
         if ((activeMode == "video" || activeMode == "birthday") && backgroundPlayer != null) {
             backgroundPlayer?.start(lifecycleScope)
         }
+        if (activeMode == MyMedia.MODE) startMyMedia()
     }
 
     private fun updateClock() {

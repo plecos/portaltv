@@ -1458,6 +1458,15 @@
     <string name="my_media_delete_one">¿Borrar %1$s?</string>
     <string name="my_media_delete_all_title">¿Borrar todas tus fotos y videos de esta TV?</string>
     <string name="my_media_delete_note">Las que están en tu teléfono no se tocan.</string>
+    <string name="my_media_kids">Para un niño…</string>
+    <string name="my_media_which_kid">¿Para quién?</string>
+    <string name="my_media_kid_pin">PIN parental para elegir lo que %1$s puede usar</string>
+    <string name="my_media_allow_for">%1$s puede usar %2$s de %3$s como fondo. Presiona OK en una para permitirla o no.</string>
+    <string name="my_media_allow_all">Permitir todas</string>
+    <string name="my_media_allow_none">No permitir ninguna</string>
+    <string name="my_media_allowed">%1$s, permitido</string>
+    <string name="my_media_not_allowed">%1$s, no permitido</string>
+    <string name="my_media_all_in_turn">Mostrar todas estas por turnos</string>
     <plurals name="my_media_items">
         <item quantity="one">%1$s elemento</item>
         <item quantity="many">%1$s elementos</item>

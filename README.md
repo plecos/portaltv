@@ -276,7 +276,7 @@ Settings, **Videos**, **My photos and videos**, **Add from your phone** shows a 
 - Show them on the home screen, the screen saver, or both. They play in a shuffled order: photos fade from one to the next (every 10 or 30 seconds, or 1 or 5 minutes) and videos play to the end. One can also be the background by itself. Portrait photos are shown whole, over a blurred copy.
 - They stay on the TV, in the folder Android leaves out of backups. Photos are saved afresh at a size that suits a TV, without the place and time a phone writes into them. Videos are kept as they were sent.
 - The page is served by the TV itself, at an address with a random code in it, and closes with the window on the TV or after ten minutes without use. Like the page for API keys it is plain HTTP, so on a network you share with strangers someone could watch what is sent.
-- Everyone who uses the TV sees the same collection. Kid profiles can't add to it or use it as their background.
+- Every adult profile sees the same collection. A kid profile can use none of it until a parent chooses what they may have (My photos and videos, **For a kid**, with the parent PIN); the kid then picks from those for their own background, and can't add or delete any. What you add later isn't allowed until you say so. The screen saver is one setting for the whole TV, so it shows all of them whoever is using it.
 - A video can be up to 1 GB, and Portal always leaves 500 MB free on the TV. Whether a video plays depends on the formats the TV can decode.
 
 ## Adding videos

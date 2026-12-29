@@ -14,14 +14,19 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.view.doOnNextLayout
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.portal.tv.R
+import com.portal.tv.data.Profile
 import com.portal.tv.mymedia.MyMedia
 import com.portal.tv.mymedia.PhoneUpload
+import com.portal.tv.repo.ParentPin
+import com.portal.tv.repo.ProfileManager
 import com.portal.tv.screensaver.ScreensaverSettings
 import com.portal.tv.settings.BackgroundSettings
 import com.portal.tv.text.str
@@ -33,6 +38,9 @@ import kotlinx.coroutines.withContext
 /**
  * The household's own photos and videos (see [MyMedia]): a grid of them, a button that shows the code for sending more from a
  * phone, and where to show them. OK on one offers to use it alone as the background, or to delete it.
+ *
+ * The same grid is where a parent ticks what a kid profile may use ([allowing]). A kid who opens the page sees only those, and
+ * can only choose which to have as their background.
  */
 class MyMediaFragment : Fragment() {
 
@@ -40,6 +48,12 @@ class MyMediaFragment : Fragment() {
     private lateinit var adapter: Adapter
     private lateinit var grid: RecyclerView
     private lateinit var add: View
+    /** The kid whose photos and videos are being ticked, while they are. */
+    private var allowing: Profile? = null
+    private var allowed: Set<String> = emptySet()
+    private val stopAllowingOnBack = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() = allow(null)
+    }
     /** The code window, while it is open. */
     private var sending: PortalDialog? = null
 
@@ -55,7 +69,9 @@ class MyMediaFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         val context = requireContext()
-        MyMedia.tidy(context)
+        val kid = ProfileManager.isActiveKids(context)
+        if (!kid) MyMedia.tidy(context)
+        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, stopAllowingOnBack)
         adapter = Adapter()
         grid = view.findViewById<RecyclerView>(R.id.mm_grid).apply {
             layoutManager = GridLayoutManager(context, 4)
@@ -63,11 +79,16 @@ class MyMediaFragment : Fragment() {
         }
         add = view.findViewById<View>(R.id.mm_add).apply {
             setOnClickListener { addFromPhone() }
-            requestFocus()
+            if (!kid) requestFocus()
         }
+        if (kid) focusFirst()
         view.findViewById<View>(R.id.mm_use).setOnClickListener { chooseUse() }
         view.findViewById<View>(R.id.mm_pace).setOnClickListener { choosePace() }
         view.findViewById<View>(R.id.mm_delete_all).setOnClickListener { deleteAll() }
+        view.findViewById<View>(R.id.mm_kids).setOnClickListener { chooseKid() }
+        view.findViewById<View>(R.id.mm_allow_done).setOnClickListener { allow(null) }
+        view.findViewById<View>(R.id.mm_allow_all).setOnClickListener { setAllowed(items.map { it.name }.toSet()) }
+        view.findViewById<View>(R.id.mm_allow_none).setOnClickListener { setAllowed(emptySet()) }
     }
 
     override fun onResume() {
@@ -78,6 +99,9 @@ class MyMediaFragment : Fragment() {
     override fun onStop() {
         // Leaving Portal, or this page, ends the sending.
         sending?.dismiss()
+        // So does choosing for a kid: whoever comes back needs the PIN again.
+        allowing = null
+        stopAllowingOnBack.isEnabled = false
         super.onStop()
     }
 
@@ -85,15 +109,22 @@ class MyMediaFragment : Fragment() {
     private fun refresh() {
         val view = view ?: return
         val context = requireContext()
-        items = MyMedia.all(context)
-        view.findViewById<TextView>(R.id.mm_count).text =
+        items = MyMedia.available(context)
+        val ticking = allowing
+        if (ticking != null) showAllowed(ticking)
+        else view.findViewById<TextView>(R.id.mm_count).text =
             if (items.isEmpty()) str(R.string.my_media_private)
             else strCount(R.plurals.my_media_items, items.size, items.size) + " · " + str(R.string.my_media_private)
         view.findViewById<TextView>(R.id.mm_pace).text = MyMedia.pace(context).let {
             str(R.string.my_media_pace, if (it < 60) str(R.string.my_media_seconds_short, it) else str(R.string.my_media_minutes_short, it / 60))
         }
-        val some = if (items.isEmpty()) View.GONE else View.VISIBLE
-        for (id in listOf(R.id.mm_use, R.id.mm_pace, R.id.mm_delete_all, R.id.mm_grid)) view.findViewById<View>(id).visibility = some
+        fun show(id: Int, on: Boolean) { view.findViewById<View>(id).visibility = if (on) View.VISIBLE else View.GONE }
+        val adult = !ProfileManager.isActiveKids(context) && ticking == null
+        show(R.id.mm_add, adult)
+        for (id in listOf(R.id.mm_use, R.id.mm_pace, R.id.mm_delete_all)) show(id, adult && items.isNotEmpty())
+        show(R.id.mm_kids, adult && items.isNotEmpty() && kids().isNotEmpty())
+        for (id in listOf(R.id.mm_allow_done, R.id.mm_allow_all, R.id.mm_allow_none)) show(id, ticking != null)
+        show(R.id.mm_grid, items.isNotEmpty())
         view.findViewById<View>(R.id.mm_empty).visibility = if (items.isEmpty()) View.VISIBLE else View.GONE
         adapter.notifyDataSetChanged()
     }
@@ -212,6 +243,58 @@ class MyMediaFragment : Fragment() {
             .show()
     }
 
+    // ---------- What a kid may use ----------
+
+    private fun kids() = ProfileManager.getAll(requireContext()).filter { it.isKids }
+
+    private fun chooseKid() {
+        val kids = kids()
+        if (kids.size == 1) { askPin(kids[0]); return }
+        PortalDialog.Builder(requireContext())
+            .setTitle(str(R.string.my_media_which_kid))
+            .setItems(kids.map { it.name }.toTypedArray()) { _, which -> askPin(kids[which]) }
+            .setNegativeButton(str(R.string.cancel), null)
+            .show()
+    }
+
+    /** Needs the parent PIN, as everything else about what a kid can do. */
+    private fun askPin(kid: Profile) {
+        val context = requireContext()
+        if (ParentPin.isSet(context)) PinDialogs.verify(context, str(R.string.my_media_kid_pin, kid.name)) { allow(kid) }
+        else PinDialogs.create(context, message = str(R.string.parent_pin_needed_change_what_kid_can_do, ParentPin.MIN_LENGTH), onSet = { allow(kid) })
+    }
+
+    /** Starts ticking what [kid] may use, or with null goes back to the usual page. */
+    private fun allow(kid: Profile?) {
+        if (view == null) return
+        allowing = kid
+        allowed = if (kid == null) emptySet() else BackgroundSettings.kidMyMedia(requireContext(), kid.id)
+        stopAllowingOnBack.isEnabled = kid != null
+        refresh()
+        // The button that had focus is gone.
+        if (kid == null) requireView().findViewById<View>(R.id.mm_kids).requestFocus()
+        else focusFirst()
+    }
+
+    private fun showAllowed(kid: Profile) {
+        requireView().findViewById<TextView>(R.id.mm_count).text =
+            str(R.string.my_media_allow_for, kid.name, MyMedia.allowed(items, allowed).size, items.size)
+    }
+
+    /** Puts the remote on the first tile, once the tiles are there. */
+    private fun focusFirst() {
+        grid.doOnNextLayout { grid.post { grid.getChildAt(0)?.requestFocus() } }
+    }
+
+    private fun setAllowed(names: Set<String>) {
+        val kid = allowing ?: return
+        allowed = names
+        BackgroundSettings.setKidMyMedia(requireContext(), kid.id, names)
+        showAllowed(kid)
+        // With a payload the tiles are kept as they are but for their ticks, so the remote stays where it is.
+        adapter.notifyItemRangeChanged(0, items.size, Unit)
+    }
+
     // ---------- One of them ----------
 
     private fun label(position: Int) = str(if (items[position].isVideo) R.string.my_media_video_n else R.string.my_media_photo_n, position + 1)
@@ -219,11 +302,16 @@ class MyMediaFragment : Fragment() {
     private fun choose(position: Int) {
         val context = requireContext()
         val item = items.getOrNull(position) ?: return
+        if (allowing != null) {
+            setAllowed(if (item.name in allowed) allowed - item.name else allowed + item.name)
+            return
+        }
+        val kid = ProfileManager.isActiveKids(context)
         PortalDialog.Builder(context)
             .setTitle(label(position))
-            .setItems(arrayOf(str(R.string.my_media_only_this), str(R.string.delete))) { _, which ->
-                if (which == 0) {
-                    BackgroundSettings.setMyMedia(context, item.name)
+            .setItems(arrayOf(str(R.string.my_media_only_this), if (kid) str(R.string.my_media_all_in_turn) else str(R.string.delete))) { _, which ->
+                if (which == 0 || kid) {
+                    BackgroundSettings.setMyMedia(context, if (which == 0) item.name else "")
                     BackgroundSettings.setMode(context, MyMedia.MODE)
                     refresh()
                 } else confirmDelete(item, position)
@@ -269,16 +357,34 @@ class MyMediaFragment : Fragment() {
             val thumb: ImageView = view.findViewById(R.id.thumb)
             val label: TextView = view.findViewById(R.id.label)
             val badge: View = view.findViewById(R.id.badge)
+            val dim: View = view.findViewById(R.id.dim)
             var bound: MyMedia.Item? = null
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
             val view = LayoutInflater.from(parent.context).inflate(R.layout.item_screensaver_video, parent, false)
-            view.findViewById<View>(R.id.dim).visibility = View.GONE
             return Holder(view)
         }
 
         override fun getItemCount() = items.size
+
+        override fun onBindViewHolder(holder: Holder, position: Int, payloads: List<Any>) {
+            if (payloads.isEmpty()) onBindViewHolder(holder, position) else showTick(holder, position)
+        }
+
+        private fun showTick(holder: Holder, position: Int) {
+            val context = holder.itemView.context
+            val item = items[position]
+            val alone = onHome(context) && BackgroundSettings.getMyMedia(context) == item.name
+            val ticked = if (allowing != null) item.name in allowed else alone
+            holder.badge.visibility = if (ticked) View.VISIBLE else View.GONE
+            holder.dim.visibility = if (allowing != null && !ticked) View.VISIBLE else View.GONE
+            holder.itemView.contentDescription = when {
+                allowing != null -> str(if (ticked) R.string.my_media_allowed else R.string.my_media_not_allowed, label(position))
+                alone -> str(R.string.in_use, label(position))
+                else -> label(position)
+            }
+        }
 
         override fun onBindViewHolder(holder: Holder, position: Int) {
             val context = holder.itemView.context
@@ -287,10 +393,8 @@ class MyMediaFragment : Fragment() {
             // A photo speaks for itself; a video looks like one until it is named.
             holder.label.text = str(R.string.video_2)
             holder.label.visibility = if (item.isVideo) View.VISIBLE else View.GONE
-            val alone = onHome(context) && BackgroundSettings.getMyMedia(context) == item.name
-            holder.badge.visibility = if (alone) View.VISIBLE else View.GONE
+            showTick(holder, position)
             holder.thumb.setImageDrawable(null)
-            holder.itemView.contentDescription = if (alone) str(R.string.in_use, label(position)) else label(position)
             holder.itemView.setOnClickListener { choose(holder.bindingAdapterPosition) }
             viewLifecycleOwner.lifecycleScope.launch {
                 val picture = withContext(Dispatchers.IO) { MyMedia.thumbnail(context, item) }

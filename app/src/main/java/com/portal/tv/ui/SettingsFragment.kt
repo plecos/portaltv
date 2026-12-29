@@ -1734,8 +1734,8 @@ class SettingsFragment : Fragment() {
         // The extensions that may draw the background right now; one the person chose that no longer can is shown as Shader, which is what the home screen falls back to.
         var drawable = emptySet<String>()
         val dp = resources.displayMetrics.density
-        // The family's photos are not a kid's to put up.
-        val mine = if (com.portal.tv.repo.ProfileManager.isActiveKids(requireContext())) null else TextView(requireContext()).apply {
+        // A kid is offered the family's photos only once a parent has allowed them some.
+        val mine = if (com.portal.tv.repo.ProfileManager.isActiveKids(requireContext()) && MyMedia.available(requireContext()).isEmpty()) null else TextView(requireContext()).apply {
             text = str(R.string.my_media_short)
             textSize = 18f
             typeface = resources.getFont(R.font.inter)
@@ -1758,6 +1758,7 @@ class SettingsFragment : Fragment() {
             val chosen = BackgroundSettings.getExtension(requireContext())
             var mode = BackgroundSettings.getMode(requireContext())
             if (mode == com.portal.tv.extensions.BackgroundChoice.MODE && (chosen == null || chosen !in drawable)) mode = "shader"
+            if (mode == MyMedia.MODE && mine == null) mode = "shader"
             listOf(off to "off", shader to "shader", video to "video").forEach { (tv, m) -> style(tv, mode == m) }
             mine?.let { style(it, mode == MyMedia.MODE) }
             view.findViewById<View>(R.id.background_my_media).visibility = if (mine != null && mode == MyMedia.MODE) View.VISIBLE else View.GONE
