@@ -88,6 +88,9 @@ class PhoneEntry(
     /** One HTTP request, as much of it as the page needs. */
     data class Request(val method: String, val path: String, val body: String)
 
+    /** A request before its body: [length] is the body's size as the request states it, 0 if it doesn't. */
+    internal data class Head(val method: String, val path: String, val length: Long)
+
     /** What to send back, and the value the phone sent if this request carried one. */
     data class Response(val status: Int, val html: String, val value: String? = null) {
         fun bytes(): ByteArray {
@@ -131,7 +134,7 @@ class PhoneEntry(
         fun escape(text: String): String =
             text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")
 
-        private const val STYLE = "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">" +
+        internal const val STYLE = "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">" +
             "<style>body{font-family:system-ui,sans-serif;background:#111;color:#eee;margin:0;padding:24px;max-width:560px}" +
             "h1{font-size:22px;font-weight:600}p{color:#bbb;line-height:1.4}" +
             "textarea{width:100%;box-sizing:border-box;font:16px monospace;padding:12px;border-radius:8px;border:1px solid #555;background:#1c1c1c;color:#eee}" +
@@ -155,7 +158,7 @@ class PhoneEntry(
         private const val MAX_BAD = 20
         private const val MAX_BODY = 16_384
 
-        private fun newToken(): String {
+        internal fun newToken(): String {
             val bytes = ByteArray(16).also { SecureRandom().nextBytes(it) }
             return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
         }
@@ -170,8 +173,8 @@ class PhoneEntry(
             null
         }
 
-        /** Reads the request line, the headers and a body of at most [MAX_BODY] bytes. */
-        internal fun readRequest(input: InputStream): Request? {
+        /** Reads the request line and the headers, or null if that isn't what arrives. */
+        internal fun readHead(input: InputStream): Head? {
             val head = ByteArrayOutputStream()
             var last4 = 0
             while (true) {
@@ -187,8 +190,15 @@ class PhoneEntry(
             if (parts.size < 2) return null
             val length = lines.drop(1)
                 .firstOrNull { it.substringBefore(':').trim().equals("Content-Length", ignoreCase = true) }
-                ?.substringAfter(':')?.trim()?.toIntOrNull() ?: 0
-            if (length < 0 || length > MAX_BODY) return null
+                ?.substringAfter(':')?.trim()?.toLongOrNull() ?: 0
+            return Head(parts[0], parts[1], length)
+        }
+
+        /** Reads the request line, the headers and a body of at most [MAX_BODY] bytes. */
+        internal fun readRequest(input: InputStream): Request? {
+            val head = readHead(input) ?: return null
+            if (head.length < 0 || head.length > MAX_BODY) return null
+            val length = head.length.toInt()
             val body = ByteArray(length)
             var read = 0
             while (read < length) {
@@ -196,7 +206,7 @@ class PhoneEntry(
                 if (n < 0) return null
                 read += n
             }
-            return Request(parts[0], parts[1], String(body, Charsets.UTF_8))
+            return Request(head.method, head.path, String(body, Charsets.UTF_8))
         }
     }
 }

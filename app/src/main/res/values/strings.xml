@@ -1416,4 +1416,61 @@
 
     <!-- item_profile_add -->
     <string name="add_new">Add New</string>
+
+    <!-- MyMediaFragment -->
+    <string name="my_media_title">My photos and videos</string>
+    <string name="my_media_open">My photos and videos…</string>
+    <string name="my_media_short">My photos</string>
+    <string name="my_media_private">Kept on this TV only, and never backed up</string>
+    <string name="my_media_empty">Nothing here yet. Choose Add from your phone, scan the code, and pick the photos and videos you want on the TV. Everyone who uses this TV can see them.</string>
+    <string name="my_media_add">Add from your phone</string>
+    <string name="my_media_use">Show them on…</string>
+    <string name="my_media_pace">Change every %1$s</string>
+    <string name="my_media_seconds_short">%1$s s</string>
+    <string name="my_media_minutes_short">%1$s min</string>
+    <string name="my_media_pace_title">How long each photo stays</string>
+    <string name="my_media_delete_all">Delete all</string>
+    <string name="my_media_scan">Scan this code with your phone, on the same Wi-Fi as the TV, and choose your photos and videos. They go straight from the phone to the TV, not over the internet. Keep this window open until they have all arrived.</string>
+    <string name="my_media_waiting">Waiting for your phone…</string>
+    <string name="my_media_no_network">The TV isn\'t on a home network, so a phone can\'t reach it</string>
+    <string name="my_media_needs_network">Portal needs access to devices on your network to receive photos from a phone</string>
+    <string name="my_media_use_title">Where should they show?</string>
+    <string name="my_media_use_both">Home screen and screen saver</string>
+    <string name="my_media_use_home">Home screen background</string>
+    <string name="my_media_use_saver">Screen saver</string>
+    <string name="my_media_only_this">Use only this one as the background</string>
+    <string name="my_media_photo_n">Photo %1$s</string>
+    <string name="my_media_video_n">Video %1$s</string>
+    <string name="my_media_delete_one">Delete %1$s?</string>
+    <string name="my_media_delete_all_title">Delete all your photos and videos from this TV?</string>
+    <string name="my_media_delete_note">The ones on your phone aren\'t touched.</string>
+    <plurals name="my_media_items">
+        <item quantity="one">%1$s item</item>
+        <item quantity="other">%1$s items</item>
+    </plurals>
+    <plurals name="my_media_arrived">
+        <item quantity="one">%1$s added so far</item>
+        <item quantity="other">%1$s added so far</item>
+    </plurals>
+    <plurals name="my_media_seconds">
+        <item quantity="one">%1$s second</item>
+        <item quantity="other">%1$s seconds</item>
+    </plurals>
+    <plurals name="my_media_minutes">
+        <item quantity="one">%1$s minute</item>
+        <item quantity="other">%1$s minutes</item>
+    </plurals>
+
+    <!-- PhoneUpload -->
+    <string name="upload_title">Add photos and videos to your TV</string>
+    <string name="upload_intro">They go straight to the TV over your home network, not over the internet. Keep this page open while they are sent.</string>
+    <string name="upload_choose">Choose photos and videos</string>
+    <string name="upload_sending">Sending %1$s of %2$s…</string>
+    <string name="upload_done">Added to the TV: %1$s. You can choose more, or go back to the TV.</string>
+    <string name="upload_lost">Lost touch with the TV. Check that the code is still on its screen, scan it again and send the rest.</string>
+    <string name="upload_too_big">too big (1 GB is the most)</string>
+    <string name="upload_no_room">the TV is out of room</string>
+    <string name="upload_full">the TV has all it can hold; delete some first</string>
+    <string name="upload_unreadable">not a photo or video this TV can show</string>
+    <string name="upload_cut_short">it didn\'t arrive whole; send it again</string>
 </resources>

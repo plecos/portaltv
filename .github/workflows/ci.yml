@@ -42,7 +42,8 @@ jobs:
           if-no-files-found: ignore
 
   # Starts an emulator and runs scripts/conformance.sh: a misbehaving extension tries what it shouldn't be able to do to
-  # Portal's extension host API, through Android's real IPC, and every attempt must be refused.
+  # Portal's extension host API, through Android's real IPC, and every attempt must be refused. Then the tests in
+  # app/src/androidTest, which need Android's own photo and video decoders.
   conformance:
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -75,12 +76,16 @@ jobs:
           arch: x86_64
           target: google_apis
           disable-animations: true
-          script: scripts/conformance.sh
+          script: |
+            scripts/conformance.sh
+            ./gradlew :app:connectedGithubDebugAndroidTest
 
       - name: Keep the log of a failed run
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: conformance
-          path: conformance-logcat.txt
+          path: |
+            conformance-logcat.txt
+            app/build/reports/androidTests
           if-no-files-found: ignore

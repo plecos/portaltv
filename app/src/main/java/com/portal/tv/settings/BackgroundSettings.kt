@@ -12,7 +12,7 @@ object BackgroundSettings {
 
     private fun prefs(context: Context) = ProfilePrefs(context, PREFS)
 
-    /** "video", "shader", or "off" */
+    /** "video", "shader", "off", "extension" (see [getExtension]) or "mine" (the household's own photos, see [getMyMedia]) */
     fun getMode(context: Context): String =
         prefs(context).string("mode", "video")
 
@@ -26,6 +26,13 @@ object BackgroundSettings {
 
     fun setExtension(context: Context, packageName: String?) {
         prefs(context).edit { putString("extension", packageName.orEmpty()) }
+    }
+
+    /** The one photo or video of the household's own to show when the mode is "mine", or empty to show them all in turn. */
+    fun getMyMedia(context: Context): String = prefs(context).string("my_media", "")
+
+    fun setMyMedia(context: Context, name: String) {
+        prefs(context).edit { putString("my_media", name) }
     }
 
     /** 0.25, 0.5, 0.75, 1.0 — how bright the video is (overlay dimming) */

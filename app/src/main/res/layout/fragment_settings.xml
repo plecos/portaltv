@@ -725,6 +725,23 @@
                 android:textColor="@color/text_secondary"
                 android:visibility="gone" />
 
+            <!-- The household's own photos and videos: shown while they are the background -->
+            <TextView
+                android:id="@+id/background_my_media"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:layout_marginTop="28dp"
+                android:gravity="center"
+                android:paddingStart="24dp"
+                android:paddingEnd="24dp"
+                android:text="@string/my_media_open"
+                android:textSize="18sp"
+                android:fontFamily="@font/inter"
+                android:textColor="@color/text_primary"
+                android:background="@drawable/bg_settings_tile"
+                android:focusable="true"
+                android:visibility="gone" />
+
             <!-- Shader color: only shown while the Shader background is selected -->
             <LinearLayout
                 android:id="@+id/shader_color_group"
@@ -845,6 +862,21 @@
                     android:paddingStart="24dp"
                     android:paddingEnd="24dp"
                     android:text="@string/search_manage_videos"
+                    android:textSize="18sp"
+                    android:fontFamily="@font/inter"
+                    android:textColor="@color/text_primary"
+                    android:background="@drawable/bg_settings_tile"
+                    android:focusable="true" />
+
+                <TextView
+                    android:id="@+id/opt_my_media"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="12dp"
+                    android:gravity="center"
+                    android:paddingStart="24dp"
+                    android:paddingEnd="24dp"
+                    android:text="@string/my_media_open"
                     android:textSize="18sp"
                     android:fontFamily="@font/inter"
                     android:textColor="@color/text_primary"

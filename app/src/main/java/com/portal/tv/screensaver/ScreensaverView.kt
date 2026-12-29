@@ -17,6 +17,8 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import com.portal.tv.R
 import com.portal.tv.background.BackgroundRepository
+import com.portal.tv.mymedia.MyMedia
+import com.portal.tv.mymedia.MyMediaView
 import com.portal.tv.repo.WeatherAlerts
 import com.portal.tv.repo.WeatherRepository
 import com.portal.tv.settings.AppSettings
@@ -97,6 +99,8 @@ class ScreensaverView(context: Context) : FrameLayout(context) {
     private var shader: ShaderBackgroundView? = null
     /** The extension's picture, when the screen saver is one an extension draws. */
     private var extensionView: com.portal.tv.ui.ExtensionBackgroundView? = null
+    /** The household's own photos and videos, when those are the screen saver. */
+    private var mine: MyMediaView? = null
     /** The extension's picture has a clock of its own, so Portal's time and weather are left out. */
     private var extensionHasClock = false
 
@@ -201,6 +205,7 @@ class ScreensaverView(context: Context) : FrameLayout(context) {
         removeCallbacks(bounce)
         stopShader()
         stopExtension()
+        stopMine()
         stopPlaylist()
         scope?.cancel()
         scope = null
@@ -212,9 +217,11 @@ class ScreensaverView(context: Context) : FrameLayout(context) {
     private fun startShaderIfWanted() {
         stopShader()
         stopExtension()
+        stopMine()
         val look = ScreensaverSettings.look(context)
         val chosen = ScreensaverSettings.extension(context)
         if (look == ScreensaverSettings.LOOK_EXTENSION && chosen != null) { startExtension(chosen); return }
+        if (look == ScreensaverSettings.LOOK_MINE) { startMine(); return }
         if (look != ScreensaverSettings.LOOK_SHADER) return
         startShader()
     }
@@ -269,6 +276,35 @@ class ScreensaverView(context: Context) : FrameLayout(context) {
         else WeatherRepository.cached(context)?.report?.takeIf { clockMode != ScreensaverSettings.CLOCK_OFF }?.let { bindWeather(it) }
     }
 
+    /** The household's own photos and videos. With none on the TV the usual videos play; if none can be shown, the shader does. */
+    private fun startMine() {
+        if (MyMedia.all(context).isEmpty()) return
+        val view = MyMediaView(context, drifts = true, volume = ::volume)
+        view.onShown = { if (!blackout) fade.animate().alpha(0f).setDuration(FADE_MS).start() }
+        view.onFailed = {
+            stopMine()
+            startShader()
+            if (!blackout) fade.animate().alpha(0f).setDuration(FADE_MS).start()
+        }
+        addView(view, 0, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        mine = view
+        textureView.visibility = View.GONE
+        playMine()
+    }
+
+    private fun playMine() {
+        val scope = scope ?: return
+        mine?.start(scope, MyMedia.all(context), MyMedia.pace(context))
+    }
+
+    private fun stopMine() {
+        mine?.let {
+            it.stop()
+            removeView(it)
+        }
+        mine = null
+    }
+
     private fun startShader() {
         val view = ShaderBackgroundView(
             context,
@@ -295,7 +331,7 @@ class ScreensaverView(context: Context) : FrameLayout(context) {
     // ---------- Video ----------
 
     private fun buildPlaylist() {
-        if (shader != null || extensionView != null) {
+        if (shader != null || extensionView != null || mine != null) {
             playlist = emptyList()
             return
         }
@@ -419,6 +455,7 @@ class ScreensaverView(context: Context) : FrameLayout(context) {
     private fun applyVolume() {
         val v = volume()
         runCatching { player?.setVolume(v, v) }
+        mine?.applyVolume()
     }
 
     private fun applyNight() {
@@ -436,8 +473,10 @@ class ScreensaverView(context: Context) : FrameLayout(context) {
             fade.alpha = 1f
             stopPlaylist()
             shader?.onPause()
+            mine?.stop()
         } else {
             startPlaylist()
+            playMine()
             shader?.let {
                 it.onResume()
                 fade.animate().alpha(0f).setDuration(FADE_MS).start()
