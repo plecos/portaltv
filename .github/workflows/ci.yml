@@ -60,7 +60,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
 
       - name: Build the apps
-        run: ./gradlew assembleDebug :sample-extension:assembleDebug :conformance-extension:assembleDebug
+        run: ./gradlew assembleDebug :app:assembleGithubDebugAndroidTest :sample-extension:assembleDebug :conformance-extension:assembleDebug
 
       # An emulator needs hardware acceleration, which the runner has but only lets in through this permission.
       - name: Allow KVM
@@ -78,7 +78,7 @@ jobs:
           disable-animations: true
           script: |
             scripts/conformance.sh
-            ./gradlew :app:connectedGithubDebugAndroidTest
+            scripts/device-tests.sh
 
       - name: Keep the log of a failed run
         if: always()
@@ -87,5 +87,5 @@ jobs:
           name: conformance
           path: |
             conformance-logcat.txt
-            app/build/reports/androidTests
+            device-tests-logcat.txt
           if-no-files-found: ignore
