@@ -13,6 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.portal.tv.R
+import com.portal.tv.mymedia.MyMedia
 import com.portal.tv.repo.ParentPin
 import com.portal.tv.repo.WeatherRepository
 import com.portal.tv.data.Profile
@@ -895,6 +896,7 @@ class SettingsFragment : Fragment() {
             Category(R.id.cat_background, R.id.page_background) {
                 when (BackgroundSettings.getMode(context)) {
                     "off" -> str(R.string.off)
+                    MyMedia.MODE -> str(R.string.my_media_short)
                     com.portal.tv.extensions.BackgroundChoice.MODE ->
                         str(R.string.extension_2) + (BackgroundSettings.getExtension(context)?.let { pkg ->
                             com.portal.tv.extensions.ExtensionRegistry.find(context, pkg)?.name?.let { " · $it" }
@@ -1228,8 +1230,8 @@ class SettingsFragment : Fragment() {
         val videosTile = view.findViewById<TextView>(R.id.opt_screensaver_videos)
         val total = BackgroundRepository.availableVideos(context).size
         val on = ScreensaverSettings.enabledVideos(context).size
-        videosTile.text = str(R.string.choose_videos_included, on, total)
         videosTile.setOnClickListener {
+            if (ScreensaverSettings.look(context) == ScreensaverSettings.LOOK_MINE) { openMyMedia(); return@setOnClickListener }
             parentFragmentManager.beginTransaction()
                 .replace(R.id.container, ScreensaverVideosFragment())
                 .addToBackStack("saver_videos")
@@ -1253,7 +1255,10 @@ class SettingsFragment : Fragment() {
             )
         )
         fun refreshSaverMode() {
-            val videos = ScreensaverSettings.look(context) == ScreensaverSettings.LOOK_VIDEO
+            // The household's own photos and videos take the place of the video list, and have sound too.
+            val mine = ScreensaverSettings.look(context) == ScreensaverSettings.LOOK_MINE
+            val videos = mine || ScreensaverSettings.look(context) == ScreensaverSettings.LOOK_VIDEO
+            videosTile.text = if (mine) str(R.string.my_media_open) else str(R.string.choose_videos_included, on, total)
             view.findViewById<View>(R.id.screensaver_videos_title).visibility = if (videos) View.VISIBLE else View.GONE
             view.findViewById<View>(R.id.opt_screensaver_videos).visibility = if (videos) View.VISIBLE else View.GONE
             for (id in listOf(R.id.screensaver_sound_title, R.id.screensaver_sound_row, R.id.screensaver_sound_note)) {
@@ -1275,12 +1280,15 @@ class SettingsFragment : Fragment() {
                 if (extension != null) ScreensaverSettings.setExtension(context, extension)
                 refreshLook()
                 refreshSaverMode()
+                // Nothing to show yet: go straight to adding some.
+                if (look == ScreensaverSettings.LOOK_MINE && MyMedia.all(context).isEmpty()) openMyMedia()
             }
             lookRow.addView(t)
             lookTiles += choice to t
         }
         addLook(str(R.string.videos), ScreensaverSettings.LOOK_VIDEO)
         addLook(str(R.string.shaders), ScreensaverSettings.LOOK_SHADER)
+        addLook(str(R.string.my_media_short), ScreensaverSettings.LOOK_MINE)
         // Looked up again whenever an extension is allowed, changed or removed (from the Extensions page), so the choice is
         // there as soon as it is allowed, without leaving Settings.
         fun loadLooks() = viewLifecycleOwner.lifecycleScope.launch {
@@ -1726,6 +1734,18 @@ class SettingsFragment : Fragment() {
         // The extensions that may draw the background right now; one the person chose that no longer can is shown as Shader, which is what the home screen falls back to.
         var drawable = emptySet<String>()
         val dp = resources.displayMetrics.density
+        // A kid is offered the family's photos only once a parent has allowed them some.
+        val mine = if (com.portal.tv.repo.ProfileManager.isActiveKids(requireContext()) && MyMedia.available(requireContext()).isEmpty()) null else TextView(requireContext()).apply {
+            text = str(R.string.my_media_short)
+            textSize = 18f
+            typeface = resources.getFont(R.font.inter)
+            gravity = android.view.Gravity.CENTER
+            setPadding((24 * dp).toInt(), 0, (24 * dp).toInt(), 0)
+            isFocusable = true
+            typeRow.addView(this, android.widget.LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT, (48 * dp).toInt()
+            ).apply { marginStart = (12 * dp).toInt() })
+        }
         // One choice for each extension that may draw the background, named for it. Filled in below, once they are found.
         val extensionTiles = mutableListOf<Pair<String, TextView>>()
 
@@ -1738,7 +1758,10 @@ class SettingsFragment : Fragment() {
             val chosen = BackgroundSettings.getExtension(requireContext())
             var mode = BackgroundSettings.getMode(requireContext())
             if (mode == com.portal.tv.extensions.BackgroundChoice.MODE && (chosen == null || chosen !in drawable)) mode = "shader"
+            if (mode == MyMedia.MODE && mine == null) mode = "shader"
             listOf(off to "off", shader to "shader", video to "video").forEach { (tv, m) -> style(tv, mode == m) }
+            mine?.let { style(it, mode == MyMedia.MODE) }
+            view.findViewById<View>(R.id.background_my_media).visibility = if (mine != null && mode == MyMedia.MODE) View.VISIBLE else View.GONE
             // An extension's choice is lit when it is the one in use.
             extensionTiles.forEach { (pkg, tv) -> style(tv, mode == com.portal.tv.extensions.BackgroundChoice.MODE && pkg == chosen) }
             view.findViewById<View>(R.id.background_video_pointer).visibility =
@@ -1764,6 +1787,16 @@ class SettingsFragment : Fragment() {
             highlight()
             onBackgroundChanged?.invoke()
         }
+
+        mine?.setOnClickListener {
+            BackgroundSettings.setMode(requireContext(), MyMedia.MODE)
+            Log.d("Portal", "settings: background=mine")
+            highlight()
+            onBackgroundChanged?.invoke()
+            // Nothing to show yet: go straight to adding some.
+            if (MyMedia.all(requireContext()).isEmpty()) openMyMedia()
+        }
+        view.findViewById<View>(R.id.background_my_media).setOnClickListener { openMyMedia() }
 
         // Each extension an adult allowed to draw the background is offered by name. A kid is offered them
         // only if a parent turned it on for them (Settings, Extensions).
@@ -1814,6 +1847,13 @@ class SettingsFragment : Fragment() {
         load()
 
         highlight()
+    }
+
+    private fun openMyMedia() {
+        parentFragmentManager.beginTransaction()
+            .replace(R.id.container, MyMediaFragment())
+            .addToBackStack("my_media")
+            .commit()
     }
 
     /** "Set PIN" until a parent PIN exists, then "Change PIN" (asks for the current one first). */
@@ -2442,7 +2482,7 @@ class SettingsFragment : Fragment() {
             level to chip
         }
         fun refresh() {
-            group.visibility = if (BackgroundSettings.getMode(context) == "video") View.VISIBLE else View.GONE
+            group.visibility = if (BackgroundSettings.getMode(context) in listOf("video", MyMedia.MODE)) View.VISIBLE else View.GONE
             val current = BackgroundSettings.getSound(context)
             chips.forEach { (level, chip) ->
                 val on = level == current
@@ -2489,7 +2529,7 @@ class SettingsFragment : Fragment() {
         }
         fun refresh() {
             val mode = BackgroundSettings.getMode(context)
-            group.visibility = if (mode == "video" || mode == com.portal.tv.extensions.BackgroundChoice.MODE) View.VISIBLE else View.GONE
+            group.visibility = if (mode in listOf("video", MyMedia.MODE, com.portal.tv.extensions.BackgroundChoice.MODE)) View.VISIBLE else View.GONE
             val brightness = BackgroundSettings.getBrightness(context)
             // The one nearest the saved value is lit (older saves may sit between steps).
             val nearest = chips.minByOrNull { kotlin.math.abs(it.first - brightness) }?.first
@@ -2916,6 +2956,11 @@ class SettingsFragment : Fragment() {
                 .replace(R.id.container, VideoBrowserFragment())
                 .addToBackStack("videos")
                 .commit()
+        }
+
+        view.findViewById<View>(R.id.opt_my_media).apply {
+            visibility = if (isKid) View.GONE else View.VISIBLE
+            setOnClickListener { openMyMedia() }
         }
 
         // Three tiles: Random (a new video each day), the video in use, and Select, which opens a window to choose

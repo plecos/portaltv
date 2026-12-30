@@ -263,7 +263,7 @@ object DownloadedVideos {
      * kind marked "iso5" or "iso6", common for small downloads) often say 0 in their header and play fine, so a
      * readable video track counts too.
      */
-    private fun playable(file: File): Boolean {
+    internal fun playable(file: File): Boolean {
         val retriever = MediaMetadataRetriever()
         val byRetriever = try {
             retriever.setDataSource(file.path)

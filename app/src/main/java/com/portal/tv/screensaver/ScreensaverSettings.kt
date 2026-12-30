@@ -37,6 +37,8 @@ object ScreensaverSettings {
     const val LOOK_SHADER = "shader"
     /** The screen saver shows a picture an allowed extension draws (see [extension]). */
     const val LOOK_EXTENSION = "extension"
+    /** The screen saver shows the household's own photos and videos (see [com.portal.tv.mymedia.MyMedia]). */
+    const val LOOK_MINE = "mine"
 
     /** Night runs from [NIGHT_START] to [NIGHT_END] (hours, 24h clock). */
     const val NIGHT_START = 22
@@ -161,7 +163,7 @@ object ScreensaverSettings {
         prefs(context).edit().putBoolean("show_weather", on).apply()
     }
 
-    /** [LOOK_VIDEO], [LOOK_SHADER] or [LOOK_EXTENSION]. */
+    /** [LOOK_VIDEO], [LOOK_SHADER], [LOOK_EXTENSION] or [LOOK_MINE]. */
     fun look(context: Context): String = prefs(context).getString("look", LOOK_VIDEO) ?: LOOK_VIDEO
 
     fun setLook(context: Context, look: String) {

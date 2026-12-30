@@ -21,6 +21,7 @@ local.properties
 /weather-core/build
 /weather-extension/build
 conformance-logcat.txt
+device-tests-logcat.txt
 
 # Catalog signing keys: the real private key must never be committed (only the labelled test key is).
 *.private

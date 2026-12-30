@@ -23,6 +23,8 @@ import com.portal.tv.background.BackgroundPlayer
 import com.portal.tv.background.BackgroundRepository
 import com.portal.tv.background.HolidayStore
 import com.portal.tv.data.AppInfo
+import com.portal.tv.mymedia.MyMedia
+import com.portal.tv.mymedia.MyMediaView
 import com.portal.tv.repo.AppOrder
 import com.portal.tv.kids.KidsMonitorService
 import com.portal.tv.repo.AppRepository
@@ -435,7 +437,10 @@ class HomeFragment : Fragment() {
     /** The background an extension draws, while that is what is chosen and it is working. */
     private var extensionBackground: ExtensionBackgroundView? = null
 
-    /** What the background is showing now: "off", "shader", "video" or "birthday". */
+    /** The household's own photos and videos, while they are the background. */
+    private var myMedia: MyMediaView? = null
+
+    /** What the background is showing now: "off", "shader", "video", "mine", "birthday" or an extension's. */
     private var activeMode = "video"
 
     /** Names celebrated by the current background, to notice when the day rolls over. */
@@ -530,6 +535,11 @@ class HomeFragment : Fragment() {
             root.removeView(it)
         }
         extensionBackground = null
+        myMedia?.let {
+            it.stop()
+            root.removeView(it)
+        }
+        myMedia = null
 
         // The animated gradient: the "shader" background, and what an extension's background gives way to if it can't be used.
         fun showShader() {
@@ -592,6 +602,33 @@ class HomeFragment : Fragment() {
                     IntroAnimation.release(BACKGROUND_READY)
                 }
             }
+            MyMedia.MODE -> {
+                val context = requireContext()
+                // They may all have been deleted, or a parent may no longer allow a kid any of them.
+                if (MyMedia.forBackground(context).isEmpty()) {
+                    showShader()
+                } else if (this.view == null) {
+                    // The home screen's view is gone (Settings is open over it): this is done again when it is back.
+                    IntroAnimation.release(BACKGROUND_READY)
+                } else {
+                    textureView.visibility = View.GONE
+                    dimOverlay.visibility = View.VISIBLE
+                    dimOverlay.alpha = 1f - BackgroundSettings.getBrightness(context)
+                    val othersWerePlaying = com.portal.tv.settings.VideoSound.othersPlaying(context)
+                    val mine = MyMediaView(context, drifts = false) {
+                        if (othersWerePlaying) 0f else com.portal.tv.settings.VideoSound.volume(BackgroundSettings.getSound(context))
+                    }
+                    mine.onShown = { IntroAnimation.release(BACKGROUND_READY) }
+                    mine.onFailed = {
+                        root.removeView(mine)
+                        myMedia = null
+                        showShader()
+                    }
+                    root.addView(mine, 1, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+                    myMedia = mine
+                    startMyMedia()
+                }
+            }
             "video", "birthday" -> {
                 lifecycleScope.launch {
                     // A holiday video that can't be read falls back to the chosen video.
@@ -621,6 +658,13 @@ class HomeFragment : Fragment() {
                 }
             }
         }
+    }
+
+    private fun startMyMedia() {
+        val context = context ?: return
+        // Behind a kid's lock it waits: hideScheduleLock starts it.
+        if (view?.findViewById<View>(R.id.kid_lock)?.visibility == View.VISIBLE) return
+        myMedia?.start(viewLifecycleOwner.lifecycleScope, MyMedia.forBackground(context), MyMedia.pace(context))
     }
 
     /** "A", "A & B", "A, B & C" */
@@ -907,6 +951,7 @@ class HomeFragment : Fragment() {
         // Nothing behind the lock can be reached or seen: hide the content, stop the video.
         root.findViewById<View>(R.id.home_content).visibility = View.INVISIBLE
         backgroundPlayer?.stop()
+        myMedia?.stop()
         holdAudioFocus()
         val lock = root.findViewById<View>(R.id.kid_lock)
         if (lock.visibility != View.VISIBLE) {
@@ -963,6 +1008,7 @@ class HomeFragment : Fragment() {
         if ((activeMode == "video" || activeMode == "birthday") && backgroundPlayer != null) {
             backgroundPlayer?.start(lifecycleScope)
         }
+        if (activeMode == MyMedia.MODE) startMyMedia()
     }
 
     private fun updateClock() {
@@ -1199,6 +1245,7 @@ class HomeFragment : Fragment() {
         shaderView?.onPause()
         // An extension's background is let go of while the home screen isn't showing, so it isn't running for nothing.
         extensionBackground?.stop()
+        myMedia?.stop()
         launchAnimation?.appStarted()
         timeHandler.removeCallbacks(timeRunnable)
         weatherHandler.removeCallbacksAndMessages(null)
@@ -1286,6 +1333,8 @@ class HomeFragment : Fragment() {
             backgroundPlayer?.start(lifecycleScope)
         } else if (activeMode == "shader") {
             shaderView?.onResume()
+        } else if (activeMode == MyMedia.MODE) {
+            if (myMedia != null) startMyMedia() else shaderView?.onResume()
         } else if (activeMode == com.portal.tv.extensions.BackgroundChoice.MODE) {
             // Starts the extension again (the background is black until its first picture is back).
             applyBackground(view)
