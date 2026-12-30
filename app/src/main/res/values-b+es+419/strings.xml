@@ -1346,7 +1346,8 @@
     <string name="brightness_2">Brillo</string>
     <string name="sound">Sonido</string>
     <string name="follows_tvs_volume_silent_while_another">Sigue el volumen de la TV. En silencio mientras otra app reproduce sonido.</string>
-    <string name="choose_video_itself_and_holiday_and">Elige el video, y los de feriados y cumpleaños, en Videos.</string>
+    <string name="media">Multimedia</string>
+    <string name="choose_video_itself_and_holiday_and">Elige el video, y los de feriados y cumpleaños, en Multimedia.</string>
     <string name="choose_shader">Elegir animación…</string>
     <string name="video_plays_when_background_video">Video (se reproduce cuando el fondo es Video)</string>
     <string name="search_manage_videos">Buscar/Administrar videos…</string>

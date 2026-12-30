@@ -1332,7 +1332,8 @@
     <string name="brightness_2">Brightness</string>
     <string name="sound">Sound</string>
     <string name="follows_tvs_volume_silent_while_another">Follows the TV\'s volume. Silent while another app is playing sound.</string>
-    <string name="choose_video_itself_and_holiday_and">Choose the video itself, and the holiday and birthday videos, under Videos.</string>
+    <string name="media">Media</string>
+    <string name="choose_video_itself_and_holiday_and">Choose the video itself, and the holiday and birthday videos, under Media.</string>
     <string name="choose_shader">Choose shader…</string>
     <string name="video_plays_when_background_video">Video (plays when the background is Video)</string>
     <string name="search_manage_videos">Search/Manage Videos…</string>
