@@ -256,22 +256,22 @@ The release workflow needs these repository secrets (Settings, Secrets and varia
 
 ## Getting more videos
 
-Settings, **Videos**, **Search/Manage Videos** searches for videos and downloads the ones you pick:
+Settings, **Media**, **Search/Manage Videos** searches for videos and downloads the ones you pick:
 
 - **NASA** needs no key. It searches NASA's Image and Video Library, whose media is generally in the public domain (space, Earth from orbit, aurora and more). Some clips are interviews or news, so searches like "aurora" or "earth from space" work best.
 - **Pixabay** is free but needs a free key that you paste in once (pixabay.com/api/docs). The key stays on your TV, stored encrypted, and Portal ships without one. Searches use Pixabay's safe search.
 - Pexels is built in but switched off while it isn't issuing API keys.
 
-When you pick a video you also choose what it is for: the **regular background**, **birthdays**, or one of your **holidays** (Halloween, Thanksgiving, Christmas and New Year's to begin with, plus any you add in Settings, Videos, Holidays). A holiday video plays on that holiday's days, and a birthday video plays on someone's birthday. With more than one for the same holiday or for birthdays, Portal rotates them by day. The Downloaded tab lets you change what a video is for, or delete it.
+When you pick a video you also choose what it is for: the **regular background**, **birthdays**, or one of your **holidays** (Halloween, Thanksgiving, Christmas and New Year's to begin with, plus any you add in Settings, Media, Holidays). A holiday video plays on that holiday's days, and a birthday video plays on someone's birthday. With more than one for the same holiday or for birthdays, Portal rotates them by day. The Downloaded tab lets you change what a video is for, or delete it.
 
 - Each download is a 1080p mp4 (4K is skipped), saved on the TV. The size is shown before you confirm, and anything over 400 MB is refused.
 - Downloaded background videos appear in the video list and the screen saver, and the Downloaded tab shows the creator of each.
-- Kid profiles can't search for or download videos. A parent can let a kid choose their own everyday video from the ones on the TV (Settings, Videos, with the parent PIN); a kid never sees the holiday or birthday settings.
+- Kid profiles can't search for or download videos. A parent can let a kid choose their own everyday video from the ones on the TV (Settings, Media, with the parent PIN); a kid never sees the holiday or birthday settings.
 - Pixabay asks that its videos are credited: the creator and service are shown with every download.
 
 ## Adding videos
 
-Drop `.mp4` files into `app/src/main/assets/backgrounds/` and rebuild. Each one appears in Settings, Videos, and in the screen saver's list, named from its file name (`northern_lights.mp4` becomes "Northern Lights"). `default.mp4` is listed first.
+Drop `.mp4` files into `app/src/main/assets/backgrounds/` and rebuild. Each one appears in Settings, Media, and in the screen saver's list, named from its file name (`northern_lights.mp4` becomes "Northern Lights"). `default.mp4` is listed first.
 
 - `birthday.mp4` is reserved for birthdays and never offered in the lists.
 - `backgrounds/special/` holds the holiday videos that come with Portal, matched to the built-in holidays by the start of the file name: `halloween*`, `thanksgiving*`, `christmas*`, `new-years*` (also `new-year`, `new_year`). They aren't in the everyday video lists or the screen saver; they are offered when choosing a holiday's videos.

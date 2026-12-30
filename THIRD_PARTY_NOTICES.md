@@ -69,7 +69,7 @@ The source in use is credited on the radar itself. None of these services endors
 
 ## Downloaded videos
 
-Videos you download in Portal (Settings, Videos, Search/Manage Videos) come from Pixabay or from
+Videos you download in Portal (Settings, Media, Search/Manage Videos) come from Pixabay or from
 NASA's Image and Video Library, and keep their own licenses. Portal records each one's creator and the
 page it came from. NASA media is generally in the public domain, and NASA does not endorse Portal.
 
